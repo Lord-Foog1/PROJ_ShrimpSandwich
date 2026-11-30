@@ -168,6 +168,9 @@ void AMyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME(AMyCharacter, MeleeDamage);
 	
 	DOREPLIFETIME(AMyCharacter, DashCooldown);
+	
+	DOREPLIFETIME(AMyCharacter, bIsPaused);
+	DOREPLIFETIME(AMyCharacter, bIsOnPauseScreen);
 }
 
 void AMyCharacter::OnRep_Mana()
@@ -552,35 +555,45 @@ void AMyCharacter::ResetDashCooldown()
 void AMyCharacter::DoSprint()
 {
 	if (bIsPaused) return;
-	
+
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		MoveComp->MaxWalkSpeed = SprintSpeed;
+	}
+
 	if (!HasAuthority())
 	{
 		Server_DoSprint();
-		return;
 	}
-	
-	GetCharacterMovement()->MaxWalkSpeed = SprintSpeed;
 }
 
 void AMyCharacter::Server_DoSprint_Implementation()
 {
-	DoSprint();
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		MoveComp->MaxWalkSpeed = SprintSpeed;
+	}
 }
 
 void AMyCharacter::StopSprint()
 {
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		MoveComp->MaxWalkSpeed = WalkSpeed;
+	}
+
 	if (!HasAuthority())
 	{
 		Server_StopSprint();
-		return;
 	}
-	
-	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 }
 
 void AMyCharacter::Server_StopSprint_Implementation()
 {
-	StopSprint();
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		MoveComp->MaxWalkSpeed = WalkSpeed;
+	}
 }
 
 #pragma endregion SPRINT
@@ -656,6 +669,8 @@ void AMyCharacter::SendServerInteract_Implementation(FHitResult Hit)
 
 #pragma endregion
 
+#pragma region PAUSE
+
 void AMyCharacter::Pause()
 {
 	if (!IsLocallyControlled()) return;
@@ -686,7 +701,4 @@ void AMyCharacter::Pause()
 	OnPause.Broadcast();
 }
 
-void AMyCharacter::Server_Pause_Implementation()
-{
-	Pause();
-}
+#pragma endregion PAUSE

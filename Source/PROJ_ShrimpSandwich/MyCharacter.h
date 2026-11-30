@@ -220,9 +220,6 @@ protected:
 	UFUNCTION(BlueprintCallable, Category = "Input")
 	void Pause();
 	
-	UFUNCTION(Server, Reliable)
-	void Server_Pause();
-	
 #pragma endregion
 	
 	FHitResult DoInteractionSweep();

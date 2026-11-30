@@ -143,9 +143,13 @@ void AMyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME(AMyCharacter, MaxHealth);
 	
 	DOREPLIFETIME(AMyCharacter, MagicType);
-	DOREPLIFETIME(AMyCharacter, SelectedSpell)
 	
+	DOREPLIFETIME(AMyCharacter, SelectedSpell)
 	DOREPLIFETIME(AMyCharacter, SpellCost);
+	DOREPLIFETIME(AMyCharacter, SpellCooldown);
+	DOREPLIFETIME(AMyCharacter, SpellDamage);
+	DOREPLIFETIME(AMyCharacter, SpellLifetime);
+	DOREPLIFETIME(AMyCharacter, SpellSpeed);
 	
 	DOREPLIFETIME(AMyCharacter, MaxMana);
 	DOREPLIFETIME(AMyCharacter, CurMana);
@@ -155,7 +159,6 @@ void AMyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	
 	DOREPLIFETIME(AMyCharacter, ChargedSpellCost);
 	
-	DOREPLIFETIME(AMyCharacter, SpellCooldown);
 	DOREPLIFETIME(AMyCharacter, ChargeUpTime);
 	DOREPLIFETIME(AMyCharacter, MeleeCooldown);
 	
@@ -291,6 +294,10 @@ void AMyCharacter::SaveBaseStats() const
 	UpgradeComponent->BaseMaxMana = MaxMana;
 	
 	UpgradeComponent->BaseSpellCost = SpellCost;
+	UpgradeComponent->BaseSpellDamage = SpellDamage;
+	UpgradeComponent->BaseSpellCooldown = SpellCooldown;
+	UpgradeComponent->BaseSpellLifetime = SpellLifetime;
+	UpgradeComponent->BaseSpellSpeed = SpellSpeed;
 	
 	UpgradeComponent->BaseManaRegen = ManaRegenAmount;
 	UpgradeComponent->BaseManaRegenInterval = ManaRegenInterval;

@@ -76,6 +76,15 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Player")
 	float GetManaPercent() const { return MaxMana > 0.f ? CurMana / MaxMana : 0.f; }
 	
+	UFUNCTION(Category = "Player|Magic|Spell")
+	float GetSpellDamage() const { return SpellDamage; }
+	
+	UFUNCTION(Category = "Player|Magic|Spell")
+	float GetSpellSpeed() const { return SpellSpeed; }
+	
+	UFUNCTION(Category = "Player|Magic|Spell")
+	float GetSpellLifetime() const { return SpellLifetime; }
+	
 #pragma endregion	
 	
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
@@ -330,6 +339,15 @@ private:
 	/** The amount of time it takes for the charged spell shot to charge up */
 	UPROPERTY(Replicated, EditAnywhere, Category = "Player|Magic|Spell", BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
 	float ChargeUpTime = 3.0f;
+	
+	UPROPERTY(Replicated, EditAnywhere, Category = "Player|Magic|Spell", BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float SpellDamage = 25.0f;
+	
+	UPROPERTY(Replicated, EditAnywhere, Category = "Player|Magic|Spell", BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float SpellLifetime = 2.0f;
+	
+	UPROPERTY(Replicated, EditAnywhere, Category = "Player|Magic|Spell", BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float SpellSpeed = 1600.0f;
 
 #pragma endregion
 #pragma endregion

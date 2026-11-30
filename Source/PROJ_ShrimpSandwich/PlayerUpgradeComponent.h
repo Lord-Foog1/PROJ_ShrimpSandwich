@@ -97,21 +97,30 @@ public:
 	
 #pragma region SPELL
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
-	int BaseSpellCost;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Spell")
+	float BaseSpellCost;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Spell")
 	float BaseSpellCooldown;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Spell")
+	float BaseSpellDamage;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Spell")
+	float BaseSpellLifetime;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Spell")
+	float BaseSpellSpeed;
 	
 #pragma endregion SPELL
 	
 #pragma region MANA
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
-	int BaseMaxMana;
+	float BaseMaxMana;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
-	int BaseManaRegen;
+	float BaseManaRegen;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
 	float BaseManaRegenInterval;
@@ -124,7 +133,7 @@ public:
 	float BaseChargedDamage;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
-	int BaseChargedCost;
+	float BaseChargedCost;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
 	float BaseChargedCooldown;

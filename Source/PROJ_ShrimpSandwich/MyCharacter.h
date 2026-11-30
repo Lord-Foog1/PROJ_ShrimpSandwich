@@ -29,6 +29,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerManaChanged, float, NewMan
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDamaged);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDash);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnElementPicked);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerPause);
 
 #pragma endregion DELEGATES
 
@@ -109,6 +110,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Player")
 	FOnElementPicked OnElementPicked;
 	
+	UPROPERTY(BlueprintAssignable, Category = "Player")
+	FOnPlayerPause OnPause;
+	
 #pragma endregion DELEGATE_FUNCTIONS
 	
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic|Mana")
@@ -127,6 +131,12 @@ public:
 	
 	UFUNCTION()
 	void SaveBaseStats() const;
+	
+	UFUNCTION(BlueprintImplementableEvent, Category = "Player|Pause")
+	void ShowPause();
+	
+	UFUNCTION(BlueprintImplementableEvent, Category = "Player|Pause")
+	void HidePause();
 	
 protected:
 	virtual void BeginPlay() override;
@@ -152,6 +162,9 @@ protected:
 	
 	UPROPERTY(EditAnywhere, Category ="Input")
 	UInputAction* InteractAction;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category ="Input")
+	UInputAction* PauseAction;
 #pragma endregion
 
 #pragma region INPUT_METHODS
@@ -203,6 +216,13 @@ protected:
 	
 	UFUNCTION(Server, Reliable)
 	void SendServerInteract(FHitResult Hit);
+	
+	UFUNCTION(BlueprintCallable, Category = "Input")
+	void Pause();
+	
+	UFUNCTION(Server, Reliable)
+	void Server_Pause();
+	
 #pragma endregion
 	
 	FHitResult DoInteractionSweep();
@@ -243,6 +263,16 @@ protected:
 private:
 
 #pragma region INPUT_VARIABLES
+
+#pragma region PAUSE
+	
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = "Player|Pause", meta = (AllowPrivateAccess = "true"))
+	bool bIsOnPauseScreen = true;
+	
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = "Player|Pause", meta = (AllowPrivateAccess = "true"))
+	bool bIsPaused = false;
+	
+#pragma endregion PAUSE	
 	
 #pragma region DASH_VARIABLES
 

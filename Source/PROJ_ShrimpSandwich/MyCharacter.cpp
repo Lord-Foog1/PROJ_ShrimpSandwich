@@ -122,6 +122,9 @@ void AMyCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 		
 		// Interacting
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AMyCharacter::DoInteract);
+		
+		// Pause
+		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &AMyCharacter::Pause);
 	}
 	else
 	{
@@ -356,6 +359,8 @@ void AMyCharacter::OnRep_Health()
 
 void AMyCharacter::MoveInput(const FInputActionValue& Value)
 {
+	if (bIsPaused) return;
+	
 	// get the Vector2D move axis
 	FVector2D MovementVector = Value.Get<FVector2D>();
 
@@ -365,7 +370,6 @@ void AMyCharacter::MoveInput(const FInputActionValue& Value)
 
 void AMyCharacter::DoMove(float Right, float Forward)
 {
-	
 	if (bIsDashing) return;
 	
 	if (GetController())
@@ -380,6 +384,8 @@ void AMyCharacter::DoMove(float Right, float Forward)
 
 void AMyCharacter::DoJumpStart()
 {
+	if (bIsPaused) return;
+	
 	// pass Jump to the character
 	Jump();
 }
@@ -396,6 +402,8 @@ void AMyCharacter::DoJumpEnd()
 
 void AMyCharacter::DoDash()
 {
+	if (bIsPaused) return;
+	
 	if (!bCanDash || bIsDashing) return;
 
 	const float SafeDuration = FMath::Max(0.05f, DashDuration);
@@ -543,6 +551,8 @@ void AMyCharacter::ResetDashCooldown()
 
 void AMyCharacter::DoSprint()
 {
+	if (bIsPaused) return;
+	
 	if (!HasAuthority())
 	{
 		Server_DoSprint();
@@ -581,6 +591,8 @@ void AMyCharacter::Server_StopSprint_Implementation()
 
 void AMyCharacter::LookInput(const FInputActionValue& Value)
 {
+	if (bIsPaused) return;
+	
 	// get the Vector2D look axis
 	FVector2D LookAxisVector = Value.Get<FVector2D>();
 
@@ -604,6 +616,8 @@ void AMyCharacter::DoAim(float Yaw, float Pitch)
 
 void AMyCharacter::DoInteract()
 {
+	if (bIsPaused) return;
+	
 	FHitResult Hit = DoInteractionSweep();
 
 	if (Hit.GetActor() != nullptr)
@@ -616,6 +630,7 @@ void AMyCharacter::DoInteract()
 		}
 	}
 }
+
 
 FHitResult AMyCharacter::DoInteractionSweep()
 {
@@ -640,3 +655,38 @@ void AMyCharacter::SendServerInteract_Implementation(FHitResult Hit)
 }
 
 #pragma endregion
+
+void AMyCharacter::Pause()
+{
+	if (!IsLocallyControlled()) return;
+	
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	if (!PC) return;
+
+	if (!bIsPaused)
+	{
+		bIsPaused = true;
+		ShowPause();
+
+		PC->bShowMouseCursor = true;
+		FInputModeGameAndUI InputMode;
+		InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+		PC->SetInputMode(InputMode);
+	}
+	else
+	{
+		bIsPaused = false;
+		HidePause();
+
+		PC->bShowMouseCursor = false;
+		FInputModeGameOnly InputMode;
+		PC->SetInputMode(InputMode);
+	}
+
+	OnPause.Broadcast();
+}
+
+void AMyCharacter::Server_Pause_Implementation()
+{
+	Pause();
+}

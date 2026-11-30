@@ -50,8 +50,15 @@ void UStatusEffectComponent::ApplyElementEffect(EMagicType Element, AController*
 		return;
 	}
 	
-	//Ingen elemetn eller samma element som ägare = ingen effekt 
-	if (Element == EMagicType::None || Element == ImmuneElement)
+	//Vilket element är Owner immune mot? Player: sitt valda MagicType. Enemies: ImmuneElement
+	EMagicType Immune = ImmuneElement;
+	if (const AMyCharacter* Player = Cast<AMyCharacter>(GetOwner()))
+	{
+		Immune = Player->GetMagicType();
+	}
+	
+	//Ingen element eller samma element som Owner = ingen effekt 
+	if (Element == EMagicType::None || Element == Immune)
 	{
 		return;
 	}
@@ -238,7 +245,12 @@ void UStatusEffectComponent::OnRep_IsSlippery()
 
 void UStatusEffectComponent::OnRep_IsSlowed()
 {
-	if (UCharacterMovementComponent* Move = GetOwnerMovement())
+	//Player: låt Mycharacter räkna ut farten (som tar hänsyn till sprint också meow) 
+	if (AMyCharacter* Player = Cast<AMyCharacter>(GetOwner()))
+	{
+		Player->UpdateMovementSpeed();
+	}
+	else if (UCharacterMovementComponent* Move = GetOwnerMovement())
 	{
 		Move->MaxWalkSpeed = bIsSlowed ? DefaultMaxWalkSpeed * SlowMultiplier : DefaultMaxWalkSpeed;
 		

@@ -20,6 +20,7 @@
 #include "PlayerUpgradeComponent.h"
 #include "UpgradeManager.h"
 #include "Net/UnrealNetwork.h"
+#include "StatusEffectComponent.h"
 
 AMyCharacter::AMyCharacter()
 {
@@ -117,7 +118,7 @@ void AMyCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 		EnhancedInputComponent->BindAction(DashAction, ETriggerEvent::Started, this, &AMyCharacter::DoDash);
 		
 		// Sprinting
-		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Triggered, this, &AMyCharacter::DoSprint);
+		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Started, this, &AMyCharacter::DoSprint);
 		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Completed, this, &AMyCharacter::StopSprint);
 		
 		// Interacting
@@ -193,6 +194,7 @@ void AMyCharacter::SelectMagicType(EMagicType ChosenMagicType)
 	
 	MagicType = ChosenMagicType;
 	SetSpell(MagicType);
+	
 }
 
 
@@ -555,11 +557,9 @@ void AMyCharacter::ResetDashCooldown()
 void AMyCharacter::DoSprint()
 {
 	if (bIsPaused) return;
-
-	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
-	{
-		MoveComp->MaxWalkSpeed = SprintSpeed;
-	}
+	
+	bIsSprinting = true;
+	UpdateMovementSpeed();
 
 	if (!HasAuthority())
 	{
@@ -569,18 +569,15 @@ void AMyCharacter::DoSprint()
 
 void AMyCharacter::Server_DoSprint_Implementation()
 {
-	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
-	{
-		MoveComp->MaxWalkSpeed = SprintSpeed;
-	}
+	bIsSprinting = true;
+	UpdateMovementSpeed();
 }
 
+//Shift släpps; sluta sprinta och räkna om speed
 void AMyCharacter::StopSprint()
 {
-	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
-	{
-		MoveComp->MaxWalkSpeed = WalkSpeed;
-	}
+	bIsSprinting = false;
+	UpdateMovementSpeed();
 
 	if (!HasAuthority())
 	{
@@ -590,9 +587,29 @@ void AMyCharacter::StopSprint()
 
 void AMyCharacter::Server_StopSprint_Implementation()
 {
+	bIsSprinting = false;
+	UpdateMovementSpeed();
+}
+
+//Räknar ut speed: (walk eller sprint) x slow från nature. 
+//Anropas när sprint ändras och när nattureffekt börjar / slutar
+void AMyCharacter::UpdateMovementSpeed()
+{
+	//Hitta Compononten första gången sen är den sparad
+	if (!StatusComponent)
+	{
+		StatusComponent = FindComponentByClass<UStatusEffectComponent>();
+	}
+
+	float Multiplier = 1.f;
+	if (StatusComponent)
+	{
+		Multiplier = StatusComponent->GetSpeedMultiplier();
+	}
+
 	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
 	{
-		MoveComp->MaxWalkSpeed = WalkSpeed;
+		MoveComp->MaxWalkSpeed = (bIsSprinting ? SprintSpeed : WalkSpeed) * Multiplier;
 	}
 }
 

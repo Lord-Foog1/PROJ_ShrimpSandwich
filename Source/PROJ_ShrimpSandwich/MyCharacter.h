@@ -86,6 +86,13 @@ public:
 	UFUNCTION(Category = "Player|Magic|Spell")
 	float GetSpellLifetime() const { return SpellLifetime; }
 	
+	UFUNCTION(BlueprintPure, Category = "Player|Magic")
+	EMagicType GetMagicType() const { return MagicType; }
+	
+	//räknar ut speed: walk eller sprint x eventuell slow from nature
+	UFUNCTION(BlueprintCallable, Category = "Movement")
+	void UpdateMovementSpeed();
+	
 #pragma endregion	
 	
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
@@ -302,6 +309,10 @@ private:
 	float SprintSpeed = 1000.0f;
 	
 	float WalkSpeed;
+	bool bIsSprinting = false;
+	
+	UPROPERTY()
+	class UStatusEffectComponent* StatusComponent = nullptr;
 	
 	UPROPERTY(EditAnywhere, Category="Input")
 	int InteractionRange = 200;

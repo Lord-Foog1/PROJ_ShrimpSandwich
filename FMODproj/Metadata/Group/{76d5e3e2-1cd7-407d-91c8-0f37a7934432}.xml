@@ -14,7 +14,7 @@
 			<destination>{b42e2e2d-0171-412e-bcfc-69c2633eaac8}</destination>
 		</relationship>
 		<relationship name="output">
-			<destination>{d4fbfe20-5821-41a4-9627-42972bda08d0}</destination>
+			<destination>{80fe2c3f-2006-48ec-a988-a274194c8459}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusEffectChain" id="{3c9b6d46-f5f7-4833-ab16-fab70ae1cc56}">

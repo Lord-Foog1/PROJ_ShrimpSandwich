@@ -57,7 +57,7 @@
 			<destination>{e873f886-27f5-48fb-ad5e-bb5bcddaa376}</destination>
 		</relationship>
 		<relationship name="output">
-			<destination>{80fe2c3f-2006-48ec-a988-a274194c8459}</destination>
+			<destination>{ea287bf8-dcf7-4be9-a1cb-d2a60f7d67f5}</destination>
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{ccba81ee-782f-4cb1-bd89-6963d6c1d4bc}">
@@ -129,7 +129,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{744db2ca-b760-4f13-8384-b34a0ce31e4d}">
 		<property name="volume">
-			<value>-13.5</value>
+			<value>-16</value>
 		</property>
 		<property name="name">
 			<value>OneShot</value>
@@ -325,7 +325,7 @@
 			<value>1</value>
 		</property>
 		<property name="value">
-			<value>-5</value>
+			<value>-1</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{034edc39-2a0d-4616-946b-b9b616e21462}">
@@ -333,7 +333,7 @@
 			<value>0</value>
 		</property>
 		<property name="value">
-			<value>-19</value>
+			<value>-13</value>
 		</property>
 	</object>
 </objects>

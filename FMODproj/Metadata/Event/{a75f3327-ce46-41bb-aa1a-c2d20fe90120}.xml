@@ -289,7 +289,7 @@
 			<value>1</value>
 		</property>
 		<property name="value">
-			<value>-5</value>
+			<value>-1</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{d60ee660-ac21-4bf2-9980-5611cd8b020f}">
@@ -297,7 +297,7 @@
 			<value>0</value>
 		</property>
 		<property name="value">
-			<value>-19</value>
+			<value>-12</value>
 		</property>
 	</object>
 </objects>

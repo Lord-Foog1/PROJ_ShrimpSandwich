@@ -33,6 +33,10 @@ public:
 	
 	UPROPERTY(BlueprintAssignable, Category = "Status")
 	FOnEffectChanged OnEffectChanged;
+	
+	// 1 normalt, SlowMultiplier när man är långsam (natur) 
+	UFUNCTION(BlueprintPure, Category = "Status")
+	float GetSpeedMultiplier() const { return bIsSlowed ? SlowMultiplier : 1.f; }
 
 protected:
 	

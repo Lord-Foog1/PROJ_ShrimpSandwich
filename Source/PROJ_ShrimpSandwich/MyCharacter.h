@@ -29,6 +29,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPlayerManaChanged, float, NewMan
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDamaged);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDash);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnElementPicked);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerPause);
 
 #pragma endregion DELEGATES
 
@@ -76,6 +77,22 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Player")
 	float GetManaPercent() const { return MaxMana > 0.f ? CurMana / MaxMana : 0.f; }
 	
+	UFUNCTION(Category = "Player|Magic|Spell")
+	float GetSpellDamage() const { return SpellDamage; }
+	
+	UFUNCTION(Category = "Player|Magic|Spell")
+	float GetSpellSpeed() const { return SpellSpeed; }
+	
+	UFUNCTION(Category = "Player|Magic|Spell")
+	float GetSpellLifetime() const { return SpellLifetime; }
+	
+	UFUNCTION(BlueprintPure, Category = "Player|Magic")
+	EMagicType GetMagicType() const { return MagicType; }
+	
+	//räknar ut speed: walk eller sprint x eventuell slow from nature
+	UFUNCTION(BlueprintCallable, Category = "Movement")
+	void UpdateMovementSpeed();
+	
 #pragma endregion	
 	
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
@@ -100,6 +117,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Player")
 	FOnElementPicked OnElementPicked;
 	
+	UPROPERTY(BlueprintAssignable, Category = "Player")
+	FOnPlayerPause OnPause;
+	
 #pragma endregion DELEGATE_FUNCTIONS
 	
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic|Mana")
@@ -118,6 +138,12 @@ public:
 	
 	UFUNCTION()
 	void SaveBaseStats() const;
+	
+	UFUNCTION(BlueprintImplementableEvent, Category = "Player|Pause")
+	void ShowPause();
+	
+	UFUNCTION(BlueprintImplementableEvent, Category = "Player|Pause")
+	void HidePause();
 	
 protected:
 	virtual void BeginPlay() override;
@@ -143,6 +169,9 @@ protected:
 	
 	UPROPERTY(EditAnywhere, Category ="Input")
 	UInputAction* InteractAction;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category ="Input")
+	UInputAction* PauseAction;
 #pragma endregion
 
 #pragma region INPUT_METHODS
@@ -194,6 +223,10 @@ protected:
 	
 	UFUNCTION(Server, Reliable)
 	void SendServerInteract(FHitResult Hit);
+	
+	UFUNCTION(BlueprintCallable, Category = "Input")
+	void Pause();
+	
 #pragma endregion
 	
 	FHitResult DoInteractionSweep();
@@ -203,7 +236,7 @@ protected:
 	
 #pragma region HEALTH
 	
-	UPROPERTY(Replicated, EditDefaultsOnly, BlueprintReadOnly, Category = "Player|Stats")
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = "Player|Stats")
 	float MaxHealth = 100.f;
 	
 	//Ändras bara på server
@@ -234,6 +267,16 @@ protected:
 private:
 
 #pragma region INPUT_VARIABLES
+
+#pragma region PAUSE
+	
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = "Player|Pause", meta = (AllowPrivateAccess = "true"))
+	bool bIsOnPauseScreen = true;
+	
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = "Player|Pause", meta = (AllowPrivateAccess = "true"))
+	bool bIsPaused = false;
+	
+#pragma endregion PAUSE	
 	
 #pragma region DASH_VARIABLES
 
@@ -266,6 +309,10 @@ private:
 	float SprintSpeed = 1000.0f;
 	
 	float WalkSpeed;
+	bool bIsSprinting = false;
+	
+	UPROPERTY()
+	class UStatusEffectComponent* StatusComponent = nullptr;
 	
 	UPROPERTY(EditAnywhere, Category="Input")
 	int InteractionRange = 200;
@@ -330,6 +377,15 @@ private:
 	/** The amount of time it takes for the charged spell shot to charge up */
 	UPROPERTY(Replicated, EditAnywhere, Category = "Player|Magic|Spell", BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
 	float ChargeUpTime = 3.0f;
+	
+	UPROPERTY(Replicated, EditAnywhere, Category = "Player|Magic|Spell", BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float SpellDamage = 25.0f;
+	
+	UPROPERTY(Replicated, EditAnywhere, Category = "Player|Magic|Spell", BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float SpellLifetime = 2.0f;
+	
+	UPROPERTY(Replicated, EditAnywhere, Category = "Player|Magic|Spell", BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float SpellSpeed = 1600.0f;
 
 #pragma endregion
 #pragma endregion

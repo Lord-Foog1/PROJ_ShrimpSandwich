@@ -61,7 +61,7 @@
 			<destination>{e7a2641f-df5c-432d-9b26-7bd72eff290f}</destination>
 		</relationship>
 		<relationship name="output">
-			<destination>{80fe2c3f-2006-48ec-a988-a274194c8459}</destination>
+			<destination>{ea287bf8-dcf7-4be9-a1cb-d2a60f7d67f5}</destination>
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{a0bf5ae7-0bdd-4177-a5cc-ea8efe58f522}" />
@@ -124,7 +124,6 @@
 		<property name="length">
 			<value>0.59999999999999998</value>
 		</property>
-		<property name="name" />
 		<property name="pitch">
 			<value>-3.20000005</value>
 		</property>
@@ -160,7 +159,6 @@
 		<property name="length">
 			<value>0.59999999999999998</value>
 		</property>
-		<property name="name" />
 		<property name="volume">
 			<value>-9</value>
 		</property>

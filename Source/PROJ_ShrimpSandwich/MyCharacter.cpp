@@ -96,28 +96,6 @@ void AMyCharacter::Tick(float DeltaSeconds)
 	{
 		OnInteractPromptUpdated.Broadcast(FText());
 	}
-	
-	if (HasAuthority())
-	{
-		ReplicatedLocation = GetActorLocation();
-		ReplicatedYaw = GetActorRotation().Yaw;
-		if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
-		{
-			ReplicatedVelocity = MoveComp->Velocity;
-		}
-	}
-	else if (!IsLocallyControlled())
-	{
-		if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
-		{
-			MoveComp->SetComponentTickEnabled(false);
-		}
-
-		const FVector SmoothedLocation = FMath::VInterpTo(GetActorLocation(), ReplicatedLocation, DeltaSeconds, 18.f);
-		FRotator CurrentRot = GetActorRotation();
-		CurrentRot.Yaw = FMath::FInterpTo(CurrentRot.Yaw, ReplicatedYaw, DeltaSeconds, 18.f);
-		SetActorLocationAndRotation(SmoothedLocation, CurrentRot, false);
-	}
 }
 
 void AMyCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -194,10 +172,6 @@ void AMyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	
 	DOREPLIFETIME(AMyCharacter, bIsPaused);
 	DOREPLIFETIME(AMyCharacter, bIsOnPauseScreen);
-	
-	DOREPLIFETIME(AMyCharacter, ReplicatedLocation);
-	DOREPLIFETIME(AMyCharacter, ReplicatedVelocity);
-	DOREPLIFETIME(AMyCharacter, ReplicatedYaw);
 }
 
 void AMyCharacter::OnRep_Mana()
@@ -403,37 +377,10 @@ void AMyCharacter::DoMove(float Right, float Forward)
 {
 	if (bIsDashing || bIsPaused) return;
 
-	if (!HasAuthority())
-	{
-		if (GetController())
-		{
-			AddMovementInput(GetActorRightVector(), Right);
-			AddMovementInput(GetActorForwardVector(), Forward);
-		}
-		Server_DoMove(Right, Forward);
-		return;
-	}
-
 	if (GetController())
 	{
 		AddMovementInput(GetActorRightVector(), Right);
 		AddMovementInput(GetActorForwardVector(), Forward);
-	}
-}
-
-void AMyCharacter::Server_DoMove_Implementation(float Right, float Forward)
-{
-	DoMove(Right, Forward);
-}
-
-void AMyCharacter::OnRep_ReplicatedMoveState()
-{
-	if (!IsLocallyControlled())
-	{
-		if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
-		{
-			MoveComp->Velocity = ReplicatedVelocity;
-		}
 	}
 }
 

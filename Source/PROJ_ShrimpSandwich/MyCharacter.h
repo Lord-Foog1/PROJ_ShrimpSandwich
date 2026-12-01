@@ -191,9 +191,6 @@ protected:
 	/** Handles move inputs from either controls or UI interfaces */
 	UFUNCTION(BlueprintCallable, Category="Input")
 	virtual void DoMove(float Right, float Forward);
-	
-	UFUNCTION(Server, Reliable)
-	void Server_DoMove(float Right, float Forward);
 
 	/** Handles jump start inputs from either controls or UI interfaces */
 	UFUNCTION(BlueprintCallable, Category="Input")
@@ -236,18 +233,6 @@ protected:
 	
 	void EndDash();
 	void ResetDashCooldown();
-	
-	UPROPERTY(ReplicatedUsing = OnRep_ReplicatedMoveState)
-	FVector ReplicatedLocation;
-
-	UPROPERTY(ReplicatedUsing = OnRep_ReplicatedMoveState)
-	FVector ReplicatedVelocity;
-	
-	UPROPERTY(Replicated)
-	float ReplicatedYaw = 0.f;
-
-	UFUNCTION()
-	void OnRep_ReplicatedMoveState();
 	
 #pragma region HEALTH
 	

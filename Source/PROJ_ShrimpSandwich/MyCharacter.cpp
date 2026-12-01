@@ -179,6 +179,17 @@ void AMyCharacter::OnRep_Mana()
 	OnManaChanged.Broadcast(CurMana, MaxMana);
 }
 
+void AMyCharacter::DrainMana(float Amount)
+{
+	if (!HasAuthority() || Amount <= 0.f)
+	{
+		return;
+	}
+	
+	CurMana = FMath::Clamp(CurMana - Amount, 0.f, MaxMana);
+	OnRep_Mana();
+}
+
 void AMyCharacter::OnRep_Element()
 {
 	OnElementPicked.Broadcast();

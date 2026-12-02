@@ -21,9 +21,11 @@
 		<relationship name="effects">
 			<destination>{3e6a71d8-7da3-46c1-8fbc-4992b5371119}</destination>
 			<destination>{0a85c9ac-aef3-4321-b07c-f81d043cf726}</destination>
+			<destination>{589b2245-0b72-4eec-a828-46ea3c7dd341}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{cec6a129-ee95-481e-b5f7-9dd48d8f270e}" />
 	<object class="MixerBusFader" id="{3e6a71d8-7da3-46c1-8fbc-4992b5371119}" />
 	<object class="ThreeEQEffect" id="{0a85c9ac-aef3-4321-b07c-f81d043cf726}" />
+	<object class="MultibandEqEffect" id="{589b2245-0b72-4eec-a828-46ea3c7dd341}" />
 </objects>

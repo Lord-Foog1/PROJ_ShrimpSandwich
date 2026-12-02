@@ -93,6 +93,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Movement")
 	void UpdateMovementSpeed();
 	
+	UFUNCTION(BlueprintCallable, Category = "Player|Magic|Mana")
+	void DrainMana(float Amount);
+	
 #pragma endregion	
 	
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;

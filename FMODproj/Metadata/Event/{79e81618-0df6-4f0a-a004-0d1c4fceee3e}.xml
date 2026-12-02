@@ -57,7 +57,7 @@
 			<destination>{849a3a6e-91b7-48e2-9f6d-6bc3a87b2ee2}</destination>
 		</relationship>
 		<relationship name="output">
-			<destination>{80fe2c3f-2006-48ec-a988-a274194c8459}</destination>
+			<destination>{a29cb16f-6bfc-4695-ba19-5ee73e354c37}</destination>
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{bbd44118-9886-4548-ab80-968889e3d749}">
@@ -116,7 +116,6 @@
 		<property name="timelockedOffset">
 			<value>0.68018647285614897</value>
 		</property>
-		<property name="name" />
 		<property name="pitch">
 			<value>2</value>
 		</property>

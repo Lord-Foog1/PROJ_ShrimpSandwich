@@ -62,7 +62,7 @@
 			<destination>{40a72fa9-0e0b-4a5c-a630-d6d51ceeb277}</destination>
 		</relationship>
 		<relationship name="output">
-			<destination>{80fe2c3f-2006-48ec-a988-a274194c8459}</destination>
+			<destination>{ea287bf8-dcf7-4be9-a1cb-d2a60f7d67f5}</destination>
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{e762f83b-5120-424e-9356-1096334ade17}">
@@ -73,7 +73,7 @@
 			<value>290</value>
 		</property>
 		<property name="maximumDistance">
-			<value>25</value>
+			<value>30</value>
 		</property>
 	</object>
 	<object class="MarkerTrack" id="{11cfe23d-87c1-40cb-8b02-f2fd8c26b81b}" />
@@ -391,7 +391,7 @@
 			<value>1</value>
 		</property>
 		<property name="value">
-			<value>-5</value>
+			<value>-1</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{72269f84-289d-4c69-98ca-ee47be304570}">
@@ -399,7 +399,7 @@
 			<value>0</value>
 		</property>
 		<property name="value">
-			<value>-19</value>
+			<value>-13</value>
 		</property>
 	</object>
 </objects>

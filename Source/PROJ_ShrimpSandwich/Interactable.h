@@ -30,4 +30,10 @@ public:
 	
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	FText GetInteractPrompt();
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	void Client_OnEndInteract(AMyCharacter* InteractingPlayer);
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	void Server_OnEndInteract(AMyCharacter* InteractingPlayer);
 };

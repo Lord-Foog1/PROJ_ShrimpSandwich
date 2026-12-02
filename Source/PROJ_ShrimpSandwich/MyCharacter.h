@@ -227,6 +227,18 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void SendServerInteract(FHitResult Hit);
 	
+	UFUNCTION(BlueprintCallable, Category="Input")
+	void DoHoldInteract();
+	
+	UFUNCTION(Server, Reliable)
+	void Server_DoHoldInteract(FHitResult Hit);
+	
+	UFUNCTION(BlueprintCallable, Category="Input")
+	void StopHoldingInteract();
+	
+	UFUNCTION(Server, Reliable)
+	void Server_StopHoldingInteract(AActor* TargetActor);
+	
 	UFUNCTION(BlueprintCallable, Category = "Input")
 	void Pause();
 	
@@ -317,8 +329,38 @@ private:
 	UPROPERTY()
 	class UStatusEffectComponent* StatusComponent = nullptr;
 	
-	UPROPERTY(EditAnywhere, Category="Input")
+#pragma region INTERACTION	
+	
+	UPROPERTY(EditAnywhere, Category="Input|Interaction")
 	int InteractionRange = 200;
+	
+	UPROPERTY(BlueprintReadWrite, Category="Input|Interaction", meta = (AllowPrivateAccess = "true"), Replicated)
+	bool bIsHoldingInteract = false;
+	
+	UPROPERTY(BlueprintReadWrite, Category="Input|Interaction", meta = (AllowPrivateAccess = "true"), Replicated)
+	TObjectPtr<class AActor> ManaDrainActor;
+	
+	UPROPERTY(EditAnywhere, Category = "Input|Interaction")
+	TSubclassOf<class AActor> ManaDrainActorClass;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input|Interaction", meta = (AllowPrivateAccess = "true"))
+	float ManaDrainAmount = 10.f;
+	
+	UFUNCTION(Category = "Input|Interaction", BlueprintCallable)
+	void DrainManaToZero(float DeltaSeconds);
+	
+	UPROPERTY(EditAnywhere, Category = "Input|Interaction", BlueprintReadWrite, meta = (AllowPrivateAccess = "true", ClampMin = "0.05"))
+	float ManaDrainInterval = 0.5f;
+
+	FTimerHandle ManaDrainTimerHandle;
+
+	UFUNCTION(BlueprintCallable, Category = "Input|Interaction")
+	void DrainManaStep();
+
+	void StartManaDrainTimer();
+	void StopManaDrainTimer();
+	
+#pragma endregion INTERACTION	
 	
 #pragma endregion
 	

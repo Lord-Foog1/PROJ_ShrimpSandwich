@@ -53,7 +53,7 @@
 			<destination>{f6f50aef-8645-40fd-84fd-47a2bc5d5a1c}</destination>
 		</relationship>
 		<relationship name="output">
-			<destination>{80fe2c3f-2006-48ec-a988-a274194c8459}</destination>
+			<destination>{a29cb16f-6bfc-4695-ba19-5ee73e354c37}</destination>
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{5a09c9d2-d579-4ca2-ac7b-0f2613245373}" />
@@ -92,6 +92,7 @@
 		<property name="length">
 			<value>3.6000000000000001</value>
 		</property>
+		<property name="name" />
 		<property name="pitch">
 			<value>4.5</value>
 		</property>

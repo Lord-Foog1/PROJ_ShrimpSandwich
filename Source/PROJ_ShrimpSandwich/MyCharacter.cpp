@@ -20,6 +20,7 @@
 #include "PlayerUpgradeComponent.h"
 #include "UpgradeManager.h"
 #include "Net/UnrealNetwork.h"
+#include "StatusEffectComponent.h"
 
 AMyCharacter::AMyCharacter()
 {
@@ -117,11 +118,14 @@ void AMyCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 		EnhancedInputComponent->BindAction(DashAction, ETriggerEvent::Started, this, &AMyCharacter::DoDash);
 		
 		// Sprinting
-		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Triggered, this, &AMyCharacter::DoSprint);
+		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Started, this, &AMyCharacter::DoSprint);
 		EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Completed, this, &AMyCharacter::StopSprint);
 		
 		// Interacting
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AMyCharacter::DoInteract);
+		
+		// Pause
+		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &AMyCharacter::Pause);
 	}
 	else
 	{
@@ -143,9 +147,13 @@ void AMyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME(AMyCharacter, MaxHealth);
 	
 	DOREPLIFETIME(AMyCharacter, MagicType);
-	DOREPLIFETIME(AMyCharacter, SelectedSpell)
 	
+	DOREPLIFETIME(AMyCharacter, SelectedSpell)
 	DOREPLIFETIME(AMyCharacter, SpellCost);
+	DOREPLIFETIME(AMyCharacter, SpellCooldown);
+	DOREPLIFETIME(AMyCharacter, SpellDamage);
+	DOREPLIFETIME(AMyCharacter, SpellLifetime);
+	DOREPLIFETIME(AMyCharacter, SpellSpeed);
 	
 	DOREPLIFETIME(AMyCharacter, MaxMana);
 	DOREPLIFETIME(AMyCharacter, CurMana);
@@ -155,18 +163,31 @@ void AMyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	
 	DOREPLIFETIME(AMyCharacter, ChargedSpellCost);
 	
-	DOREPLIFETIME(AMyCharacter, SpellCooldown);
 	DOREPLIFETIME(AMyCharacter, ChargeUpTime);
 	DOREPLIFETIME(AMyCharacter, MeleeCooldown);
 	
 	DOREPLIFETIME(AMyCharacter, MeleeDamage);
 	
 	DOREPLIFETIME(AMyCharacter, DashCooldown);
+	
+	DOREPLIFETIME(AMyCharacter, bIsPaused);
+	DOREPLIFETIME(AMyCharacter, bIsOnPauseScreen);
 }
 
 void AMyCharacter::OnRep_Mana()
 {
 	OnManaChanged.Broadcast(CurMana, MaxMana);
+}
+
+void AMyCharacter::DrainMana(float Amount)
+{
+	if (!HasAuthority() || Amount <= 0.f)
+	{
+		return;
+	}
+	
+	CurMana = FMath::Clamp(CurMana - Amount, 0.f, MaxMana);
+	OnRep_Mana();
 }
 
 void AMyCharacter::OnRep_Element()
@@ -184,6 +205,7 @@ void AMyCharacter::SelectMagicType(EMagicType ChosenMagicType)
 	
 	MagicType = ChosenMagicType;
 	SetSpell(MagicType);
+	
 }
 
 
@@ -291,6 +313,10 @@ void AMyCharacter::SaveBaseStats() const
 	UpgradeComponent->BaseMaxMana = MaxMana;
 	
 	UpgradeComponent->BaseSpellCost = SpellCost;
+	UpgradeComponent->BaseSpellDamage = SpellDamage;
+	UpgradeComponent->BaseSpellCooldown = SpellCooldown;
+	UpgradeComponent->BaseSpellLifetime = SpellLifetime;
+	UpgradeComponent->BaseSpellSpeed = SpellSpeed;
 	
 	UpgradeComponent->BaseManaRegen = ManaRegenAmount;
 	UpgradeComponent->BaseManaRegenInterval = ManaRegenInterval;
@@ -349,6 +375,8 @@ void AMyCharacter::OnRep_Health()
 
 void AMyCharacter::MoveInput(const FInputActionValue& Value)
 {
+	if (bIsPaused) return;
+	
 	// get the Vector2D move axis
 	FVector2D MovementVector = Value.Get<FVector2D>();
 
@@ -358,12 +386,10 @@ void AMyCharacter::MoveInput(const FInputActionValue& Value)
 
 void AMyCharacter::DoMove(float Right, float Forward)
 {
-	
-	if (bIsDashing) return;
-	
+	if (bIsDashing || bIsPaused) return;
+
 	if (GetController())
 	{
-		// pass the move inputs
 		AddMovementInput(GetActorRightVector(), Right);
 		AddMovementInput(GetActorForwardVector(), Forward);
 	}
@@ -373,6 +399,8 @@ void AMyCharacter::DoMove(float Right, float Forward)
 
 void AMyCharacter::DoJumpStart()
 {
+	if (bIsPaused) return;
+	
 	// pass Jump to the character
 	Jump();
 }
@@ -389,6 +417,8 @@ void AMyCharacter::DoJumpEnd()
 
 void AMyCharacter::DoDash()
 {
+	if (bIsPaused) return;
+	
 	if (!bCanDash || bIsDashing) return;
 
 	const float SafeDuration = FMath::Max(0.05f, DashDuration);
@@ -536,34 +566,61 @@ void AMyCharacter::ResetDashCooldown()
 
 void AMyCharacter::DoSprint()
 {
+	if (bIsPaused) return;
+	
+	bIsSprinting = true;
+	UpdateMovementSpeed();
+
 	if (!HasAuthority())
 	{
 		Server_DoSprint();
-		return;
 	}
-	
-	GetCharacterMovement()->MaxWalkSpeed = SprintSpeed;
 }
 
 void AMyCharacter::Server_DoSprint_Implementation()
 {
-	DoSprint();
+	bIsSprinting = true;
+	UpdateMovementSpeed();
 }
 
+//Shift släpps; sluta sprinta och räkna om speed
 void AMyCharacter::StopSprint()
 {
+	bIsSprinting = false;
+	UpdateMovementSpeed();
+
 	if (!HasAuthority())
 	{
 		Server_StopSprint();
-		return;
 	}
-	
-	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 }
 
 void AMyCharacter::Server_StopSprint_Implementation()
 {
-	StopSprint();
+	bIsSprinting = false;
+	UpdateMovementSpeed();
+}
+
+//Räknar ut speed: (walk eller sprint) x slow från nature. 
+//Anropas när sprint ändras och när nattureffekt börjar / slutar
+void AMyCharacter::UpdateMovementSpeed()
+{
+	//Hitta Compononten första gången sen är den sparad
+	if (!StatusComponent)
+	{
+		StatusComponent = FindComponentByClass<UStatusEffectComponent>();
+	}
+
+	float Multiplier = 1.f;
+	if (StatusComponent)
+	{
+		Multiplier = StatusComponent->GetSpeedMultiplier();
+	}
+
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		MoveComp->MaxWalkSpeed = (bIsSprinting ? SprintSpeed : WalkSpeed) * Multiplier;
+	}
 }
 
 #pragma endregion SPRINT
@@ -574,6 +631,8 @@ void AMyCharacter::Server_StopSprint_Implementation()
 
 void AMyCharacter::LookInput(const FInputActionValue& Value)
 {
+	if (bIsPaused) return;
+	
 	// get the Vector2D look axis
 	FVector2D LookAxisVector = Value.Get<FVector2D>();
 
@@ -597,6 +656,8 @@ void AMyCharacter::DoAim(float Yaw, float Pitch)
 
 void AMyCharacter::DoInteract()
 {
+	if (bIsPaused) return;
+	
 	FHitResult Hit = DoInteractionSweep();
 
 	if (Hit.GetActor() != nullptr)
@@ -609,6 +670,7 @@ void AMyCharacter::DoInteract()
 		}
 	}
 }
+
 
 FHitResult AMyCharacter::DoInteractionSweep()
 {
@@ -633,3 +695,37 @@ void AMyCharacter::SendServerInteract_Implementation(FHitResult Hit)
 }
 
 #pragma endregion
+
+#pragma region PAUSE
+
+void AMyCharacter::Pause()
+{
+	if (!IsLocallyControlled()) return;
+	
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	if (!PC) return;
+
+	if (!bIsPaused)
+	{
+		bIsPaused = true;
+		ShowPause();
+
+		PC->bShowMouseCursor = true;
+		FInputModeGameAndUI InputMode;
+		InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+		PC->SetInputMode(InputMode);
+	}
+	else
+	{
+		bIsPaused = false;
+		HidePause();
+
+		PC->bShowMouseCursor = false;
+		FInputModeGameOnly InputMode;
+		PC->SetInputMode(InputMode);
+	}
+
+	OnPause.Broadcast();
+}
+
+#pragma endregion PAUSE

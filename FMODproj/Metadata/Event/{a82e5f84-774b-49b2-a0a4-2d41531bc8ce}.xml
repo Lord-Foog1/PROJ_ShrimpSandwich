@@ -62,7 +62,7 @@
 			<destination>{c7b03d4f-2c2a-41ed-9987-b1951bc74a16}</destination>
 		</relationship>
 		<relationship name="output">
-			<destination>{80fe2c3f-2006-48ec-a988-a274194c8459}</destination>
+			<destination>{ea287bf8-dcf7-4be9-a1cb-d2a60f7d67f5}</destination>
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{3c942a04-8cae-4e3b-9ef4-e2c125652ab2}" />
@@ -562,7 +562,7 @@
 			<value>1</value>
 		</property>
 		<property name="value">
-			<value>-5</value>
+			<value>0</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{e822bbcc-7a31-4aae-8324-d8d30f3281cc}">
@@ -570,7 +570,7 @@
 			<value>0</value>
 		</property>
 		<property name="value">
-			<value>-19</value>
+			<value>-12</value>
 		</property>
 	</object>
 </objects>

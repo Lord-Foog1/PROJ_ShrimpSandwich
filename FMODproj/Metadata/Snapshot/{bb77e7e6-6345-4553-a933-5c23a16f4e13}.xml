@@ -24,10 +24,14 @@
 			<destination>{37d11d53-a18e-4a64-9d75-0872225fa70e}</destination>
 			<destination>{9b5edbbe-06f7-4a3b-b9c1-89902c1b607b}</destination>
 			<destination>{c9a8ee20-e9d5-4a5a-a782-62665761ffe1}</destination>
+			<destination>{4777d493-6b13-4b9a-8322-e4831899f925}</destination>
+			<destination>{5c712626-ba9c-4533-95f9-8ea158c000e9}</destination>
+			<destination>{c0faed41-a4f9-4177-88cc-b491490bae15}</destination>
 		</relationship>
 		<relationship name="snapshotTracks">
 			<destination>{a6091ba1-c02d-41d1-b4ee-0d45c10e0829}</destination>
 			<destination>{294ede52-7c9b-42ee-a0ce-c56b54fc116e}</destination>
+			<destination>{5c8f7f61-4888-41c6-b9dd-f3ba13383465}</destination>
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{8d107386-750a-4003-a4ce-869e3a249ecb}" />
@@ -78,6 +82,39 @@
 			<destination>{0a85c9ac-aef3-4321-b07c-f81d043cf726}</destination>
 		</relationship>
 	</object>
+	<object class="SnapshotProperty" id="{4777d493-6b13-4b9a-8322-e4831899f925}">
+		<property name="propertyName">
+			<value>frequencyA</value>
+		</property>
+		<property name="value">
+			<value>16805.2832</value>
+		</property>
+		<relationship name="automatableObject">
+			<destination>{7ca7e07c-f573-44a0-9c2b-162674d9a67e}</destination>
+		</relationship>
+	</object>
+	<object class="SnapshotProperty" id="{5c712626-ba9c-4533-95f9-8ea158c000e9}">
+		<property name="propertyName">
+			<value>qualityA</value>
+		</property>
+		<property name="value">
+			<value>0.686068952</value>
+		</property>
+		<relationship name="automatableObject">
+			<destination>{7ca7e07c-f573-44a0-9c2b-162674d9a67e}</destination>
+		</relationship>
+	</object>
+	<object class="SnapshotProperty" id="{c0faed41-a4f9-4177-88cc-b491490bae15}">
+		<property name="propertyName">
+			<value>gainA</value>
+		</property>
+		<property name="value">
+			<value>0</value>
+		</property>
+		<relationship name="automatableObject">
+			<destination>{7ca7e07c-f573-44a0-9c2b-162674d9a67e}</destination>
+		</relationship>
+	</object>
 	<object class="SnapshotTrack" id="{a6091ba1-c02d-41d1-b4ee-0d45c10e0829}">
 		<relationship name="mixerStrip">
 			<destination>{3d5225f9-8ece-4746-b7c5-9aa8cfe4bd48}</destination>
@@ -86,6 +123,11 @@
 	<object class="SnapshotTrack" id="{294ede52-7c9b-42ee-a0ce-c56b54fc116e}">
 		<relationship name="mixerStrip">
 			<destination>{ad0a4377-8fb0-4eba-9b9c-ba61bff583e9}</destination>
+		</relationship>
+	</object>
+	<object class="SnapshotTrack" id="{5c8f7f61-4888-41c6-b9dd-f3ba13383465}">
+		<relationship name="mixerStrip">
+			<destination>{d9cab3b7-5cc2-4e00-81f1-d49855a9b72f}</destination>
 		</relationship>
 	</object>
 </objects>

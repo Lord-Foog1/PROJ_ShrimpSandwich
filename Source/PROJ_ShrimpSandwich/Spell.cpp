@@ -55,6 +55,16 @@ void ASpell::BeginPlay()
 		Movement->InitialSpeed = SpellSpeed;
 		Movement->MaxSpeed = SpellMaxSpeed;
 	}
+	
+	if (GetOwner()->IsA<AMyCharacter>() && GetOwner()->HasAuthority())
+	{
+		const AMyCharacter* Player = Cast<AMyCharacter>(GetOwner());
+		
+		DamageAmount = Player->GetSpellDamage();
+		Lifetime = Player->GetSpellLifetime();
+		SpellSpeed = Player->GetSpellSpeed();
+		SpellMaxSpeed = Player->GetSpellSpeed();
+	}
 
 	// Handles the object after its lifetime is over
 	FTimerHandle ParticleTimerHandle;

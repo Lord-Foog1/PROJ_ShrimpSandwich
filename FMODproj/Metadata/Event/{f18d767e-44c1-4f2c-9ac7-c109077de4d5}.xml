@@ -62,7 +62,7 @@
 	<object class="MarkerTrack" id="{d966582b-faba-4b40-87dc-79b2cd0fec02}" />
 	<object class="GroupTrack" id="{93d5f505-65e3-4d32-93dd-d5d766eac509}">
 		<relationship name="modules">
-			<destination>{9a456f2c-789b-4787-a4ff-9757fc4a80ca}</destination>
+			<destination>{e080e0ff-7a4e-495c-854e-e4aaf93052aa}</destination>
 		</relationship>
 		<relationship name="mixerGroup">
 			<destination>{88ae6052-918e-49c0-a00a-4032ba26b753}</destination>
@@ -88,7 +88,7 @@
 		<relationship name="modules">
 			<destination>{05f955a5-6b09-42d2-b336-f38ac195e5a0}</destination>
 			<destination>{9c314b9a-6eef-4780-9abc-5acd1dd879d4}</destination>
-			<destination>{9a456f2c-789b-4787-a4ff-9757fc4a80ca}</destination>
+			<destination>{e080e0ff-7a4e-495c-854e-e4aaf93052aa}</destination>
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{e57fb569-5c0e-40ea-9b0b-a76a0054966d}">
@@ -108,12 +108,15 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{1ccb6ef0-42b5-46bf-b5c1-ef22d5a00410}" />
-	<object class="SingleSound" id="{9a456f2c-789b-4787-a4ff-9757fc4a80ca}">
+	<object class="SingleSound" id="{e080e0ff-7a4e-495c-854e-e4aaf93052aa}">
 		<property name="length">
-			<value>2.13709375</value>
+			<value>1.9865625</value>
+		</property>
+		<property name="pitch">
+			<value>-5</value>
 		</property>
 		<relationship name="audioFile">
-			<destination>{ae3d0886-45ff-4b5f-bbfb-87b925f37be7}</destination>
+			<destination>{2196eafa-ec36-4a38-9208-17cf7d2985e5}</destination>
 		</relationship>
 	</object>
 	<object class="EventMixerGroup" id="{88ae6052-918e-49c0-a00a-4032ba26b753}">
@@ -143,7 +146,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{ee6126c6-be3f-4dd0-9548-d1783a091dbf}">
 		<property name="volume">
-			<value>-13</value>
+			<value>-16.5</value>
 		</property>
 		<property name="name">
 			<value>Audio 2</value>
@@ -174,7 +177,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{07a290f7-db55-4068-a436-f177ab47c19b}">
 		<property name="volume">
-			<value>-2.5</value>
+			<value>-8</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>
@@ -260,7 +263,7 @@
 			<value>1</value>
 		</property>
 		<property name="curveShape">
-			<value>-0.514629006</value>
+			<value>-0.344438463</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{51986ad5-d447-4ef8-88b9-71427805bb39}">

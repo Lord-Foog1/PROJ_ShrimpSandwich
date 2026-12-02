@@ -171,11 +171,17 @@
 		</relationship>
 	</object>
 	<object class="SingleSound" id="{5d4f0687-a2b1-4795-8545-95e2df539093}">
+		<property name="isAsync">
+			<value>true</value>
+		</property>
 		<property name="length">
 			<value>3.1825312499999985</value>
 		</property>
 		<property name="timelockedOffset">
 			<value>1.0947937850619289</value>
+		</property>
+		<property name="volume">
+			<value>-4.5</value>
 		</property>
 		<property name="pitch">
 			<value>-5</value>

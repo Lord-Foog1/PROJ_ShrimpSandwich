@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{d27f0de7-c7e1-40cb-91b9-ef989a3658ab}">
+		<property name="assetPath">
+			<value>Mechanical, Lever, Mechanical Lever, Pull Huge, Powerful, Metallic Impact 01 SND117041.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>1.9402291666666667</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3815178179</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{75037df2-9f95-4127-ba67-78cda87b6d50}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{75037df2-9f95-4127-ba67-78cda87b6d50}">
+		<relationship name="assetMarkers">
+			<destination>{ebd8ee06-db1d-4407-9cfc-7b741d37e94d}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{ebd8ee06-db1d-4407-9cfc-7b741d37e94d}">
+		<property name="name" />
+	</object>
+</objects>

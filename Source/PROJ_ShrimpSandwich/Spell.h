@@ -109,5 +109,6 @@ private:
 	class UAoeEffectComponent* AOEComponent;
 	
 	UPROPERTY()
-	class USpellUpgradeComponent* SpellUpgrade;
+	USpellUpgradeComponent* SpellUpgrade;
+	
 };

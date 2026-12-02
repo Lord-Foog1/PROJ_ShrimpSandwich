@@ -9,7 +9,9 @@
 #include "MyCharacter.generated.h"
 
 #pragma region PREDECLARATIONS
+class USpellUpgradeComponent;
 class UPlayerUpgradeComponent;
+enum class ESpellBehaviourUpgrade : uint8;
 enum class EUpgradeModifierType : uint8;
 class UBoxComponent;
 class UInputComponent;
@@ -53,6 +55,9 @@ class PROJ_SHRIMPSANDWICH_API AMyCharacter : public ACharacter
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
 	UPlayerUpgradeComponent* UpgradeComponent;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
+	USpellUpgradeComponent* SpellUpgradeComponent;
 
 #pragma endregion
 	
@@ -89,16 +94,19 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Player|Magic")
 	EMagicType GetMagicType() const { return MagicType; }
 	
+	UFUNCTION(BlueprintCallable, Category = "Player|Magic|Spell")
+	USpellUpgradeComponent* GetSpellUpgradeComponent() const { return SpellUpgradeComponent; }
+	
+#pragma endregion	
+	
+	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
+	
 	//räknar ut speed: walk eller sprint x eventuell slow from nature
 	UFUNCTION(BlueprintCallable, Category = "Movement")
 	void UpdateMovementSpeed();
 	
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic|Mana")
 	void DrainMana(float Amount);
-	
-#pragma endregion	
-	
-	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
 #pragma region DELEGATE_FUNCTIONS	
 	
@@ -131,16 +139,25 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
 	void OnRep_Element();
 
+#pragma region STATS/UPGRADES	
+	
 	UFUNCTION(BlueprintCallable, Server, Reliable, Category = "Upgrades")
 	void Server_UpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue);
 
 	void ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue);
+	
+	UFUNCTION(BlueprintCallable, Server, Reliable, Category = "Upgrades")
+	void Server_UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade);
+	
+	void UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade);
 	
 	UFUNCTION(BlueprintCallable, Category = "Upgrades")
 	void ApplyStatChange();
 	
 	UFUNCTION()
 	void SaveBaseStats() const;
+	
+#pragma endregion STATS/UPGRADES	
 	
 	UFUNCTION(BlueprintImplementableEvent, Category = "Player|Pause")
 	void ShowPause();
@@ -345,9 +362,6 @@ private:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input|Interaction", meta = (AllowPrivateAccess = "true"))
 	float ManaDrainAmount = 10.f;
-	
-	UFUNCTION(Category = "Input|Interaction", BlueprintCallable)
-	void DrainManaToZero(float DeltaSeconds);
 	
 	UPROPERTY(EditAnywhere, Category = "Input|Interaction", BlueprintReadWrite, meta = (AllowPrivateAccess = "true", ClampMin = "0.05"))
 	float ManaDrainInterval = 0.5f;

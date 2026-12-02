@@ -11,22 +11,38 @@ class AMyCharacter;
 UENUM(BlueprintType)
 enum class EUpgradeModifierType : uint8
 {
-	SpellCooldown        UMETA(DisplayName = "Spell Cooldown"),
-	SpellDamage          UMETA(DisplayName = "Spell Damage"),
-	SpellCost            UMETA(DisplayName = "Spell Cost"),
-	SpellSpeed           UMETA(DisplayName = "Spell Speed"),
-	SpellLifetime        UMETA(DisplayName = "Spell Lifetime"),
-	MeleeCooldown        UMETA(DisplayName = "Melee Cooldown"),
-	MeleeDamage          UMETA(DisplayName = "Melee Damage"),
-	MeleeRange           UMETA(DisplayName = "Melee Range"),
-	ChargeUpTime         UMETA(DisplayName = "Charge Up Time"),
-	ChargeShotCost       UMETA(DisplayName = "Charge Shot Cost"),
-	ChargeDamage         UMETA(DisplayName = "Charge Damage"),
-	ChargeCooldown       UMETA(DisplayName = "Charge Cooldown"),
-	ManaRegenCooldown    UMETA(DisplayName = "Mana Regen Cooldown"),
-	ManaRegen            UMETA(DisplayName = "Mana Regen"),
-	MaxMana              UMETA(DisplayName = "Max Mana"),
-	MaxHealth            UMETA(DisplayName = "Max Health")
+	None				UMETA(DisplayName = "None"),	
+	SpellCooldown       UMETA(DisplayName = "Spell Cooldown"),
+	SpellDamage         UMETA(DisplayName = "Spell Damage"),
+	SpellCost           UMETA(DisplayName = "Spell Cost"),
+	SpellSpeed          UMETA(DisplayName = "Spell Speed"),
+	SpellLifetime       UMETA(DisplayName = "Spell Lifetime"),
+	SpellEffect         UMETA(DisplayName = "Spell Effect"),
+	MeleeCooldown       UMETA(DisplayName = "Melee Cooldown"),
+	MeleeDamage         UMETA(DisplayName = "Melee Damage"),
+	MeleeRange          UMETA(DisplayName = "Melee Range"),
+	ChargeUpTime        UMETA(DisplayName = "Charge Up Time"),
+	ChargeShotCost      UMETA(DisplayName = "Charge Shot Cost"),
+	ChargeDamage        UMETA(DisplayName = "Charge Damage"),
+	ChargeCooldown      UMETA(DisplayName = "Charge Cooldown"),
+	ManaRegenCooldown   UMETA(DisplayName = "Mana Regen Cooldown"),
+	ManaRegenAmount     UMETA(DisplayName = "Mana Regen Amount"),
+	ManaRegen           UMETA(DisplayName = "Mana Regen"),
+	MaxMana             UMETA(DisplayName = "Max Mana"),
+	MaxHealth           UMETA(DisplayName = "Max Health"),
+	ExplosionRadius		UMETA(DisplayName = "Explosion Radius"),
+	ExplosionStrength	UMETA(DisplayName = "Explosion Strength"),
+};
+
+UENUM(BlueprintType)
+enum class ESpellBehaviourUpgrade : uint8
+{
+	None			UMETA(DisplayName = "None"),
+	Bounce			UMETA(DisplayName = "Bounce"),
+	Homing			UMETA(DisplayName = "Homing"),
+	Ricochet		UMETA(DisplayName = "Ricochet"),
+	Piercing		UMETA(DisplayName = "Piercing"),
+	AfterEffect		UMETA(DisplayName = "After Effect"),
 };
 
 UCLASS()
@@ -45,15 +61,14 @@ public:
 	 * @param TargetCharacter The character that is to be upgrade
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Upgrades")
-	void UpgradePlayerStat(EUpgradeModifierType StatToUpgrade, float DeltaValue, AMyCharacter* TargetCharacter = nullptr);
+	void UpgradeBaseStat(EUpgradeModifierType StatToUpgrade, float DeltaValue, AMyCharacter* TargetCharacter = nullptr);
 	
 	/**
-	 * Upgrades the stats of the selected spell
+	 * Upgrades the selected players spell with special behaviour
 	 * 
-	 * @param StatToUpgrade Which stat to be upgraded
-	 * @param DeltaValue How much the multiplier should increase by (ex. 0.1 == 10%)
-	 * @param TargetSpell The spell that is to be upgrade
+	 * @param BehaviourToUpgrade Which Stat to upgrade
+	 * @param TargetCharacter The character that is to be upgraded
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Upgrades")
-	void UpgradeSpellStat(EUpgradeModifierType StatToUpgrade, float DeltaValue, ASpell* TargetSpell = nullptr);
+	void UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, AMyCharacter* TargetCharacter = nullptr);
 };

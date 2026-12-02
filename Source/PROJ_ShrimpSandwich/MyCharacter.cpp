@@ -97,17 +97,6 @@ void AMyCharacter::Tick(float DeltaSeconds)
 	{
 		OnInteractPromptUpdated.Broadcast(FText());
 	}
-	
-	/*
-	if (HasAuthority())
-	{
-		if (CurMana > 0.f && bIsHoldingInteract && IsValid(ManaDrainActor) && DoInteractionSweep().GetActor() == ManaDrainActor)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("10"));
-			DrainManaToZero(DeltaSeconds);
-		}
-	}
-	*/
 }
 
 void AMyCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -275,10 +264,27 @@ void AMyCharacter::ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float De
 {
 	if (!HasAuthority())
 	{
+		Server_UpgradeStat(StatToUpgrade, DeltaValue);
 		return;
 	}
 	
 	UpgradeComponent->ApplyUpgrades(StatToUpgrade, DeltaValue);
+	ApplyStatChange();
+}
+
+void AMyCharacter::Server_UpgradeSpellBehaviour_Implementation(ESpellBehaviourUpgrade BehaviourToUpgrade)
+{
+	UpgradeSpellBehaviour(BehaviourToUpgrade);
+}
+
+void AMyCharacter::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade)
+{
+	if (!HasAuthority())
+	{
+		Server_UpgradeSpellBehaviour(BehaviourToUpgrade);
+		return;
+	}
+	
 	ApplyStatChange();
 }
 
@@ -314,10 +320,13 @@ void AMyCharacter::ApplyStatChange()
 	}
 	OnRep_Mana();
 
-	SpellCost = FMath::Max(0, FMath::RoundToInt(UpgradeComponent->BaseSpellCost * UpgradeComponent->SpellCostModifier));
+	SpellCost = FMath::Max(0.f, UpgradeComponent->BaseSpellCost * UpgradeComponent->SpellCostModifier);
 	SpellCooldown = FMath::Max(0.05f, UpgradeComponent->BaseSpellCooldown * UpgradeComponent->SpellCooldownModifier);
+	SpellDamage = FMath::Max(1.f, UpgradeComponent->BaseSpellDamage * UpgradeComponent->SpellDamageModifier);
+	SpellLifetime = FMath::Max(0.05f, UpgradeComponent->BaseSpellLifetime * UpgradeComponent->SpellLifetimeModifier);
+	SpellSpeed = FMath::Max(500.0f, UpgradeComponent->BaseSpellSpeed * UpgradeComponent->SpellSpeedModifier);
 
-	ChargedSpellCost = FMath::Max(0, FMath::RoundToInt(UpgradeComponent->BaseChargedCost * UpgradeComponent->ChargedCostModifier));
+	ChargedSpellCost = FMath::Max(0.f, UpgradeComponent->BaseChargedCost * UpgradeComponent->ChargedCostModifier);
 	ChargeUpTime = FMath::Max(0.05f, UpgradeComponent->BaseChargeTime * UpgradeComponent->ChargeTimeModifier);
 
 	MeleeDamage = FMath::Max(0.f, UpgradeComponent->BaseMeleeDamage * UpgradeComponent->MeleeDamageModifier);
@@ -337,6 +346,7 @@ void AMyCharacter::SaveBaseStats() const
 	
 	UpgradeComponent->BaseManaRegen = ManaRegenAmount;
 	UpgradeComponent->BaseManaRegenInterval = ManaRegenInterval;
+	UpgradeComponent->BaseManaRegenAmount = ManaRegenAmount;
 	
 	UpgradeComponent->BaseChargedCost = ChargedSpellCost;
 	UpgradeComponent->BaseChargeTime = ChargeUpTime;
@@ -713,6 +723,8 @@ void AMyCharacter::SendServerInteract_Implementation(FHitResult Hit)
 	IInteractable::Execute_Server_OnInteract(Hit.GetActor(), this);
 }
 
+#pragma region HOLD_INTERACTION
+
 void AMyCharacter::DoHoldInteract()
 {
 	if (bIsPaused) return;
@@ -798,25 +810,9 @@ void AMyCharacter::Server_StopHoldingInteract_Implementation(AActor* TargetActor
 	bIsHoldingInteract = false;
 }
 
-#pragma region MANA_DRAIN
+#pragma endregion HOLD_INTERACTION
 
-void AMyCharacter::DrainManaToZero(float DeltaSeconds)
-{
-	if (DeltaSeconds <= 0.0f || CurMana <= 0.0f) return;
-	
-	const float PrevMana = CurMana;
-	
-	CurMana = FMath::Max(0.f, CurMana - (ManaDrainAmount * DeltaSeconds));
-	
-	if (FMath::IsNearlyZero(CurMana, 0.f))
-	{
-		CurMana = 0.f;
-	}
-	if (!FMath::IsNearlyZero(CurMana, PrevMana))
-	{
-		OnRep_Mana();
-	}
-}
+#pragma region MANA_DRAIN
 
 void AMyCharacter::DrainManaStep()
 {

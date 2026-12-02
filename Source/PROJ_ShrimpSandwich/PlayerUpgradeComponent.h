@@ -35,6 +35,15 @@ public:
 #pragma region SPELL
 	
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Modifiers|Spell")
+	float SpellDamageModifier = 1.0f;
+	
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Modifiers|Spell")
+	float SpellSpeedModifier = 1.0f;
+	
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Modifiers|Spell")
+	float SpellLifetimeModifier = 1.0f;
+	
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Modifiers|Spell")
 	float SpellCostModifier = 1.0f;
 	
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Modifiers|Spell")
@@ -49,6 +58,9 @@ public:
 	
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Modifiers|Mana")
 	float ManaRegenModifier = 1.0f;
+	
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Modifiers|Mana")
+	float ManaRegenAmountModifier = 1.0f;
 	
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Modifiers|Mana")
 	float ManaRegenIntervalModifier = 1.0f;
@@ -124,6 +136,9 @@ public:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
 	float BaseManaRegenInterval;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
+	float BaseManaRegenAmount;
 	
 #pragma endregion MANA
 	

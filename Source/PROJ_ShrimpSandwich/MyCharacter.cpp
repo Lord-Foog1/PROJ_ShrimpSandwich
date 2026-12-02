@@ -21,6 +21,7 @@
 #include "UpgradeManager.h"
 #include "Net/UnrealNetwork.h"
 #include "StatusEffectComponent.h"
+#include "ProfilingDebugging/CookStats.h"
 
 AMyCharacter::AMyCharacter()
 {
@@ -96,6 +97,17 @@ void AMyCharacter::Tick(float DeltaSeconds)
 	{
 		OnInteractPromptUpdated.Broadcast(FText());
 	}
+	
+	/*
+	if (HasAuthority())
+	{
+		if (CurMana > 0.f && bIsHoldingInteract && IsValid(ManaDrainActor) && DoInteractionSweep().GetActor() == ManaDrainActor)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("10"));
+			DrainManaToZero(DeltaSeconds);
+		}
+	}
+	*/
 }
 
 void AMyCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -123,6 +135,8 @@ void AMyCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 		
 		// Interacting
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AMyCharacter::DoInteract);
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Triggered, this, &AMyCharacter::DoHoldInteract);
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Completed, this, &AMyCharacter::StopHoldingInteract);
 		
 		// Pause
 		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &AMyCharacter::Pause);
@@ -172,6 +186,9 @@ void AMyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	
 	DOREPLIFETIME(AMyCharacter, bIsPaused);
 	DOREPLIFETIME(AMyCharacter, bIsOnPauseScreen);
+	
+	DOREPLIFETIME(AMyCharacter, bIsHoldingInteract);
+	DOREPLIFETIME(AMyCharacter, ManaDrainActor);
 }
 
 void AMyCharacter::OnRep_Mana()
@@ -674,6 +691,8 @@ void AMyCharacter::DoInteract()
 
 FHitResult AMyCharacter::DoInteractionSweep()
 {
+	if (bIsPaused) return FHitResult();
+	
 	FHitResult Hit;
 	
 	// if box trace
@@ -693,6 +712,167 @@ void AMyCharacter::SendServerInteract_Implementation(FHitResult Hit)
 {
 	IInteractable::Execute_Server_OnInteract(Hit.GetActor(), this);
 }
+
+void AMyCharacter::DoHoldInteract()
+{
+	if (bIsPaused) return;
+	
+	FHitResult Hit = DoInteractionSweep();
+
+	if (AActor* HitActor = Hit.GetActor())
+	{
+		if (HitActor->Implements<UInteractable>())
+		{
+			if (!HasAuthority())
+			{
+				Server_DoHoldInteract(Hit);
+				return;
+			}
+			
+			if (ManaDrainActorClass && HitActor->GetClass()->IsChildOf(ManaDrainActorClass))
+			{
+				bIsHoldingInteract = true;
+				ManaDrainActor = HitActor;
+				StartManaDrainTimer();
+				IInteractable::Execute_Client_OnInteract(Hit.GetActor(), this);
+			}
+		}
+	}
+}
+
+void AMyCharacter::Server_DoHoldInteract_Implementation(FHitResult Hit)
+{
+	if (bIsPaused) return;
+	
+	if (AActor* HitActor = Hit.GetActor())
+	{
+		if (HitActor->Implements<UInteractable>())
+		{
+			if (ManaDrainActorClass && HitActor->GetClass()->IsChildOf(ManaDrainActorClass))
+			{
+				bIsHoldingInteract = true;
+				ManaDrainActor = HitActor;
+				StartManaDrainTimer();
+				IInteractable::Execute_Server_OnInteract(Hit.GetActor(), this);
+			}
+		}
+	}
+}
+
+void AMyCharacter::StopHoldingInteract()
+{
+	AActor* TargetActor = ManaDrainActor.Get();
+	if (!TargetActor)
+	{
+		TargetActor = DoInteractionSweep().GetActor();
+	}
+	
+	StopManaDrainTimer();
+	ManaDrainActor = nullptr;
+	
+	if (!HasAuthority())
+	{
+		Server_StopHoldingInteract(TargetActor);
+		bIsHoldingInteract = false;
+		return;
+	}
+	
+	if (TargetActor && TargetActor->Implements<UInteractable>())
+	{
+		IInteractable::Execute_Server_OnEndInteract(TargetActor, this);
+	}
+	
+	bIsHoldingInteract = false;
+}
+
+void AMyCharacter::Server_StopHoldingInteract_Implementation(AActor* TargetActor)
+{
+	StopManaDrainTimer();
+	ManaDrainActor = nullptr;
+	
+	if (TargetActor && TargetActor->Implements<UInteractable>())
+	{
+		IInteractable::Execute_Server_OnEndInteract(TargetActor, this);
+	}
+	
+	bIsHoldingInteract = false;
+}
+
+#pragma region MANA_DRAIN
+
+void AMyCharacter::DrainManaToZero(float DeltaSeconds)
+{
+	if (DeltaSeconds <= 0.0f || CurMana <= 0.0f) return;
+	
+	const float PrevMana = CurMana;
+	
+	CurMana = FMath::Max(0.f, CurMana - (ManaDrainAmount * DeltaSeconds));
+	
+	if (FMath::IsNearlyZero(CurMana, 0.f))
+	{
+		CurMana = 0.f;
+	}
+	if (!FMath::IsNearlyZero(CurMana, PrevMana))
+	{
+		OnRep_Mana();
+	}
+}
+
+void AMyCharacter::DrainManaStep()
+{
+	if (!HasAuthority())
+	{
+		StopManaDrainTimer();
+		return;
+	}
+	if (!bIsHoldingInteract || bIsPaused || !IsValid(ManaDrainActor) || CurMana <= 0.f)
+	{
+		StopManaDrainTimer();
+		return;
+	}
+	if (DoInteractionSweep().GetActor() != ManaDrainActor)
+	{
+		StopManaDrainTimer();
+		return;
+	}
+	
+	const float PrevMana = CurMana;
+	CurMana = FMath::Max(0.f, CurMana - ManaDrainAmount);
+	
+	if (!FMath::IsNearlyZero(CurMana, PrevMana))
+	{
+		OnRep_Mana();
+	}
+	if (CurMana <= 0.f)
+	{
+		CurMana = 0.f;
+	}
+}
+
+void AMyCharacter::StartManaDrainTimer()
+{
+	if (!HasAuthority() || ManaDrainInterval <= 0.f) return;
+	
+	if (!GetWorldTimerManager().IsTimerActive(ManaDrainTimerHandle))
+	{
+		GetWorldTimerManager().SetTimer(
+			ManaDrainTimerHandle,
+			this,
+			&AMyCharacter::DrainManaStep,
+			ManaDrainInterval,
+			true
+			);
+	}
+}
+
+void AMyCharacter::StopManaDrainTimer()
+{
+	if (!GetWorldTimerManager().IsTimerActive(ManaDrainTimerHandle)) return;
+	
+	GetWorldTimerManager().ClearTimer(ManaDrainTimerHandle);
+}
+
+#pragma endregion MANA_DRAIN
 
 #pragma endregion
 

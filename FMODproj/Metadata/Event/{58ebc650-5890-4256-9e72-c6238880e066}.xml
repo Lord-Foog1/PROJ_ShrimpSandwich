@@ -56,7 +56,11 @@
 			<destination>{76d5e3e2-1cd7-407d-91c8-0f37a7934432}</destination>
 		</relationship>
 	</object>
-	<object class="EventAutomatableProperties" id="{3cc93f1f-2c99-49c5-bcd9-206d9a8770a7}" />
+	<object class="EventAutomatableProperties" id="{3cc93f1f-2c99-49c5-bcd9-206d9a8770a7}">
+		<property name="triggerCooldown">
+			<value>40</value>
+		</property>
+	</object>
 	<object class="MarkerTrack" id="{6b2fab59-b451-414d-a673-04a3be171670}" />
 	<object class="GroupTrack" id="{8e5955df-942f-474a-9822-f4fbe6d334c7}">
 		<relationship name="modules">
@@ -91,6 +95,9 @@
 	<object class="SingleSound" id="{d6c3b3d7-ff75-431f-8620-e5bb870b11d0}">
 		<property name="length">
 			<value>0.11212500000000003</value>
+		</property>
+		<property name="pitch">
+			<value>2</value>
 		</property>
 		<relationship name="audioFile">
 			<destination>{163975bf-1460-4508-8661-2151882e077a}</destination>

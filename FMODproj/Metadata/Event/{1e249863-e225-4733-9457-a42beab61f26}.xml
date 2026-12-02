@@ -31,6 +31,9 @@
 		<relationship name="timeline">
 			<destination>{04ff974c-72b4-4756-8b77-32c68e5fc0c1}</destination>
 		</relationship>
+		<relationship name="banks">
+			<destination>{6184c178-9244-411b-9c3c-109c89df57c4}</destination>
+		</relationship>
 	</object>
 	<object class="EventMixer" id="{44d60765-efb0-4f63-b326-7493f1d3197e}">
 		<relationship name="masterBus">
@@ -146,6 +149,7 @@
 		<relationship name="effects">
 			<destination>{a62ab7b8-5d08-4ad1-80d4-98019f2dee17}</destination>
 			<destination>{b458ccd4-fef4-4033-a1f0-bb89e78e34e8}</destination>
+			<destination>{f2aeac46-e241-4827-876c-58c496e66044}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{e3615e48-e8af-48ea-b196-985e02495267}" />
@@ -191,7 +195,12 @@
 	<object class="MixerBusFader" id="{a62ab7b8-5d08-4ad1-80d4-98019f2dee17}" />
 	<object class="ThreeEQEffect" id="{b458ccd4-fef4-4033-a1f0-bb89e78e34e8}">
 		<property name="lowGain">
-			<value>-21</value>
+			<value>-9.5</value>
+		</property>
+	</object>
+	<object class="SFXReverbEffect" id="{f2aeac46-e241-4827-876c-58c496e66044}">
+		<property name="decayTime">
+			<value>2300</value>
 		</property>
 	</object>
 </objects>

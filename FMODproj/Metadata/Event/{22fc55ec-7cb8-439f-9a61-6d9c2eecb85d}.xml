@@ -90,7 +90,7 @@
 	<object class="MixerBusPanner" id="{00cbd4f6-69c9-4279-9bce-b16c15e71eec}" />
 	<object class="SingleSound" id="{8ab0de74-8822-44cc-b51e-8fb2be1e3333}">
 		<property name="length">
-			<value>0.76000000000000001</value>
+			<value>0.65000000000000002</value>
 		</property>
 		<property name="timelockedOffset">
 			<value>0.089999999999999997</value>
@@ -149,12 +149,12 @@
 			<value>1</value>
 		</property>
 		<property name="curveShape">
-			<value>-0.560469747</value>
+			<value>-0.334841102</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{a758a1e3-2db3-490a-a85b-ce531b4cfe8b}">
 		<property name="position">
-			<value>0.76000000000000001</value>
+			<value>0.65000000000000002</value>
 		</property>
 		<property name="value">
 			<value>0</value>

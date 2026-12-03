@@ -38,6 +38,7 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, bCanHome);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bCanPierce);
+	DOREPLIFETIME(USpellUpgradeComponent, PierceAmount);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bCanRicochet);
 }
@@ -93,6 +94,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			break;
 		case ESpellBehaviourUpgrade::Piercing:
 			TargetActivator = &bCanPierce;
+			PierceAmount = 1;
 			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
@@ -116,6 +118,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 		case ESpellBehaviourUpgrade::Ricochet:
 			break;
 		case ESpellBehaviourUpgrade::Piercing:
+			PierceAmount += 1;
 			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
@@ -135,6 +138,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 		case ESpellBehaviourUpgrade::Ricochet:
 			break;
 		case ESpellBehaviourUpgrade::Piercing:
+			UE_LOG(LogTemp, Warning, TEXT("Piercing Does Not Have A Third Tier"))
 			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
@@ -159,6 +163,9 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 
 void USpellUpgradeComponent::OnRep_Bounce()
 {
-	
+}
+
+void USpellUpgradeComponent::OnRep_Piercing()
+{
 }
 

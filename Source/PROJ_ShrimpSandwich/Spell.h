@@ -54,6 +54,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	void DoHit(AActor* HitActor, FHitResult HitInfo);
+	
+	UFUNCTION()
+	void OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Audio")
 	void OnExpired();
@@ -95,6 +98,12 @@ private:
 	
 	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	bool bOnlyDamagePlayers = false;
+	
+	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	int PiercedAmount = 0;
+	
+	UPROPERTY()
+	FVector PreHitVelocity;
 	
 	UPROPERTY()
 	UNiagaraComponent* ParticleSystem;

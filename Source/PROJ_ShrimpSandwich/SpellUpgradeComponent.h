@@ -39,6 +39,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
 	void OnRep_Bounce();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Piercing();
 
 #pragma region MODIFIERS
 	
@@ -92,8 +95,11 @@ public:
 	
 #pragma region PIERCE
 	
-	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Piercing")
+	UPROPERTY(ReplicatedUsing = OnRep_Piercing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Piercing")
 	bool bCanPierce = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Piercing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
+	int PierceAmount = 0;
 	
 #pragma endregion PIERCE	
 	
@@ -153,6 +159,9 @@ public:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Piercing")
 	bool bBaseCanPierce;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Piercing")
+	int BasePierceAmount;
 	
 #pragma endregion PIERCING
 	

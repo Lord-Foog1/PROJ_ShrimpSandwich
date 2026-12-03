@@ -37,6 +37,7 @@ void ASpell::BeginPlay()
 	{
 		Collider->SetNotifyRigidBodyCollision(true);
 		Collider->OnComponentHit.AddDynamic(this, &ASpell::OnHit);
+		Collider->OnComponentBeginOverlap.AddDynamic(this, &ASpell::OnOverlap);
 		Collider->IgnoreActorWhenMoving(GetInstigator(), true);
 	}
 
@@ -75,6 +76,8 @@ void ASpell::BeginPlay()
 				Movement->MaxSpeed = SpellMaxSpeed;
 				Movement->UpdateComponentVelocity();
 			}
+			
+			PreHitVelocity = Movement ? Movement->Velocity : FVector::ZeroVector;
 		}
 
 		if (USpellUpgradeComponent* PlayerSpellUpgrade = Player->GetSpellUpgradeComponent())
@@ -132,6 +135,12 @@ void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLife
 	DOREPLIFETIME(ASpell, SpellMaxSpeed);
 }
 
+void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	DoHit(OtherActor, SweepResult);
+}
+
 void ASpell::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 	FVector NormalImpulse, const FHitResult& Hit)
 {
@@ -180,20 +189,42 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	}
 	
 	bool bSpellCanBounce = false;
+	bool bSpellCanPierce = false;
+
 	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
 	{
 		if (const USpellUpgradeComponent* PlayerSpellUpgrade = Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent())
 		{
 			bSpellCanBounce = PlayerSpellUpgrade->bCanBounce;
-			
+			bSpellCanPierce = PlayerSpellUpgrade->bCanPierce && IsValid(HitActor) && HitActor->IsA<ABaseEnemy>();
+
 			if (PlayerSpellUpgrade->bDamagePerBounce)
 			{
 				DamageAmount = DamageAmount * PlayerSpellUpgrade->DamageBounceModifier;
 			}
+
+			if (bSpellCanPierce && PiercedAmount < PlayerSpellUpgrade->PierceAmount)
+			{
+				PiercedAmount++;
+				if (Collider)
+				{
+					Collider->IgnoreActorWhenMoving(HitActor, true);
+				}
+			}
+			else
+			{
+				bSpellCanPierce = false;
+			}
 		}
 	}
-	
-	if (!bSpellCanBounce)
+
+	// Restore velocity when piercing without bouncing so movement isn't killed by the hit
+	if (bSpellCanPierce && !bSpellCanBounce && Movement)
+	{
+		Movement->Velocity = PreHitVelocity;
+	}
+
+	if (!bSpellCanBounce && !bSpellCanPierce)
 	{
 		if (ParticleSystem) { ParticleSystem->Deactivate(); }
 		if (Collider)

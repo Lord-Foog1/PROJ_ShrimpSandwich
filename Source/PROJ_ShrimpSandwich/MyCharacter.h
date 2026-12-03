@@ -9,6 +9,7 @@
 #include "MyCharacter.generated.h"
 
 #pragma region PREDECLARATIONS
+enum class EUpgradeTier : uint8;
 class USpellUpgradeComponent;
 class UPlayerUpgradeComponent;
 enum class ESpellBehaviourUpgrade : uint8;
@@ -147,9 +148,9 @@ public:
 	void ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue);
 	
 	UFUNCTION(BlueprintCallable, Server, Reliable, Category = "Upgrades")
-	void Server_UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade);
+	void Server_UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade);
 	
-	void UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade);
+	void UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade);
 	
 	UFUNCTION(BlueprintCallable, Category = "Upgrades")
 	void ApplyStatChange();

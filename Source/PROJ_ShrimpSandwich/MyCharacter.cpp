@@ -18,6 +18,7 @@
 //#include "Shader/Preshader2.h"
 //#include "WorldPartition/ContentBundle/ContentBundleLog.h"
 #include "PlayerUpgradeComponent.h"
+#include "SpellUpgradeComponent.h"
 #include "UpgradeManager.h"
 #include "Net/UnrealNetwork.h"
 #include "StatusEffectComponent.h"
@@ -56,8 +57,9 @@ AMyCharacter::AMyCharacter()
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
 	
-	
 	WalkSpeed = GetCharacterMovement()->MaxWalkSpeed;
+	
+	SpellUpgradeComponent = CreateDefaultSubobject<USpellUpgradeComponent>(TEXT("Spell Upgrade Component"));
 }
 
 
@@ -272,19 +274,26 @@ void AMyCharacter::ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float De
 	ApplyStatChange();
 }
 
-void AMyCharacter::Server_UpgradeSpellBehaviour_Implementation(ESpellBehaviourUpgrade BehaviourToUpgrade)
+void AMyCharacter::Server_UpgradeSpellBehaviour_Implementation(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade)
 {
-	UpgradeSpellBehaviour(BehaviourToUpgrade);
+	UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
 }
 
-void AMyCharacter::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade)
+void AMyCharacter::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade)
 {
-	if (!HasAuthority())
+	if (!SpellUpgradeComponent)
 	{
-		Server_UpgradeSpellBehaviour(BehaviourToUpgrade);
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellBehaviour: SpellUpgradeComponent is null on '%s'."), *GetNameSafe(this));
 		return;
 	}
 	
+	if (!HasAuthority())
+	{
+		Server_UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
+		return;
+	}
+	
+	SpellUpgradeComponent->ChangeBehaviour(BehaviourToUpgrade, TierToUpgrade);
 	ApplyStatChange();
 }
 

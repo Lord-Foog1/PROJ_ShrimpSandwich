@@ -41,6 +41,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	float GetSpellSpeed() { return SpellSpeed; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	UProjectileMovementComponent* GetMovement() const { return Movement; }
 
 #pragma endregion GETTER_SETTER	
 
@@ -61,11 +64,6 @@ public:
 	
 	UFUNCTION()
 	void DestroyAfterParticles(class UNiagaraComponent* PSystem);
-	
-	UFUNCTION(BlueprintCallable, Server, Reliable, Category = "Upgrades")
-	void Server_UpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue);
-
-	void ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue);
 	
 	UFUNCTION(BlueprintCallable, Category = "Upgrades")
 	void ApplyStatChange();

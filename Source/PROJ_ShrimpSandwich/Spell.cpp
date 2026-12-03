@@ -4,6 +4,7 @@
 #include "Spell.h"
 
 #include "AoeEffectComponent.h"
+#include "BaseEnemy.h"
 #include "StatusEffectComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraFunctionLibrary.h"
@@ -11,6 +12,7 @@
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "SpellUpgradeComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Slate/SGameLayerManager.h"
 
 // Sets default values
 ASpell::ASpell()
@@ -24,7 +26,7 @@ ASpell::ASpell()
 void ASpell::BeginPlay()
 {
 	Super::BeginPlay();
-
+	
 	ParticleSystem = GetComponentByClass<UNiagaraComponent>();
 	Collider = GetComponentByClass<USphereComponent>();
 	Movement = GetComponentByClass<UProjectileMovementComponent>();
@@ -55,15 +57,30 @@ void ASpell::BeginPlay()
 		Movement->InitialSpeed = SpellSpeed;
 		Movement->MaxSpeed = SpellMaxSpeed;
 	}
-	
-	if (GetOwner()->IsA<AMyCharacter>() && GetOwner()->HasAuthority())
+
+	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
 	{
 		const AMyCharacter* Player = Cast<AMyCharacter>(GetOwner());
-		
-		DamageAmount = Player->GetSpellDamage();
-		Lifetime = Player->GetSpellLifetime();
-		SpellSpeed = Player->GetSpellSpeed();
-		SpellMaxSpeed = Player->GetSpellSpeed();
+
+		if (GetOwner()->HasAuthority())
+		{
+			DamageAmount = Player->GetSpellDamage();
+			Lifetime = Player->GetSpellLifetime();
+			SpellSpeed = Player->GetSpellSpeed();
+			SpellMaxSpeed = Player->GetSpellSpeed();
+
+			if (Movement)
+			{
+				Movement->InitialSpeed = SpellSpeed;
+				Movement->MaxSpeed = SpellMaxSpeed;
+				Movement->UpdateComponentVelocity();
+			}
+		}
+
+		if (USpellUpgradeComponent* PlayerSpellUpgrade = Player->GetSpellUpgradeComponent())
+		{
+			PlayerSpellUpgrade->ApplyStatChange(this);
+		}
 	}
 
 	// Handles the object after its lifetime is over
@@ -128,6 +145,9 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	{
 		return;
 	}
+	
+	// If we don't want spells to collide
+	// if (HitActor->IsA<ASpell>()) return;
 
 	// Create the impact VFX
 	if (SpellImpactSystem)
@@ -159,14 +179,25 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 		AOEComponent->Explode(HitActor);
 	}
 	
-	// Turn off necessary stuff for it to not look weird
-	if (ParticleSystem) { ParticleSystem->Deactivate(); }
-	if (Collider) 
+	bool bSpellCanBounce = false;
+	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
 	{
-		Collider->Deactivate();
-		Collider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		if (const USpellUpgradeComponent* PlayerSpellUpgrade = Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent())
+		{
+			bSpellCanBounce = PlayerSpellUpgrade->bCanBounce;
+		}
 	}
-	if (Movement) { Movement->Deactivate(); }
+
+	if (!bSpellCanBounce)
+	{
+		if (ParticleSystem) { ParticleSystem->Deactivate(); }
+		if (Collider)
+		{
+			Collider->Deactivate();
+			Collider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
+		if (Movement) { Movement->Deactivate(); }
+	}
 }
 
 void ASpell::DealDamage(AActor* DamagedActor)
@@ -210,19 +241,13 @@ void ASpell::DestroyAfterParticles(class UNiagaraComponent* PSystem)
 	this->Destroy();
 }
 
-void ASpell::ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue)
-{
-	if (!HasAuthority()) return;
-	
-	SpellUpgrade->ApplyUpgrades(StatToUpgrade, DeltaValue);
-	ApplyStatChange();
-}
-
 void ASpell::ApplyStatChange()
 {
 	if (!SpellUpgrade) return;
 	
 	if (!HasAuthority()) return;
+	
+	if (!GetOwner()->IsA<AMyCharacter>()) return;
 
 	DamageAmount = FMath::Max(0.f, SpellUpgrade->BaseSpellDamage * SpellUpgrade->SpellDamageModifier);
 	Lifetime = FMath::Max(0.1f, SpellUpgrade->BaseSpellLifetime * SpellUpgrade->SpellLifetimeModifier);
@@ -249,9 +274,4 @@ void ASpell::SaveBaseStats() const
 	SpellUpgrade->BaseSpellDamage = DamageAmount;
 	SpellUpgrade->BaseSpellSpeed = SpellMaxSpeed;
 	SpellUpgrade->BaseSpellLifetime = Lifetime;
-}
-
-void ASpell::Server_UpgradeStat_Implementation(EUpgradeModifierType StatToUpgrade, float DeltaValue)
-{
-	ApplyUpgradeStat(StatToUpgrade, DeltaValue);
 }

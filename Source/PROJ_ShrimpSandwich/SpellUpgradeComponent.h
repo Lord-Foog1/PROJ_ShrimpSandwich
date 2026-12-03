@@ -7,6 +7,9 @@
 #include "SpellUpgradeComponent.generated.h"
 
 
+class ASpell;
+enum class EUpgradeTier : uint8;
+enum class ESpellBehaviourUpgrade : uint8;
 enum class EUpgradeModifierType : uint8;
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
@@ -28,32 +31,122 @@ public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	
-	UFUNCTION(BlueprintCallable)
-	void ApplyUpgrades(EUpgradeModifierType StatToUpgrade, float DeltaValue);
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void ChangeBehaviour(ESpellBehaviourUpgrade BehaviourType, EUpgradeTier TierOfUpgrade);
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void ApplyStatChange(ASpell* Spell);
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Bounce();
 
 #pragma region MODIFIERS
 	
-	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Modifiers|Spell")
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers")
 	float SpellDamageModifier = 1.0f;
 	
-	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Modifiers|Spell")
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers")
 	float SpellSpeedModifier = 1.0f;
 	
-	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Modifiers|Spell")
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers")
 	float SpellLifetimeModifier = 1.0f;
+	
+#pragma region BOUNCE
+	
+	UPROPERTY(ReplicatedUsing = "OnRep_Bounce", EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
+	bool bCanBounce = false;
+	
+	UPROPERTY(ReplicatedUsing = "OnRep_Bounce", EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce", meta = (ClampMin = 0.0f, UIMin = 0.0f))
+	float Bounciness = 0.6f;
+	
+	UPROPERTY(ReplicatedUsing = "OnRep_Bounce", EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce", meta = (ClampMin = 0.f, UIMin = 0.0f))
+	float GravityScale = 0.0f;
+	
+	UPROPERTY(ReplicatedUsing = "OnRep_Bounce", EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
+	float Friction = 0.2f;
+	
+	UPROPERTY(ReplicatedUsing = "OnRep_Bounce", EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
+	float MinVelocity = 5.0f;
+	
+#pragma endregion BOUNCE
+	
+#pragma region HOMING
+	
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Homing")
+	bool bCanHome = false;
+
+#pragma endregion HOMING
+	
+#pragma region RICOCHET
+	
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
+	bool bCanRicochet = false;
+	
+#pragma endregion RICOCHET
+	
+#pragma region PIERCE
+	
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Piercing")
+	bool bCanPierce = false;
+	
+#pragma endregion PIERCE	
 	
 #pragma endregion MODIFIERS	
 	
 #pragma region BASE_STATS
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Spell")
 	float BaseSpellDamage;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Spell")
 	float BaseSpellSpeed;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Mana")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Spell")
 	float BaseSpellLifetime;
+	
+#pragma region BOUNCE
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Bounce")
+	bool bBaseCanBounce;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Bounce")
+	float BaseBounciness;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Bounce")
+	float BaseGravityScale;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Bounce")
+	float BaseFriction;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Bounce")
+	float BaseMinVelocity;
+	
+#pragma endregion BOUNCE
+	
+#pragma region HOMING
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Homing")
+	bool bBaseCanHome;
+	
+#pragma endregion HOMING
+	
+#pragma region RICOCHET
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Ricochet")
+	bool bBaseCanRicochet;
+	
+#pragma endregion RICOCHET
+	
+#pragma region PIERCING
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Piercing")
+	bool bBaseCanPierce;
+	
+#pragma endregion PIERCING
+	
+#pragma region AFTER_EFFECT
+	
+#pragma endregion AFTER_EFFECT	
 	
 #pragma endregion BASE_STATS	
 };

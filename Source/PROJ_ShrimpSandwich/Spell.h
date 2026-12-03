@@ -9,6 +9,8 @@
 #include "MyCharacter.h"
 #include "Spell.generated.h"
 
+class UProjectileMovementComponent;
+
 UCLASS()
 class PROJ_SHRIMPSANDWICH_API ASpell : public AActor
 {

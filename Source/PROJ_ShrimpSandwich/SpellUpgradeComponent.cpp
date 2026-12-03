@@ -32,6 +32,8 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, GravityScale);
 	DOREPLIFETIME(USpellUpgradeComponent, Friction);
 	DOREPLIFETIME(USpellUpgradeComponent, MinVelocity);
+	DOREPLIFETIME(USpellUpgradeComponent, bDamagePerBounce);
+	DOREPLIFETIME(USpellUpgradeComponent, DamageBounceModifier);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bCanHome);
 	
@@ -81,7 +83,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 		case ESpellBehaviourUpgrade::Bounce:
 			TargetActivator = &bCanBounce;
 			GravityScale = 1.0f;
-			Bounciness = 0.8f;
+			Bounciness = 0.6f;
 			break;
 		case ESpellBehaviourUpgrade::Homing:
 			TargetActivator = &bCanHome;
@@ -104,11 +106,40 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 	}
 	if (TierOfUpgrade == EUpgradeTier::Tier2)
 	{
-		
+		switch (BehaviourType)
+		{
+		case ESpellBehaviourUpgrade::Bounce:
+			Bounciness += 0.13f;
+			break;
+		case ESpellBehaviourUpgrade::Homing:
+			break;
+		case ESpellBehaviourUpgrade::Ricochet:
+			break;
+		case ESpellBehaviourUpgrade::Piercing:
+			break;
+		default:
+			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
+			break;
+		}
 	}
 	if (TierOfUpgrade == EUpgradeTier::Tier3)
 	{
-		
+		switch (BehaviourType)
+		{
+		case ESpellBehaviourUpgrade::Bounce:
+			bDamagePerBounce = true;
+			DamageBounceModifier = 1.2f;
+			break;
+		case ESpellBehaviourUpgrade::Homing:
+			break;
+		case ESpellBehaviourUpgrade::Ricochet:
+			break;
+		case ESpellBehaviourUpgrade::Piercing:
+			break;
+		default:
+			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
+			break;
+		}
 	}
 }
 

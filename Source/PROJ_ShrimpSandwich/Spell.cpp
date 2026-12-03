@@ -185,9 +185,14 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 		if (const USpellUpgradeComponent* PlayerSpellUpgrade = Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent())
 		{
 			bSpellCanBounce = PlayerSpellUpgrade->bCanBounce;
+			
+			if (PlayerSpellUpgrade->bDamagePerBounce)
+			{
+				DamageAmount = DamageAmount * PlayerSpellUpgrade->DamageBounceModifier;
+			}
 		}
 	}
-
+	
 	if (!bSpellCanBounce)
 	{
 		if (ParticleSystem) { ParticleSystem->Deactivate(); }

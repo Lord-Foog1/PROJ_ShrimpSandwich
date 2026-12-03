@@ -53,20 +53,26 @@ public:
 	
 #pragma region BOUNCE
 	
-	UPROPERTY(ReplicatedUsing = "OnRep_Bounce", EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
+	UPROPERTY(ReplicatedUsing = OnRep_Bounce, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
 	bool bCanBounce = false;
 	
-	UPROPERTY(ReplicatedUsing = "OnRep_Bounce", EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce", meta = (ClampMin = 0.0f, UIMin = 0.0f))
+	UPROPERTY(ReplicatedUsing = OnRep_Bounce, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce", meta = (ClampMin = 0.0f, UIMin = 0.0f))
 	float Bounciness = 0.6f;
 	
-	UPROPERTY(ReplicatedUsing = "OnRep_Bounce", EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce", meta = (ClampMin = 0.f, UIMin = 0.0f))
+	UPROPERTY(ReplicatedUsing = OnRep_Bounce, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce", meta = (ClampMin = 0.f, UIMin = 0.0f))
 	float GravityScale = 0.0f;
 	
-	UPROPERTY(ReplicatedUsing = "OnRep_Bounce", EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
+	UPROPERTY(ReplicatedUsing = OnRep_Bounce, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
 	float Friction = 0.2f;
 	
-	UPROPERTY(ReplicatedUsing = "OnRep_Bounce", EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
+	UPROPERTY(ReplicatedUsing = OnRep_Bounce, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
 	float MinVelocity = 5.0f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Bounce, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
+	bool bDamagePerBounce = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Bounce, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
+	float DamageBounceModifier = 1.0f;
 	
 #pragma endregion BOUNCE
 	
@@ -110,6 +116,12 @@ public:
 	bool bBaseCanBounce;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Bounce")
+	bool bBaseDamagePerBounce;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Bounce")
+	float BaseDamageBounceModifier;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Bounce")
 	float BaseBounciness;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Bounce")
@@ -120,7 +132,7 @@ public:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Base Stats|Bounce")
 	float BaseMinVelocity;
-	
+
 #pragma endregion BOUNCE
 	
 #pragma region HOMING

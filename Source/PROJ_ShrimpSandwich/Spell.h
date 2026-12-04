@@ -58,6 +58,9 @@ public:
 	UFUNCTION()
 	void OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
+	UFUNCTION(Blueprintable, Category = "Spell")
+	void OnPierce(AActor* PiercedActor, FHitResult HitInfo);
+	
 	UFUNCTION(BlueprintImplementableEvent, Category = "Audio")
 	void OnExpired();
 	
@@ -75,6 +78,9 @@ public:
 	
 	UFUNCTION()
 	void SaveBaseStats() const;
+	
+	UFUNCTION()
+	void ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX = true);
 	
 private:
 	
@@ -101,6 +107,8 @@ private:
 	
 	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	int PiercedAmount = 0;
+	
+	TSet<TWeakObjectPtr<AActor>> DamagedActors;
 	
 	UPROPERTY()
 	FVector PreHitVelocity;

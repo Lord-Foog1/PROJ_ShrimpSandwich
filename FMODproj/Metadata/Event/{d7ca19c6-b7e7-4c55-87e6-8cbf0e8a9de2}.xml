@@ -31,6 +31,9 @@
 		<relationship name="timeline">
 			<destination>{043acc98-a736-4154-8c38-4fcb295553c3}</destination>
 		</relationship>
+		<relationship name="banks">
+			<destination>{6184c178-9244-411b-9c3c-109c89df57c4}</destination>
+		</relationship>
 	</object>
 	<object class="EventMixer" id="{3b313eef-1e84-4689-a0c1-c8da4b246e27}">
 		<relationship name="masterBus">
@@ -123,9 +126,15 @@
 	<object class="MixerBusEffectChain" id="{8dfe2823-4807-46d7-bfef-cfd606e6bdbf}">
 		<relationship name="effects">
 			<destination>{cd1e25bd-aff0-480e-82af-486556bc6514}</destination>
+			<destination>{c1f32bfe-6e53-435e-b8cf-bb6a9ecee820}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{0f6212cb-e21b-4d19-96c6-69c68beda248}" />
 	<object class="MixerBusFader" id="{f434d244-6574-4a11-b704-433320141995}" />
 	<object class="MixerBusFader" id="{cd1e25bd-aff0-480e-82af-486556bc6514}" />
+	<object class="SFXReverbEffect" id="{c1f32bfe-6e53-435e-b8cf-bb6a9ecee820}">
+		<property name="decayTime">
+			<value>2500</value>
+		</property>
+	</object>
 </objects>

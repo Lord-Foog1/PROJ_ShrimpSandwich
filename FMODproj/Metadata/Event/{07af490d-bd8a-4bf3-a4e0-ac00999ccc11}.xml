@@ -99,9 +99,6 @@
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{c53d93dd-833a-438a-bd6a-f0227083d703}">
-		<property name="volume">
-			<value>-2.5</value>
-		</property>
 		<relationship name="modulators">
 			<destination>{32bf8380-3455-418d-afb1-4d0258fa7e31}</destination>
 		</relationship>

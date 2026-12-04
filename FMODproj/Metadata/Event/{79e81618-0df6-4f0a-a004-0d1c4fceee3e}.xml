@@ -123,6 +123,9 @@
 			<destination>{9dd68504-d1fd-42ef-a86a-7499cd661c93}</destination>
 			<destination>{1f2bb362-4ea4-4e3c-8dc5-c3598e7c71e2}</destination>
 		</relationship>
+		<relationship name="fadeInCurve">
+			<destination>{680499da-8ada-4cce-82eb-2afd55a879f3}</destination>
+		</relationship>
 		<relationship name="fadeOutCurve">
 			<destination>{3f605046-aa9a-4136-b2d8-e8c9c6b6a2b8}</destination>
 		</relationship>
@@ -174,6 +177,14 @@
 		<property name="amount">
 			<value>3</value>
 		</property>
+	</object>
+	<object class="FadeCurve" id="{680499da-8ada-4cce-82eb-2afd55a879f3}">
+		<relationship name="startPoint">
+			<destination>{0c7ac82a-51ff-4ed9-a074-f02e3c13f7e6}</destination>
+		</relationship>
+		<relationship name="endPoint">
+			<destination>{76f468ef-9a85-4e89-aa3f-f9988127ce5f}</destination>
+		</relationship>
 	</object>
 	<object class="FadeCurve" id="{3f605046-aa9a-4136-b2d8-e8c9c6b6a2b8}">
 		<relationship name="startPoint">
@@ -242,9 +253,28 @@
 			<destination>{9243b131-0f36-4d5a-9ddf-42809ee1b588}</destination>
 		</relationship>
 	</object>
-	<object class="AutomationPoint" id="{a1ba57ba-a364-4b63-948d-c416a7974872}">
+	<object class="AutomationPoint" id="{0c7ac82a-51ff-4ed9-a074-f02e3c13f7e6}">
 		<property name="position">
 			<value>0</value>
+		</property>
+		<property name="value">
+			<value>0</value>
+		</property>
+		<property name="curveShape">
+			<value>-0.440235227</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{76f468ef-9a85-4e89-aa3f-f9988127ce5f}">
+		<property name="position">
+			<value>0.02</value>
+		</property>
+		<property name="value">
+			<value>1</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{a1ba57ba-a364-4b63-948d-c416a7974872}">
+		<property name="position">
+			<value>0.02</value>
 		</property>
 		<property name="value">
 			<value>1</value>

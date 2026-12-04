@@ -31,6 +31,9 @@
 		<relationship name="timeline">
 			<destination>{d3f36128-9450-4321-ade7-313c674cfe4e}</destination>
 		</relationship>
+		<relationship name="banks">
+			<destination>{6184c178-9244-411b-9c3c-109c89df57c4}</destination>
+		</relationship>
 	</object>
 	<object class="EventMixer" id="{5765c4ab-68f7-4366-a38b-6f19b3f2c367}">
 		<relationship name="masterBus">
@@ -101,7 +104,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{53c45ab0-e1a1-4c53-b5b2-30867268cacb}">
 		<property name="volume">
-			<value>-4</value>
+			<value>-5</value>
 		</property>
 		<property name="name">
 			<value>G#</value>

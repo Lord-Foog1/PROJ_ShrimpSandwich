@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{6c21c1b9-e2c4-41f0-9a97-d60e5bcb21b5}">
+		<property name="assetPath">
+			<value>Voices, Alien, Grey, Radio Communication, Vocalization 01 SND90597.wav</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>20.851218750000001</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>2689647070</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{e895ae9c-3be4-4f10-a081-d17735040db2}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{e895ae9c-3be4-4f10-a081-d17735040db2}">
+		<relationship name="assetMarkers">
+			<destination>{9b1eadc8-51de-4292-8bdc-6ffaaf802ad9}</destination>
+			<destination>{24a71e46-60a4-43a2-bd02-677bf8d603c0}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{9b1eadc8-51de-4292-8bdc-6ffaaf802ad9}">
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{24a71e46-60a4-43a2-bd02-677bf8d603c0}">
+		<property name="positionSec">
+			<value>15.775343749999999</value>
+		</property>
+		<property name="name" />
+	</object>
+</objects>

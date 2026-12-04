@@ -18,9 +18,11 @@
 //#include "Shader/Preshader2.h"
 //#include "WorldPartition/ContentBundle/ContentBundleLog.h"
 #include "PlayerUpgradeComponent.h"
+#include "SpellUpgradeComponent.h"
 #include "UpgradeManager.h"
 #include "Net/UnrealNetwork.h"
 #include "StatusEffectComponent.h"
+#include "ProfilingDebugging/CookStats.h"
 
 AMyCharacter::AMyCharacter()
 {
@@ -55,8 +57,9 @@ AMyCharacter::AMyCharacter()
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
 	
-	
 	WalkSpeed = GetCharacterMovement()->MaxWalkSpeed;
+	
+	SpellUpgradeComponent = CreateDefaultSubobject<USpellUpgradeComponent>(TEXT("Spell Upgrade Component"));
 }
 
 
@@ -123,6 +126,8 @@ void AMyCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 		
 		// Interacting
 		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AMyCharacter::DoInteract);
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Triggered, this, &AMyCharacter::DoHoldInteract);
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Completed, this, &AMyCharacter::StopHoldingInteract);
 		
 		// Pause
 		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &AMyCharacter::Pause);
@@ -172,6 +177,9 @@ void AMyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	
 	DOREPLIFETIME(AMyCharacter, bIsPaused);
 	DOREPLIFETIME(AMyCharacter, bIsOnPauseScreen);
+	
+	DOREPLIFETIME(AMyCharacter, bIsHoldingInteract);
+	DOREPLIFETIME(AMyCharacter, ManaDrainActor);
 }
 
 void AMyCharacter::OnRep_Mana()
@@ -258,10 +266,34 @@ void AMyCharacter::ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float De
 {
 	if (!HasAuthority())
 	{
+		Server_UpgradeStat(StatToUpgrade, DeltaValue);
 		return;
 	}
 	
 	UpgradeComponent->ApplyUpgrades(StatToUpgrade, DeltaValue);
+	ApplyStatChange();
+}
+
+void AMyCharacter::Server_UpgradeSpellBehaviour_Implementation(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade)
+{
+	UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
+}
+
+void AMyCharacter::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade)
+{
+	if (!SpellUpgradeComponent)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellBehaviour: SpellUpgradeComponent is null on '%s'."), *GetNameSafe(this));
+		return;
+	}
+	
+	if (!HasAuthority())
+	{
+		Server_UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
+		return;
+	}
+	
+	SpellUpgradeComponent->ChangeBehaviour(BehaviourToUpgrade, TierToUpgrade);
 	ApplyStatChange();
 }
 
@@ -297,10 +329,13 @@ void AMyCharacter::ApplyStatChange()
 	}
 	OnRep_Mana();
 
-	SpellCost = FMath::Max(0, FMath::RoundToInt(UpgradeComponent->BaseSpellCost * UpgradeComponent->SpellCostModifier));
+	SpellCost = FMath::Max(0.f, UpgradeComponent->BaseSpellCost * UpgradeComponent->SpellCostModifier);
 	SpellCooldown = FMath::Max(0.05f, UpgradeComponent->BaseSpellCooldown * UpgradeComponent->SpellCooldownModifier);
+	SpellDamage = FMath::Max(1.f, UpgradeComponent->BaseSpellDamage * UpgradeComponent->SpellDamageModifier);
+	SpellLifetime = FMath::Max(0.05f, UpgradeComponent->BaseSpellLifetime * UpgradeComponent->SpellLifetimeModifier);
+	SpellSpeed = FMath::Max(500.0f, UpgradeComponent->BaseSpellSpeed * UpgradeComponent->SpellSpeedModifier);
 
-	ChargedSpellCost = FMath::Max(0, FMath::RoundToInt(UpgradeComponent->BaseChargedCost * UpgradeComponent->ChargedCostModifier));
+	ChargedSpellCost = FMath::Max(0.f, UpgradeComponent->BaseChargedCost * UpgradeComponent->ChargedCostModifier);
 	ChargeUpTime = FMath::Max(0.05f, UpgradeComponent->BaseChargeTime * UpgradeComponent->ChargeTimeModifier);
 
 	MeleeDamage = FMath::Max(0.f, UpgradeComponent->BaseMeleeDamage * UpgradeComponent->MeleeDamageModifier);
@@ -320,6 +355,7 @@ void AMyCharacter::SaveBaseStats() const
 	
 	UpgradeComponent->BaseManaRegen = ManaRegenAmount;
 	UpgradeComponent->BaseManaRegenInterval = ManaRegenInterval;
+	UpgradeComponent->BaseManaRegenAmount = ManaRegenAmount;
 	
 	UpgradeComponent->BaseChargedCost = ChargedSpellCost;
 	UpgradeComponent->BaseChargeTime = ChargeUpTime;
@@ -674,6 +710,8 @@ void AMyCharacter::DoInteract()
 
 FHitResult AMyCharacter::DoInteractionSweep()
 {
+	if (bIsPaused) return FHitResult();
+	
 	FHitResult Hit;
 	
 	// if box trace
@@ -693,6 +731,153 @@ void AMyCharacter::SendServerInteract_Implementation(FHitResult Hit)
 {
 	IInteractable::Execute_Server_OnInteract(Hit.GetActor(), this);
 }
+
+#pragma region HOLD_INTERACTION
+
+void AMyCharacter::DoHoldInteract()
+{
+	if (bIsPaused) return;
+	
+	FHitResult Hit = DoInteractionSweep();
+
+	if (AActor* HitActor = Hit.GetActor())
+	{
+		if (HitActor->Implements<UInteractable>())
+		{
+			if (!HasAuthority())
+			{
+				Server_DoHoldInteract(Hit);
+				return;
+			}
+			
+			if (ManaDrainActorClass && HitActor->GetClass()->IsChildOf(ManaDrainActorClass))
+			{
+				bIsHoldingInteract = true;
+				ManaDrainActor = HitActor;
+				StartManaDrainTimer();
+				IInteractable::Execute_Client_OnInteract(Hit.GetActor(), this);
+			}
+		}
+	}
+}
+
+void AMyCharacter::Server_DoHoldInteract_Implementation(FHitResult Hit)
+{
+	if (bIsPaused) return;
+	
+	if (AActor* HitActor = Hit.GetActor())
+	{
+		if (HitActor->Implements<UInteractable>())
+		{
+			if (ManaDrainActorClass && HitActor->GetClass()->IsChildOf(ManaDrainActorClass))
+			{
+				bIsHoldingInteract = true;
+				ManaDrainActor = HitActor;
+				StartManaDrainTimer();
+				IInteractable::Execute_Server_OnInteract(Hit.GetActor(), this);
+			}
+		}
+	}
+}
+
+void AMyCharacter::StopHoldingInteract()
+{
+	AActor* TargetActor = ManaDrainActor.Get();
+	if (!TargetActor)
+	{
+		TargetActor = DoInteractionSweep().GetActor();
+	}
+	
+	StopManaDrainTimer();
+	ManaDrainActor = nullptr;
+	
+	if (!HasAuthority())
+	{
+		Server_StopHoldingInteract(TargetActor);
+		bIsHoldingInteract = false;
+		return;
+	}
+	
+	if (TargetActor && TargetActor->Implements<UInteractable>())
+	{
+		IInteractable::Execute_Server_OnEndInteract(TargetActor, this);
+	}
+	
+	bIsHoldingInteract = false;
+}
+
+void AMyCharacter::Server_StopHoldingInteract_Implementation(AActor* TargetActor)
+{
+	StopManaDrainTimer();
+	ManaDrainActor = nullptr;
+	
+	if (TargetActor && TargetActor->Implements<UInteractable>())
+	{
+		IInteractable::Execute_Server_OnEndInteract(TargetActor, this);
+	}
+	
+	bIsHoldingInteract = false;
+}
+
+#pragma endregion HOLD_INTERACTION
+
+#pragma region MANA_DRAIN
+
+void AMyCharacter::DrainManaStep()
+{
+	if (!HasAuthority())
+	{
+		StopManaDrainTimer();
+		return;
+	}
+	if (!bIsHoldingInteract || bIsPaused || !IsValid(ManaDrainActor) || CurMana <= 0.f)
+	{
+		StopManaDrainTimer();
+		return;
+	}
+	if (DoInteractionSweep().GetActor() != ManaDrainActor)
+	{
+		StopManaDrainTimer();
+		return;
+	}
+	
+	const float PrevMana = CurMana;
+	CurMana = FMath::Max(0.f, CurMana - ManaDrainAmount);
+	
+	if (!FMath::IsNearlyZero(CurMana, PrevMana))
+	{
+		OnRep_Mana();
+	}
+	if (CurMana <= 0.f)
+	{
+		CurMana = 0.f;
+	}
+}
+
+void AMyCharacter::StartManaDrainTimer()
+{
+	if (!HasAuthority() || ManaDrainInterval <= 0.f) return;
+	
+	if (!GetWorldTimerManager().IsTimerActive(ManaDrainTimerHandle))
+	{
+		GetWorldTimerManager().SetTimer(
+			ManaDrainTimerHandle,
+			this,
+			&AMyCharacter::DrainManaStep,
+			ManaDrainInterval,
+			true
+			);
+	}
+}
+
+void AMyCharacter::StopManaDrainTimer()
+{
+	if (!GetWorldTimerManager().IsTimerActive(ManaDrainTimerHandle)) return;
+	
+	GetWorldTimerManager().ClearTimer(ManaDrainTimerHandle);
+}
+
+#pragma endregion MANA_DRAIN
 
 #pragma endregion
 

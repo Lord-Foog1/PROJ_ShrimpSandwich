@@ -100,7 +100,7 @@
 	</object>
 	<object class="EventMixerMaster" id="{cd3b7ac2-ad79-483c-aeb3-dbe58c6f8cb9}">
 		<property name="volume">
-			<value>-2.5</value>
+			<value>-2</value>
 		</property>
 		<relationship name="modulators">
 			<destination>{34ba609b-4a03-474e-a7e4-1b997bdab06a}</destination>

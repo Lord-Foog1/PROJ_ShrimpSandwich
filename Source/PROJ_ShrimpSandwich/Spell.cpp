@@ -4,6 +4,7 @@
 #include "Spell.h"
 
 #include "AoeEffectComponent.h"
+#include "BaseEnemy.h"
 #include "StatusEffectComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraFunctionLibrary.h"
@@ -11,6 +12,7 @@
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "SpellUpgradeComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Slate/SGameLayerManager.h"
 
 // Sets default values
 ASpell::ASpell()
@@ -24,7 +26,7 @@ ASpell::ASpell()
 void ASpell::BeginPlay()
 {
 	Super::BeginPlay();
-
+	
 	ParticleSystem = GetComponentByClass<UNiagaraComponent>();
 	Collider = GetComponentByClass<USphereComponent>();
 	Movement = GetComponentByClass<UProjectileMovementComponent>();
@@ -34,8 +36,18 @@ void ASpell::BeginPlay()
 	if (Collider)
 	{
 		Collider->SetNotifyRigidBodyCollision(true);
-		Collider->OnComponentHit.AddDynamic(this, &ASpell::OnHit);
 		Collider->IgnoreActorWhenMoving(GetInstigator(), true);
+
+		const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
+		const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
+
+		Collider->OnComponentHit.AddDynamic(this, &ASpell::OnHit);
+
+		if (PlayerUpgrade && PlayerUpgrade->bCanPierce)
+		{
+			Collider->SetGenerateOverlapEvents(true);
+			Collider->OnComponentBeginOverlap.AddDynamic(this, &ASpell::OnOverlap);
+		}
 	}
 
 	if (SpellUpgrade)
@@ -44,7 +56,7 @@ void ASpell::BeginPlay()
 		ApplyStatChange();
 	}
 
-	if (ParticleSystem)
+	if (IsValid(ParticleSystem))
 	{
 		ParticleSystem->OnSystemFinished.AddDynamic(this, &ASpell::DestroyAfterParticles);
 		ParticleSystem->SetNiagaraVariableFloat("User_Lifetime", Lifetime);
@@ -55,15 +67,32 @@ void ASpell::BeginPlay()
 		Movement->InitialSpeed = SpellSpeed;
 		Movement->MaxSpeed = SpellMaxSpeed;
 	}
-	
-	if (GetOwner()->IsA<AMyCharacter>() && GetOwner()->HasAuthority())
+
+	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
 	{
 		const AMyCharacter* Player = Cast<AMyCharacter>(GetOwner());
-		
-		DamageAmount = Player->GetSpellDamage();
-		Lifetime = Player->GetSpellLifetime();
-		SpellSpeed = Player->GetSpellSpeed();
-		SpellMaxSpeed = Player->GetSpellSpeed();
+
+		if (GetOwner()->HasAuthority())
+		{
+			DamageAmount = Player->GetSpellDamage();
+			Lifetime = Player->GetSpellLifetime();
+			SpellSpeed = Player->GetSpellSpeed();
+			SpellMaxSpeed = Player->GetSpellSpeed();
+
+			if (Movement)
+			{
+				Movement->InitialSpeed = SpellSpeed;
+				Movement->MaxSpeed = SpellMaxSpeed;
+				Movement->UpdateComponentVelocity();
+			}
+			
+			PreHitVelocity = Movement ? Movement->Velocity : FVector::ZeroVector;
+		}
+
+		if (USpellUpgradeComponent* PlayerSpellUpgrade = Player->GetSpellUpgradeComponent())
+		{
+			PlayerSpellUpgrade->ApplyStatChange(this);
+		}
 	}
 
 	// Handles the object after its lifetime is over
@@ -115,9 +144,105 @@ void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLife
 	DOREPLIFETIME(ASpell, SpellMaxSpeed);
 }
 
-void ASpell::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
-	FVector NormalImpulse, const FHitResult& Hit)
+void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
+	if (!IsValid(OtherActor) || GetOwner() == OtherActor || OtherActor == GetInstigator())
+	{
+		return;
+	}
+
+	if (!OtherActor->IsA<ABaseEnemy>())
+	{
+		// Only consume if the sweep actually blocked or hit blocking world geometry
+		if (SweepResult.bBlockingHit || (OtherComp && OtherComp->GetCollisionObjectType() == ECC_WorldStatic))
+		{
+			ConsumeSpell(OtherActor, SweepResult, true);
+		}
+		return;
+	}
+
+	OnPierce(OtherActor, SweepResult);
+}
+
+void ASpell::OnPierce(AActor* PiercedActor, FHitResult HitInfo)
+{
+	if (!IsValid(PiercedActor) || GetOwner() == PiercedActor)
+	{
+		return;
+	}
+
+	if (!PiercedActor->IsA<ABaseEnemy>())
+	{
+		ConsumeSpell(PiercedActor, HitInfo, true);
+		return;
+	}
+
+	AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
+	USpellUpgradeComponent* PlayerSpellUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
+
+	if (!PlayerSpellUpgrade || !PlayerSpellUpgrade->bCanPierce)
+	{
+		DoHit(PiercedActor, HitInfo);
+		return;
+	}
+
+	// Prevent firing twice on the same enemy if both Hit and Overlap trigger
+	if (DamagedActors.Contains(PiercedActor))
+	{
+		return;
+	}
+	DamagedActors.Add(PiercedActor);
+
+	if (Collider)
+	{
+		Collider->IgnoreActorWhenMoving(PiercedActor, true);
+		if (UPrimitiveComponent* EnemyPrim = Cast<UPrimitiveComponent>(PiercedActor->GetRootComponent()))
+		{
+			EnemyPrim->IgnoreActorWhenMoving(this, true);
+		}
+	}
+
+	PiercedAmount++;
+	const bool bStopPierce = PiercedAmount > PlayerSpellUpgrade->PierceAmount;
+
+	const bool bCanDamage = !bOnlyDamagePlayers || PiercedActor->IsA<AMyCharacter>();
+	if (HasAuthority() && bCanDamage)
+	{
+		DealDamage(PiercedActor);
+
+		if (!(PiercedActor->IsA<AMyCharacter>() && PlayerOwner))
+		{
+			if (UStatusEffectComponent* Status = PiercedActor->FindComponentByClass<UStatusEffectComponent>())
+			{
+				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);
+			}
+		}
+	}
+
+	if (bStopPierce)
+	{
+		ConsumeSpell(PiercedActor, HitInfo, true);
+	}
+}
+
+void ASpell::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+                   FVector NormalImpulse, const FHitResult& Hit)
+{
+	if (IsValid(OtherActor) && OtherActor->IsA<ABaseEnemy>())
+	{
+		if (const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner()))
+		{
+			if (const USpellUpgradeComponent* Upgrade = PlayerOwner->GetSpellUpgradeComponent())
+			{
+				if (Upgrade->bCanPierce)
+				{
+					return;
+				}
+			}
+		}
+	}
+
 	DoHit(OtherActor, Hit);
 }
 
@@ -126,6 +251,15 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	// Checks that it didn't hit the owner
 	if (GetOwner() == HitActor)
 	{
+		return;
+	}
+	
+	const bool bIsEnemy = HitActor && HitActor->IsA<ABaseEnemy>();
+	const bool bIsPlayerSpell = IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>();
+
+	if (bIsPlayerSpell && !bIsEnemy)
+	{
+		ConsumeSpell(HitActor, HitInfo, true);
 		return;
 	}
 
@@ -159,14 +293,31 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 		AOEComponent->Explode(HitActor);
 	}
 	
-	// Turn off necessary stuff for it to not look weird
-	if (ParticleSystem) { ParticleSystem->Deactivate(); }
-	if (Collider) 
+	bool bSpellCanBounce = false;
+
+	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
 	{
-		Collider->Deactivate();
-		Collider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		if (const USpellUpgradeComponent* PlayerSpellUpgrade = Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent())
+		{
+			bSpellCanBounce = PlayerSpellUpgrade->bCanBounce;
+
+			if (PlayerSpellUpgrade->bDamagePerBounce)
+			{
+				DamageAmount = DamageAmount * PlayerSpellUpgrade->DamageBounceModifier;
+			}
+		}
 	}
-	if (Movement) { Movement->Deactivate(); }
+
+	if (!bSpellCanBounce)
+	{
+		if (ParticleSystem) { ParticleSystem->Deactivate(); }
+		if (Collider)
+		{
+			Collider->Deactivate();
+			Collider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
+		if (Movement) { Movement->Deactivate(); }
+	}
 }
 
 void ASpell::DealDamage(AActor* DamagedActor)
@@ -210,19 +361,13 @@ void ASpell::DestroyAfterParticles(class UNiagaraComponent* PSystem)
 	this->Destroy();
 }
 
-void ASpell::ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue)
-{
-	if (!HasAuthority()) return;
-	
-	SpellUpgrade->ApplyUpgrades(StatToUpgrade, DeltaValue);
-	ApplyStatChange();
-}
-
 void ASpell::ApplyStatChange()
 {
 	if (!SpellUpgrade) return;
 	
 	if (!HasAuthority()) return;
+	
+	if (!GetOwner()->IsA<AMyCharacter>()) return;
 
 	DamageAmount = FMath::Max(0.f, SpellUpgrade->BaseSpellDamage * SpellUpgrade->SpellDamageModifier);
 	Lifetime = FMath::Max(0.1f, SpellUpgrade->BaseSpellLifetime * SpellUpgrade->SpellLifetimeModifier);
@@ -251,7 +396,38 @@ void ASpell::SaveBaseStats() const
 	SpellUpgrade->BaseSpellLifetime = Lifetime;
 }
 
-void ASpell::Server_UpgradeStat_Implementation(EUpgradeModifierType StatToUpgrade, float DeltaValue)
+void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX)
 {
-	ApplyUpgradeStat(StatToUpgrade, DeltaValue);
+	if (Movement)
+	{
+		Movement->StopMovementImmediately();
+		Movement->Deactivate();
+	}
+
+	if (Collider)
+	{
+		Collider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Collider->Deactivate();
+	}
+
+	if (bSpawnImpactVFX && SpellImpactSystem)
+	{
+		CreateExplosionParticles(HitInfo);
+	}
+
+	if (AOEComponent && IsValid(HitActor))
+	{
+		AOEComponent->Explode(HitActor);
+	}
+
+	if (IsValid(ParticleSystem) && ParticleSystem->IsActive())
+	{
+		ParticleSystem->Deactivate();
+		// Fallback in case OnSystemFinished never fires (e.g., looping or already-finished system)
+		SetLifeSpan(0.05f);
+	}
+	else
+	{
+		Destroy();
+	}
 }

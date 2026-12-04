@@ -6,11 +6,17 @@
 #include "MyCharacter.h"
 #include "Spell.h"
 
-void UUpgradeManager::UpgradePlayerStat(EUpgradeModifierType StatToUpgrade, float DeltaValue, AMyCharacter* TargetCharacter)
+void UUpgradeManager::UpgradeBaseStat(EUpgradeModifierType StatToUpgrade, float DeltaValue, AMyCharacter* TargetCharacter)
 {
 	if (!TargetCharacter)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UpgradeStat: TargetCharacter is null."));
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeBaseStat: TargetCharacter is null."));
+		return;
+	}
+	
+	if (StatToUpgrade == EUpgradeModifierType::None)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeBaseStat: StatToUpgrade is None."));
 		return;
 	}
 
@@ -24,20 +30,31 @@ void UUpgradeManager::UpgradePlayerStat(EUpgradeModifierType StatToUpgrade, floa
 	}
 }
 
-void UUpgradeManager::UpgradeSpellStat(EUpgradeModifierType StatToUpgrade, float DeltaValue, ASpell* TargetSpell)
+void UUpgradeManager::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade, AMyCharacter* TargetCharacter)
 {
-	if (!TargetSpell)
+	if (!TargetCharacter)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UpgradeStat: TargetSpell is null."));
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellStat: TargetCharacter is null."));
 		return;
 	}
 	
-	if (TargetSpell->GetOwner()->HasAuthority())
+	if (TierToUpgrade == EUpgradeTier::None)
 	{
-		TargetSpell->ApplyUpgradeStat(StatToUpgrade, DeltaValue);
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellStat: TierToUpgrade is None."));
+	}
+	
+	if (BehaviourToUpgrade == ESpellBehaviourUpgrade::None)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellStat: BehaviourToUpgrade is null."));
+		return;
+	}
+	
+	if (TargetCharacter->HasAuthority())
+	{
+		TargetCharacter->UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
 	}
 	else
 	{
-		TargetSpell->Server_UpgradeStat(StatToUpgrade, DeltaValue);
+		TargetCharacter->Server_UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
 	}
 }

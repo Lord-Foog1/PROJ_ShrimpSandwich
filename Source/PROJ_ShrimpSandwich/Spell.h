@@ -9,6 +9,8 @@
 #include "MyCharacter.h"
 #include "Spell.generated.h"
 
+class UProjectileMovementComponent;
+
 UCLASS()
 class PROJ_SHRIMPSANDWICH_API ASpell : public AActor
 {
@@ -41,6 +43,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	float GetSpellSpeed() { return SpellSpeed; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	UProjectileMovementComponent* GetMovement() const { return Movement; }
 
 #pragma endregion GETTER_SETTER	
 
@@ -49,7 +54,13 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	void DoHit(AActor* HitActor, FHitResult HitInfo);
+	
+	UFUNCTION()
+	void OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
+	UFUNCTION(Blueprintable, Category = "Spell")
+	void OnPierce(AActor* PiercedActor, FHitResult HitInfo);
+	
 	UFUNCTION(BlueprintImplementableEvent, Category = "Audio")
 	void OnExpired();
 	
@@ -62,16 +73,14 @@ public:
 	UFUNCTION()
 	void DestroyAfterParticles(class UNiagaraComponent* PSystem);
 	
-	UFUNCTION(BlueprintCallable, Server, Reliable, Category = "Upgrades")
-	void Server_UpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue);
-
-	void ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue);
-	
 	UFUNCTION(BlueprintCallable, Category = "Upgrades")
 	void ApplyStatChange();
 	
 	UFUNCTION()
 	void SaveBaseStats() const;
+	
+	UFUNCTION()
+	void ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX = true);
 	
 private:
 	
@@ -96,6 +105,14 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	bool bOnlyDamagePlayers = false;
 	
+	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	int PiercedAmount = 0;
+	
+	TSet<TWeakObjectPtr<AActor>> DamagedActors;
+	
+	UPROPERTY()
+	FVector PreHitVelocity;
+	
 	UPROPERTY()
 	UNiagaraComponent* ParticleSystem;
 	
@@ -109,5 +126,6 @@ private:
 	class UAoeEffectComponent* AOEComponent;
 	
 	UPROPERTY()
-	class USpellUpgradeComponent* SpellUpgrade;
+	USpellUpgradeComponent* SpellUpgrade;
+	
 };

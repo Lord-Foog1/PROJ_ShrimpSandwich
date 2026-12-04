@@ -23,6 +23,9 @@ void UPlayerUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimeP
 	
 	DOREPLIFETIME(UPlayerUpgradeComponent, SpellCostModifier);
 	DOREPLIFETIME(UPlayerUpgradeComponent, SpellCooldownModifier);
+	DOREPLIFETIME(UPlayerUpgradeComponent, SpellDamageModifier);
+	DOREPLIFETIME(UPlayerUpgradeComponent, SpellSpeedModifier);
+	DOREPLIFETIME(UPlayerUpgradeComponent, SpellLifetimeModifier);
 	
 	DOREPLIFETIME(UPlayerUpgradeComponent, MaxManaModifier);
 	DOREPLIFETIME(UPlayerUpgradeComponent, ManaRegenModifier);
@@ -71,6 +74,15 @@ void UPlayerUpgradeComponent::ApplyUpgrades(EUpgradeModifierType StatToUpgrade, 
 	case EUpgradeModifierType::SpellCost:
 		TargetModifier = &SpellCostModifier;
 		break;
+	case EUpgradeModifierType::SpellDamage:
+		TargetModifier = &SpellDamageModifier;
+		break;
+	case EUpgradeModifierType::SpellLifetime:
+		TargetModifier = &SpellLifetimeModifier;
+		break;
+	case EUpgradeModifierType::SpellSpeed:
+		TargetModifier = &SpellSpeedModifier;
+		break;
 	case EUpgradeModifierType::MeleeCooldown:
 		TargetModifier = &MeleeCooldownModifier;
 		break;
@@ -97,6 +109,9 @@ void UPlayerUpgradeComponent::ApplyUpgrades(EUpgradeModifierType StatToUpgrade, 
 		break;
 	case EUpgradeModifierType::ManaRegen:
 		TargetModifier = &ManaRegenModifier;
+		break;
+	case EUpgradeModifierType::ManaRegenAmount:
+		TargetModifier = &ManaRegenAmountModifier;
 		break;
 	case EUpgradeModifierType::MaxMana:
 		TargetModifier = &MaxManaModifier;

@@ -49,10 +49,10 @@ public:
 	float SpellDamageModifier = 1.0f;
 	
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers")
-	float SpellSpeedModifier = 1.0f;
+	float SpellSpeedValue = 1600.f;
 	
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers")
-	float SpellLifetimeModifier = 1.0f;
+	float SpellLifetimeValue = 2.0f;
 	
 #pragma region BOUNCE
 	

@@ -39,13 +39,19 @@ public:
 	float GetDamageAmount() { return DamageAmount; }
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
-	void SetSpellSpeed(float NewSpellSpeed) { SpellSpeed = NewSpellSpeed; }
+	void SetSpellSpeed(float NewSpellSpeed) { SpellSpeed = NewSpellSpeed; SpellMaxSpeed = NewSpellSpeed; }
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	float GetSpellSpeed() { return SpellSpeed; }
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	UProjectileMovementComponent* GetMovement() const { return Movement; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	void SetLifetime(const float NewLifetime) { Lifetime = NewLifetime; }
+
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	float GetLifetime() const { return Lifetime; }
 
 #pragma endregion GETTER_SETTER	
 

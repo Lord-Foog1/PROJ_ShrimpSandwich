@@ -58,8 +58,6 @@ AMyCharacter::AMyCharacter()
 	GetCharacterMovement()->AirControl = 0.5f;
 	
 	WalkSpeed = GetCharacterMovement()->MaxWalkSpeed;
-	
-	SpellUpgradeComponent = CreateDefaultSubobject<USpellUpgradeComponent>(TEXT("Spell Upgrade Component"));
 }
 
 
@@ -78,6 +76,13 @@ void AMyCharacter::BeginPlay()
 	
 	MeleeBoxComponent = GetComponentByClass<UBoxComponent>();
 	UpgradeComponent = GetComponentByClass<UPlayerUpgradeComponent>();
+	SpellUpgradeComponent = GetComponentByClass<USpellUpgradeComponent>();
+	
+	if (SpellUpgradeComponent)
+	{
+		SpellSpeed = SpellUpgradeComponent->SpellSpeedValue;
+		SpellLifetime = SpellUpgradeComponent->SpellLifetimeValue;
+	}
 	
 	SaveBaseStats();
 }
@@ -299,8 +304,8 @@ void AMyCharacter::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgra
 
 void AMyCharacter::ApplyStatChange()
 {
-	if (!HasAuthority() || !UpgradeComponent) return;
-
+	if (!HasAuthority() || !UpgradeComponent || !SpellUpgradeComponent) return;
+	
 	const float PreviousMaxHealth = MaxHealth;
 	MaxHealth = UpgradeComponent->BaseMaxHealth * UpgradeComponent->MaxHealthModifier;
 
@@ -332,8 +337,8 @@ void AMyCharacter::ApplyStatChange()
 	SpellCost = FMath::Max(0.f, UpgradeComponent->BaseSpellCost * UpgradeComponent->SpellCostModifier);
 	SpellCooldown = FMath::Max(0.05f, UpgradeComponent->BaseSpellCooldown * UpgradeComponent->SpellCooldownModifier);
 	SpellDamage = FMath::Max(1.f, UpgradeComponent->BaseSpellDamage * UpgradeComponent->SpellDamageModifier);
-	SpellLifetime = FMath::Max(0.05f, UpgradeComponent->BaseSpellLifetime * UpgradeComponent->SpellLifetimeModifier);
-	SpellSpeed = FMath::Max(500.0f, UpgradeComponent->BaseSpellSpeed * UpgradeComponent->SpellSpeedModifier);
+	SpellLifetime = FMath::Max(0.05f, SpellUpgradeComponent->SpellLifetimeValue);
+	SpellSpeed = FMath::Max(500.0f, SpellUpgradeComponent->SpellSpeedValue);
 
 	ChargedSpellCost = FMath::Max(0.f, UpgradeComponent->BaseChargedCost * UpgradeComponent->ChargedCostModifier);
 	ChargeUpTime = FMath::Max(0.05f, UpgradeComponent->BaseChargeTime * UpgradeComponent->ChargeTimeModifier);

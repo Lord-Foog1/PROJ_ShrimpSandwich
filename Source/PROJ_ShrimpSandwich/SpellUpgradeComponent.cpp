@@ -24,8 +24,8 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, SpellDamageModifier);
-	DOREPLIFETIME(USpellUpgradeComponent, SpellSpeedModifier);
-	DOREPLIFETIME(USpellUpgradeComponent, SpellLifetimeModifier);
+	DOREPLIFETIME(USpellUpgradeComponent, SpellSpeedValue);
+	DOREPLIFETIME(USpellUpgradeComponent, SpellLifetimeValue);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bCanBounce);
 	DOREPLIFETIME(USpellUpgradeComponent, Bounciness);
@@ -88,6 +88,8 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			Bounciness = 0.6f;
 			Friction = 0.f;
 			BounceAmount = 1;
+			SpellSpeedValue = 1000.f;
+			SpellLifetimeValue = 30.f;
 			// Arc on shot
 			break;
 		case ESpellBehaviourUpgrade::Homing:
@@ -154,15 +156,32 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 
 void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 {
-	if (!Spell || !Spell->GetMovement()) return;
+	if (!Spell) return;
 
-	UProjectileMovementComponent* Move = Spell->GetMovement();
-	Move->bShouldBounce = bCanBounce;
-	if (bCanBounce)
+	if (Spell->HasAuthority())
 	{
-		Move->ProjectileGravityScale = GravityScale;
-		Move->Bounciness = Bounciness;
-		Move->Friction = Friction;
+		Spell->SetSpellSpeed(SpellSpeedValue);
+		Spell->SetLifetime(SpellLifetimeValue);
+	}
+
+	if (UProjectileMovementComponent* Move = Spell->GetMovement())
+	{
+		Move->InitialSpeed = SpellSpeedValue;
+		Move->MaxSpeed = SpellSpeedValue;
+		Move->bShouldBounce = bCanBounce;
+
+		if (bCanBounce)
+		{
+			Move->ProjectileGravityScale = GravityScale;
+			Move->Bounciness = Bounciness;
+			Move->Friction = Friction;
+		}
+
+		if (!Move->Velocity.IsNearlyZero())
+		{
+			Move->Velocity = Move->Velocity.GetSafeNormal() * SpellSpeedValue;
+		}
+		Move->UpdateComponentVelocity();
 	}
 }
 

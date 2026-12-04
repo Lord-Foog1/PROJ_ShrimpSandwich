@@ -98,7 +98,13 @@ void ASpell::BeginPlay()
 		}
 	}
 
-	// Handles the object after its lifetime is over
+	// Set Niagara lifetime and expiration timer AFTER upgrades have modified Lifetime
+	if (IsValid(ParticleSystem))
+	{
+		ParticleSystem->OnSystemFinished.AddDynamic(this, &ASpell::DestroyAfterParticles);
+		ParticleSystem->SetNiagaraVariableFloat("User_Lifetime", Lifetime);
+	}
+
 	FTimerHandle ParticleTimerHandle;
 	TWeakObjectPtr<ASpell> WeakThis = this;
 	TWeakObjectPtr<UNiagaraComponent> WeakParticleSystem = ParticleSystem;
@@ -383,9 +389,9 @@ void ASpell::ApplyStatChange()
 	if (!GetOwner()->IsA<AMyCharacter>()) return;
 
 	DamageAmount = FMath::Max(0.f, SpellUpgrade->BaseSpellDamage * SpellUpgrade->SpellDamageModifier);
-	Lifetime = FMath::Max(0.1f, SpellUpgrade->BaseSpellLifetime * SpellUpgrade->SpellLifetimeModifier);
+	Lifetime = FMath::Max(0.1f, SpellUpgrade->SpellLifetimeValue);
 
-	const float NewSpeed = FMath::Max(0.f, SpellUpgrade->BaseSpellSpeed * SpellUpgrade->SpellSpeedModifier);
+	const float NewSpeed = FMath::Max(0.f, SpellUpgrade->SpellSpeedValue);
 	SpellSpeed = NewSpeed;
 	SpellMaxSpeed = NewSpeed;
 

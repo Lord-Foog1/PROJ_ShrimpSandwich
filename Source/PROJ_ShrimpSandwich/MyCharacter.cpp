@@ -58,6 +58,15 @@ AMyCharacter::AMyCharacter()
 	GetCharacterMovement()->AirControl = 0.5f;
 	
 	WalkSpeed = GetCharacterMovement()->MaxWalkSpeed;
+	
+	SpellUpgradeComponent = CreateDefaultSubobject<USpellUpgradeComponent>(TEXT("Spell Upgrade Component"));
+	
+	if (SpellUpgradeComponent)
+	{
+		SpellSpeed = SpellUpgradeComponent->SpellSpeedValue;
+		SpellLifetime = SpellUpgradeComponent->SpellLifetimeValue;
+	}
+	
 }
 
 
@@ -76,14 +85,6 @@ void AMyCharacter::BeginPlay()
 	
 	MeleeBoxComponent = GetComponentByClass<UBoxComponent>();
 	UpgradeComponent = GetComponentByClass<UPlayerUpgradeComponent>();
-	
-	// SpellUpgradeComponent = GetComponentByClass<USpellUpgradeComponent>();
-	//
-	// if (SpellUpgradeComponent)
-	// {
-	// 	SpellSpeed = SpellUpgradeComponent->SpellSpeedValue;
-	// 	SpellLifetime = SpellUpgradeComponent->SpellLifetimeValue;
-	// }
 	
 	SaveBaseStats();
 }
@@ -287,11 +288,11 @@ void AMyCharacter::Server_UpgradeSpellBehaviour_Implementation(ESpellBehaviourUp
 
 void AMyCharacter::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade)
 {
-	// if (!SpellUpgradeComponent)
-	// {
-	// 	UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellBehaviour: SpellUpgradeComponent is null on '%s'."), *GetNameSafe(this));
-	// 	return;
-	// }
+	if (!SpellUpgradeComponent)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellBehaviour: SpellUpgradeComponent is null on '%s'."), *GetNameSafe(this));
+		return;
+	}
 	
 	if (!HasAuthority())
 	{
@@ -299,7 +300,7 @@ void AMyCharacter::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgra
 		return;
 	}
 	
-	// SpellUpgradeComponent->ChangeBehaviour(BehaviourToUpgrade, TierToUpgrade);
+	SpellUpgradeComponent->ChangeBehaviour(BehaviourToUpgrade, TierToUpgrade);
 	ApplyStatChange();
 }
 
@@ -338,8 +339,8 @@ void AMyCharacter::ApplyStatChange()
 	SpellCost = FMath::Max(0.f, UpgradeComponent->BaseSpellCost * UpgradeComponent->SpellCostModifier);
 	SpellCooldown = FMath::Max(0.05f, UpgradeComponent->BaseSpellCooldown * UpgradeComponent->SpellCooldownModifier);
 	SpellDamage = FMath::Max(1.f, UpgradeComponent->BaseSpellDamage * UpgradeComponent->SpellDamageModifier);
-	// SpellLifetime = FMath::Max(0.05f, SpellUpgradeComponent->SpellLifetimeValue);
-	// SpellSpeed = FMath::Max(500.0f, SpellUpgradeComponent->SpellSpeedValue);
+	SpellLifetime = FMath::Max(0.05f, SpellUpgradeComponent->SpellLifetimeValue);
+	SpellSpeed = FMath::Max(500.0f, SpellUpgradeComponent->SpellSpeedValue);
 
 	ChargedSpellCost = FMath::Max(0.f, UpgradeComponent->BaseChargedCost * UpgradeComponent->ChargedCostModifier);
 	ChargeUpTime = FMath::Max(0.05f, UpgradeComponent->BaseChargeTime * UpgradeComponent->ChargeTimeModifier);

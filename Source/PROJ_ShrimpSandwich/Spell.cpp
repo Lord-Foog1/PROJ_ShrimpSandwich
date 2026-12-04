@@ -36,9 +36,18 @@ void ASpell::BeginPlay()
 	if (Collider)
 	{
 		Collider->SetNotifyRigidBodyCollision(true);
-		Collider->OnComponentHit.AddDynamic(this, &ASpell::OnHit);
-		Collider->OnComponentBeginOverlap.AddDynamic(this, &ASpell::OnOverlap);
 		Collider->IgnoreActorWhenMoving(GetInstigator(), true);
+
+		const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
+		const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
+
+		Collider->OnComponentHit.AddDynamic(this, &ASpell::OnHit);
+
+		if (PlayerUpgrade && PlayerUpgrade->bCanPierce)
+		{
+			Collider->SetGenerateOverlapEvents(true);
+			Collider->OnComponentBeginOverlap.AddDynamic(this, &ASpell::OnOverlap);
+		}
 	}
 
 	if (SpellUpgrade)
@@ -47,7 +56,7 @@ void ASpell::BeginPlay()
 		ApplyStatChange();
 	}
 
-	if (ParticleSystem)
+	if (IsValid(ParticleSystem))
 	{
 		ParticleSystem->OnSystemFinished.AddDynamic(this, &ASpell::DestroyAfterParticles);
 		ParticleSystem->SetNiagaraVariableFloat("User_Lifetime", Lifetime);
@@ -138,12 +147,102 @@ void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLife
 void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	DoHit(OtherActor, SweepResult);
+	if (!IsValid(OtherActor) || GetOwner() == OtherActor || OtherActor == GetInstigator())
+	{
+		return;
+	}
+
+	if (!OtherActor->IsA<ABaseEnemy>())
+	{
+		// Only consume if the sweep actually blocked or hit blocking world geometry
+		if (SweepResult.bBlockingHit || (OtherComp && OtherComp->GetCollisionObjectType() == ECC_WorldStatic))
+		{
+			ConsumeSpell(OtherActor, SweepResult, true);
+		}
+		return;
+	}
+
+	OnPierce(OtherActor, SweepResult);
+}
+
+void ASpell::OnPierce(AActor* PiercedActor, FHitResult HitInfo)
+{
+	if (!IsValid(PiercedActor) || GetOwner() == PiercedActor)
+	{
+		return;
+	}
+
+	if (!PiercedActor->IsA<ABaseEnemy>())
+	{
+		ConsumeSpell(PiercedActor, HitInfo, true);
+		return;
+	}
+
+	AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
+	USpellUpgradeComponent* PlayerSpellUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
+
+	if (!PlayerSpellUpgrade || !PlayerSpellUpgrade->bCanPierce)
+	{
+		DoHit(PiercedActor, HitInfo);
+		return;
+	}
+
+	// Prevent firing twice on the same enemy if both Hit and Overlap trigger
+	if (DamagedActors.Contains(PiercedActor))
+	{
+		return;
+	}
+	DamagedActors.Add(PiercedActor);
+
+	if (Collider)
+	{
+		Collider->IgnoreActorWhenMoving(PiercedActor, true);
+		if (UPrimitiveComponent* EnemyPrim = Cast<UPrimitiveComponent>(PiercedActor->GetRootComponent()))
+		{
+			EnemyPrim->IgnoreActorWhenMoving(this, true);
+		}
+	}
+
+	PiercedAmount++;
+	const bool bStopPierce = PiercedAmount > PlayerSpellUpgrade->PierceAmount;
+
+	const bool bCanDamage = !bOnlyDamagePlayers || PiercedActor->IsA<AMyCharacter>();
+	if (HasAuthority() && bCanDamage)
+	{
+		DealDamage(PiercedActor);
+
+		if (!(PiercedActor->IsA<AMyCharacter>() && PlayerOwner))
+		{
+			if (UStatusEffectComponent* Status = PiercedActor->FindComponentByClass<UStatusEffectComponent>())
+			{
+				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);
+			}
+		}
+	}
+
+	if (bStopPierce)
+	{
+		ConsumeSpell(PiercedActor, HitInfo, true);
+	}
 }
 
 void ASpell::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
-	FVector NormalImpulse, const FHitResult& Hit)
+                   FVector NormalImpulse, const FHitResult& Hit)
 {
+	if (IsValid(OtherActor) && OtherActor->IsA<ABaseEnemy>())
+	{
+		if (const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner()))
+		{
+			if (const USpellUpgradeComponent* Upgrade = PlayerOwner->GetSpellUpgradeComponent())
+			{
+				if (Upgrade->bCanPierce)
+				{
+					return;
+				}
+			}
+		}
+	}
+
 	DoHit(OtherActor, Hit);
 }
 
@@ -155,8 +254,14 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 		return;
 	}
 	
-	// If we don't want spells to collide
-	// if (HitActor->IsA<ASpell>()) return;
+	const bool bIsEnemy = HitActor && HitActor->IsA<ABaseEnemy>();
+	const bool bIsPlayerSpell = IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>();
+
+	if (bIsPlayerSpell && !bIsEnemy)
+	{
+		ConsumeSpell(HitActor, HitInfo, true);
+		return;
+	}
 
 	// Create the impact VFX
 	if (SpellImpactSystem)
@@ -189,42 +294,21 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	}
 	
 	bool bSpellCanBounce = false;
-	bool bSpellCanPierce = false;
 
 	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
 	{
 		if (const USpellUpgradeComponent* PlayerSpellUpgrade = Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent())
 		{
 			bSpellCanBounce = PlayerSpellUpgrade->bCanBounce;
-			bSpellCanPierce = PlayerSpellUpgrade->bCanPierce && IsValid(HitActor) && HitActor->IsA<ABaseEnemy>();
 
 			if (PlayerSpellUpgrade->bDamagePerBounce)
 			{
 				DamageAmount = DamageAmount * PlayerSpellUpgrade->DamageBounceModifier;
 			}
-
-			if (bSpellCanPierce && PiercedAmount < PlayerSpellUpgrade->PierceAmount)
-			{
-				PiercedAmount++;
-				if (Collider)
-				{
-					Collider->IgnoreActorWhenMoving(HitActor, true);
-				}
-			}
-			else
-			{
-				bSpellCanPierce = false;
-			}
 		}
 	}
 
-	// Restore velocity when piercing without bouncing so movement isn't killed by the hit
-	if (bSpellCanPierce && !bSpellCanBounce && Movement)
-	{
-		Movement->Velocity = PreHitVelocity;
-	}
-
-	if (!bSpellCanBounce && !bSpellCanPierce)
+	if (!bSpellCanBounce)
 	{
 		if (ParticleSystem) { ParticleSystem->Deactivate(); }
 		if (Collider)
@@ -310,4 +394,40 @@ void ASpell::SaveBaseStats() const
 	SpellUpgrade->BaseSpellDamage = DamageAmount;
 	SpellUpgrade->BaseSpellSpeed = SpellMaxSpeed;
 	SpellUpgrade->BaseSpellLifetime = Lifetime;
+}
+
+void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX)
+{
+	if (Movement)
+	{
+		Movement->StopMovementImmediately();
+		Movement->Deactivate();
+	}
+
+	if (Collider)
+	{
+		Collider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Collider->Deactivate();
+	}
+
+	if (bSpawnImpactVFX && SpellImpactSystem)
+	{
+		CreateExplosionParticles(HitInfo);
+	}
+
+	if (AOEComponent && IsValid(HitActor))
+	{
+		AOEComponent->Explode(HitActor);
+	}
+
+	if (IsValid(ParticleSystem) && ParticleSystem->IsActive())
+	{
+		ParticleSystem->Deactivate();
+		// Fallback in case OnSystemFinished never fires (e.g., looping or already-finished system)
+		SetLifeSpan(0.05f);
+	}
+	else
+	{
+		Destroy();
+	}
 }

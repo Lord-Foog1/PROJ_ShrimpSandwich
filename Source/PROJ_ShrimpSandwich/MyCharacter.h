@@ -57,8 +57,8 @@ class PROJ_SHRIMPSANDWICH_API AMyCharacter : public ACharacter
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
 	UPlayerUpgradeComponent* UpgradeComponent;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
-	USpellUpgradeComponent* SpellUpgradeComponent;
+	// UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
+	// USpellUpgradeComponent* SpellUpgradeComponent = nullptr;
 
 #pragma endregion
 	
@@ -96,7 +96,7 @@ public:
 	EMagicType GetMagicType() const { return MagicType; }
 	
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic|Spell")
-	USpellUpgradeComponent* GetSpellUpgradeComponent() const { return SpellUpgradeComponent; }
+	USpellUpgradeComponent* GetSpellUpgradeComponent() const { return nullptr; }
 	
 #pragma endregion	
 	

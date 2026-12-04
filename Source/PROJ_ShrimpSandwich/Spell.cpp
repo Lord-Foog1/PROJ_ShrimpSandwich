@@ -32,14 +32,14 @@ void ASpell::BeginPlay()
 	Movement = GetComponentByClass<UProjectileMovementComponent>();
 	AOEComponent = GetComponentByClass<UAoeEffectComponent>();
 	SpellUpgrade = GetComponentByClass<USpellUpgradeComponent>();
+	
+	const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
+	const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
 
 	if (Collider)
 	{
 		Collider->SetNotifyRigidBodyCollision(true);
 		Collider->IgnoreActorWhenMoving(GetInstigator(), true);
-
-		const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
-		const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
 
 		Collider->OnComponentHit.AddDynamic(this, &ASpell::OnHit);
 
@@ -66,6 +66,11 @@ void ASpell::BeginPlay()
 	{
 		Movement->InitialSpeed = SpellSpeed;
 		Movement->MaxSpeed = SpellMaxSpeed;
+		
+		if (PlayerUpgrade && PlayerUpgrade->bCanBounce)
+		{
+			Movement->OnProjectileBounce.AddDynamic(this, &ASpell::OnProjectileBounce);
+		}
 	}
 
 	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
@@ -85,8 +90,6 @@ void ASpell::BeginPlay()
 				Movement->MaxSpeed = SpellMaxSpeed;
 				Movement->UpdateComponentVelocity();
 			}
-			
-			PreHitVelocity = Movement ? Movement->Velocity : FVector::ZeroVector;
 		}
 
 		if (USpellUpgradeComponent* PlayerSpellUpgrade = Player->GetSpellUpgradeComponent())
@@ -246,6 +249,11 @@ void ASpell::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimi
 	DoHit(OtherActor, Hit);
 }
 
+void ASpell::OnProjectileBounce(const FHitResult& HitResult, const FVector& ImpactPoint)
+{
+	BouncedAmount += 1;
+}
+
 void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 {
 	// Checks that it didn't hit the owner
@@ -257,16 +265,10 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	const bool bIsEnemy = HitActor && HitActor->IsA<ABaseEnemy>();
 	const bool bIsPlayerSpell = IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>();
 
-	if (bIsPlayerSpell && !bIsEnemy)
+	if (bIsPlayerSpell && !bIsEnemy && !Movement->bShouldBounce)
 	{
 		ConsumeSpell(HitActor, HitInfo, true);
 		return;
-	}
-
-	// Create the impact VFX
-	if (SpellImpactSystem)
-	{
-		CreateExplosionParticles(HitInfo);
 	}
 	
 	// Damage hit actor if possible
@@ -287,12 +289,6 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 		}
 	}
 	
-	//Creates AOE damage bara om spellen har en AOE komponent :p 
-	if (AOEComponent && HitInfo.bBlockingHit)
-	{
-		AOEComponent->Explode(HitActor);
-	}
-	
 	bool bSpellCanBounce = false;
 
 	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
@@ -305,9 +301,26 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 			{
 				DamageAmount = DamageAmount * PlayerSpellUpgrade->DamageBounceModifier;
 			}
+			
+			if (PlayerSpellUpgrade->bCanBounce && PlayerSpellUpgrade->BounceAmount <= BouncedAmount)
+			{
+				bSpellCanBounce = false;
+			}
 		}
 	}
 
+	// Create the impact VFX
+	if (SpellImpactSystem && !bSpellCanBounce)
+	{
+		CreateExplosionParticles(HitInfo);
+	}
+	
+	//Creates AOE damage bara om spellen har en AOE komponent :p 
+	if (AOEComponent && HitInfo.bBlockingHit && !bSpellCanBounce)
+	{
+		AOEComponent->Explode(HitActor);
+	}
+	
 	if (!bSpellCanBounce)
 	{
 		if (ParticleSystem) { ParticleSystem->Deactivate(); }

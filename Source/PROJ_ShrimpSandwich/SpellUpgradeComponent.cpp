@@ -34,6 +34,7 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, MinVelocity);
 	DOREPLIFETIME(USpellUpgradeComponent, bDamagePerBounce);
 	DOREPLIFETIME(USpellUpgradeComponent, DamageBounceModifier);
+	DOREPLIFETIME(USpellUpgradeComponent, BounceAmount);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bCanHome);
 	
@@ -85,6 +86,9 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			TargetActivator = &bCanBounce;
 			GravityScale = 1.0f;
 			Bounciness = 0.6f;
+			Friction = 0.f;
+			BounceAmount = 1;
+			// Arc on shot
 			break;
 		case ESpellBehaviourUpgrade::Homing:
 			TargetActivator = &bCanHome;
@@ -112,6 +116,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 		{
 		case ESpellBehaviourUpgrade::Bounce:
 			Bounciness += 0.13f;
+			BounceAmount += 1;
 			break;
 		case ESpellBehaviourUpgrade::Homing:
 			break;

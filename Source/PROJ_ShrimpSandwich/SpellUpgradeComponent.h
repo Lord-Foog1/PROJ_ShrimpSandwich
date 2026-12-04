@@ -77,6 +77,9 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Bounce, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
 	float DamageBounceModifier = 1.0f;
 	
+	UPROPERTY(ReplicatedUsing = OnRep_Bounce, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
+	int BounceAmount = 0;
+	
 #pragma endregion BOUNCE
 	
 #pragma region HOMING

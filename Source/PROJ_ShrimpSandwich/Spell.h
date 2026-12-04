@@ -52,6 +52,9 @@ public:
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 	
+	UFUNCTION()
+	void OnProjectileBounce(const FHitResult& HitResult, const FVector& ImpactPoint);
+	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	void DoHit(AActor* HitActor, FHitResult HitInfo);
 	
@@ -108,10 +111,10 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	int PiercedAmount = 0;
 	
-	TSet<TWeakObjectPtr<AActor>> DamagedActors;
+	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	int BouncedAmount = 0;
 	
-	UPROPERTY()
-	FVector PreHitVelocity;
+	TSet<TWeakObjectPtr<AActor>> DamagedActors;
 	
 	UPROPERTY()
 	UNiagaraComponent* ParticleSystem;

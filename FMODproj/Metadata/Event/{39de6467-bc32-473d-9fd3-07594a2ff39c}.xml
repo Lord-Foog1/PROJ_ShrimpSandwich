@@ -146,7 +146,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{75b0d882-b8d2-4459-acdc-18dd07c8161b}">
 		<property name="volume">
-			<value>-15.5</value>
+			<value>-11</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>
@@ -185,7 +185,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{7db6c2e3-b248-4f9e-ae86-bdfe70f46a16}">
 		<property name="volume">
-			<value>-14</value>
+			<value>-18</value>
 		</property>
 		<property name="name">
 			<value>Audio 2</value>
@@ -376,7 +376,7 @@
 			<value>0.56067070888539561</value>
 		</property>
 		<property name="value">
-			<value>-18.6196346</value>
+			<value>-22.5</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{1f421955-75bb-4921-ac0f-0fb4d2655a78}">
@@ -384,7 +384,7 @@
 			<value>2.1946253462085488</value>
 		</property>
 		<property name="value">
-			<value>-18.6196346</value>
+			<value>-22.5</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{119ef46d-c3f6-4410-85b3-42e3c6e5016c}">
@@ -392,7 +392,7 @@
 			<value>1.1053222546597801</value>
 		</property>
 		<property name="value">
-			<value>-18.7088223</value>
+			<value>-22.5</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{56b5fa34-eb26-45c9-9cb2-6bc01500f472}">
@@ -400,7 +400,7 @@
 			<value>1.7941462684332661</value>
 		</property>
 		<property name="value">
-			<value>-19.5306644</value>
+			<value>-22.5</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{959e4934-1b5c-4dca-ab32-3c71fbc29024}">
@@ -408,7 +408,7 @@
 			<value>1.4257055168800061</value>
 		</property>
 		<property name="value">
-			<value>-20.6196346</value>
+			<value>-22.5</value>
 		</property>
 	</object>
 	<object class="AutomationCurve" id="{6f1f54d5-e3ce-42eb-9c4a-1d4fa65a45f9}">

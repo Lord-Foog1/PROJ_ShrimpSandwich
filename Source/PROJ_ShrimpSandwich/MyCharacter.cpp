@@ -18,6 +18,7 @@
 //#include "Shader/Preshader2.h"
 //#include "WorldPartition/ContentBundle/ContentBundleLog.h"
 #include "PlayerUpgradeComponent.h"
+#include "SpellUpgradeComponent.h"
 #include "UpgradeManager.h"
 #include "Net/UnrealNetwork.h"
 #include "StatusEffectComponent.h"
@@ -56,8 +57,16 @@ AMyCharacter::AMyCharacter()
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
 	
-	
 	WalkSpeed = GetCharacterMovement()->MaxWalkSpeed;
+	
+	SpellUpgradeComponent = CreateDefaultSubobject<USpellUpgradeComponent>(TEXT("Spell Upgrade Component"));
+	
+	if (SpellUpgradeComponent)
+	{
+		SpellSpeed = SpellUpgradeComponent->SpellSpeedValue;
+		SpellLifetime = SpellUpgradeComponent->SpellLifetimeValue;
+	}
+	
 }
 
 
@@ -272,26 +281,33 @@ void AMyCharacter::ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float De
 	ApplyStatChange();
 }
 
-void AMyCharacter::Server_UpgradeSpellBehaviour_Implementation(ESpellBehaviourUpgrade BehaviourToUpgrade)
+void AMyCharacter::Server_UpgradeSpellBehaviour_Implementation(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade)
 {
-	UpgradeSpellBehaviour(BehaviourToUpgrade);
+	UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
 }
 
-void AMyCharacter::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade)
+void AMyCharacter::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade)
 {
-	if (!HasAuthority())
+	if (!SpellUpgradeComponent)
 	{
-		Server_UpgradeSpellBehaviour(BehaviourToUpgrade);
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellBehaviour: SpellUpgradeComponent is null on '%s'."), *GetNameSafe(this));
 		return;
 	}
 	
+	if (!HasAuthority())
+	{
+		Server_UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
+		return;
+	}
+	
+	SpellUpgradeComponent->ChangeBehaviour(BehaviourToUpgrade, TierToUpgrade);
 	ApplyStatChange();
 }
 
 void AMyCharacter::ApplyStatChange()
 {
-	if (!HasAuthority() || !UpgradeComponent) return;
-
+	if (!HasAuthority() || !UpgradeComponent ) return;
+	
 	const float PreviousMaxHealth = MaxHealth;
 	MaxHealth = UpgradeComponent->BaseMaxHealth * UpgradeComponent->MaxHealthModifier;
 
@@ -323,8 +339,8 @@ void AMyCharacter::ApplyStatChange()
 	SpellCost = FMath::Max(0.f, UpgradeComponent->BaseSpellCost * UpgradeComponent->SpellCostModifier);
 	SpellCooldown = FMath::Max(0.05f, UpgradeComponent->BaseSpellCooldown * UpgradeComponent->SpellCooldownModifier);
 	SpellDamage = FMath::Max(1.f, UpgradeComponent->BaseSpellDamage * UpgradeComponent->SpellDamageModifier);
-	SpellLifetime = FMath::Max(0.05f, UpgradeComponent->BaseSpellLifetime * UpgradeComponent->SpellLifetimeModifier);
-	SpellSpeed = FMath::Max(500.0f, UpgradeComponent->BaseSpellSpeed * UpgradeComponent->SpellSpeedModifier);
+	SpellLifetime = FMath::Max(0.05f, SpellUpgradeComponent->SpellLifetimeValue);
+	SpellSpeed = FMath::Max(500.0f, SpellUpgradeComponent->SpellSpeedValue);
 
 	ChargedSpellCost = FMath::Max(0.f, UpgradeComponent->BaseChargedCost * UpgradeComponent->ChargedCostModifier);
 	ChargeUpTime = FMath::Max(0.05f, UpgradeComponent->BaseChargeTime * UpgradeComponent->ChargeTimeModifier);

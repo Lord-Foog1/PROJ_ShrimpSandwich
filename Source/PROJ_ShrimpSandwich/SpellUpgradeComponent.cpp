@@ -3,6 +3,8 @@
 
 #include "SpellUpgradeComponent.h"
 #include "UpgradeManager.h"
+#include "Spell.h"
+#include "GameFramework/ProjectileMovementComponent.h"
 
 #include "Net/UnrealNetwork.h"
 
@@ -12,6 +14,7 @@ USpellUpgradeComponent::USpellUpgradeComponent()
 	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = true;
+	SetIsReplicatedByDefault(true);
 
 	// ...
 }
@@ -21,8 +24,24 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, SpellDamageModifier);
-	DOREPLIFETIME(USpellUpgradeComponent, SpellSpeedModifier);
-	DOREPLIFETIME(USpellUpgradeComponent, SpellLifetimeModifier);
+	DOREPLIFETIME(USpellUpgradeComponent, SpellSpeedValue);
+	DOREPLIFETIME(USpellUpgradeComponent, SpellLifetimeValue);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bCanBounce);
+	DOREPLIFETIME(USpellUpgradeComponent, Bounciness);
+	DOREPLIFETIME(USpellUpgradeComponent, GravityScale);
+	DOREPLIFETIME(USpellUpgradeComponent, Friction);
+	DOREPLIFETIME(USpellUpgradeComponent, MinVelocity);
+	DOREPLIFETIME(USpellUpgradeComponent, bDamagePerBounce);
+	DOREPLIFETIME(USpellUpgradeComponent, DamageBounceModifier);
+	DOREPLIFETIME(USpellUpgradeComponent, BounceAmount);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bCanHome);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bCanPierce);
+	DOREPLIFETIME(USpellUpgradeComponent, PierceAmount);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bCanRicochet);
 }
 
 
@@ -44,34 +63,133 @@ void USpellUpgradeComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	// ...
 }
 
-void USpellUpgradeComponent::ApplyUpgrades(EUpgradeModifierType StatToUpgrade, float DeltaValue)
+void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourType, EUpgradeTier TierOfUpgrade)
 {
-	if (!GetOwner()->GetOwner()->HasAuthority())
+	if (TierOfUpgrade == EUpgradeTier::None)
 	{
+		UE_LOG(LogTemp, Warning, TEXT("No Tier Of Upgrade Specified"));
+		return;
+	}
+	if (BehaviourType == ESpellBehaviourUpgrade::None)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("No Spell Behaviour Specified"));
 		return;
 	}
 	
-	float* TargetModifier = nullptr;
-	
-	switch (StatToUpgrade)
+	if (TierOfUpgrade == EUpgradeTier::Tier1)
 	{
-	case EUpgradeModifierType::SpellDamage:
-		TargetModifier = &SpellDamageModifier;
-		break;
-	case EUpgradeModifierType::SpellSpeed:
-		TargetModifier = &SpellSpeedModifier;
-		break;
-	case EUpgradeModifierType::SpellLifetime:
-		TargetModifier = &SpellLifetimeModifier;
-		break;
-	default:
-		UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
-		break;
+		bool* TargetActivator = nullptr;
+		
+		switch (BehaviourType)
+		{
+		case ESpellBehaviourUpgrade::Bounce:
+			TargetActivator = &bCanBounce;
+			GravityScale = 1.0f;
+			Bounciness = 0.6f;
+			Friction = 0.f;
+			BounceAmount = 1;
+			SpellSpeedValue = 1000.f;
+			SpellLifetimeValue = 30.f;
+			// Arc on shot
+			break;
+		case ESpellBehaviourUpgrade::Homing:
+			TargetActivator = &bCanHome;
+			break;
+		case ESpellBehaviourUpgrade::Ricochet:
+			TargetActivator = &bCanRicochet;
+			break;
+		case ESpellBehaviourUpgrade::Piercing:
+			TargetActivator = &bCanPierce;
+			PierceAmount = 1;
+			break;
+		default:
+			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
+			break;
+		}
+		
+		if (TargetActivator != nullptr)
+		{
+			*TargetActivator = true;
+		}
 	}
-	
-	if (TargetModifier)
+	if (TierOfUpgrade == EUpgradeTier::Tier2)
 	{
-		*TargetModifier = FMath::Max(0.05f, *TargetModifier + DeltaValue);
+		switch (BehaviourType)
+		{
+		case ESpellBehaviourUpgrade::Bounce:
+			Bounciness += 0.13f;
+			BounceAmount += 1;
+			break;
+		case ESpellBehaviourUpgrade::Homing:
+			break;
+		case ESpellBehaviourUpgrade::Ricochet:
+			break;
+		case ESpellBehaviourUpgrade::Piercing:
+			PierceAmount += 1;
+			break;
+		default:
+			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
+			break;
+		}
 	}
+	if (TierOfUpgrade == EUpgradeTier::Tier3)
+	{
+		switch (BehaviourType)
+		{
+		case ESpellBehaviourUpgrade::Bounce:
+			bDamagePerBounce = true;
+			DamageBounceModifier = 1.2f;
+			break;
+		case ESpellBehaviourUpgrade::Homing:
+			break;
+		case ESpellBehaviourUpgrade::Ricochet:
+			break;
+		case ESpellBehaviourUpgrade::Piercing:
+			UE_LOG(LogTemp, Warning, TEXT("Piercing Does Not Have A Third Tier"))
+			break;
+		default:
+			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
+			break;
+		}
+	}
+}
+
+void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
+{
+	if (!Spell) return;
+
+	if (Spell->HasAuthority())
+	{
+		Spell->SetSpellSpeed(SpellSpeedValue);
+		Spell->SetLifetime(SpellLifetimeValue);
+	}
+
+	if (UProjectileMovementComponent* Move = Spell->GetMovement())
+	{
+		Move->InitialSpeed = SpellSpeedValue;
+		Move->MaxSpeed = SpellSpeedValue;
+		Move->bShouldBounce = bCanBounce;
+
+		if (bCanBounce)
+		{
+			Move->ProjectileGravityScale = GravityScale;
+			Move->Bounciness = Bounciness;
+			Move->Friction = Friction;
+		}
+
+		if (!Move->Velocity.IsNearlyZero())
+		{
+			Move->Velocity = Move->Velocity.GetSafeNormal() * SpellSpeedValue;
+		}
+		Move->UpdateComponentVelocity();
+	}
+}
+
+void USpellUpgradeComponent::OnRep_Bounce()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Piercing()
+{
 }
 

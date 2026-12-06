@@ -30,12 +30,17 @@ void UUpgradeManager::UpgradeBaseStat(EUpgradeModifierType StatToUpgrade, float 
 	}
 }
 
-void UUpgradeManager::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, AMyCharacter* TargetCharacter)
+void UUpgradeManager::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade, AMyCharacter* TargetCharacter)
 {
 	if (!TargetCharacter)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellStat: TargetCharacter is null."));
 		return;
+	}
+	
+	if (TierToUpgrade == EUpgradeTier::None)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellStat: TierToUpgrade is None."));
 	}
 	
 	if (BehaviourToUpgrade == ESpellBehaviourUpgrade::None)
@@ -46,10 +51,10 @@ void UUpgradeManager::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUp
 	
 	if (TargetCharacter->HasAuthority())
 	{
-		TargetCharacter->UpgradeSpellBehaviour(BehaviourToUpgrade);
+		TargetCharacter->UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
 	}
 	else
 	{
-		TargetCharacter->Server_UpgradeSpellBehaviour(BehaviourToUpgrade);
+		TargetCharacter->Server_UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
 	}
 }

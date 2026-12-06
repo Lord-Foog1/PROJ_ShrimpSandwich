@@ -45,6 +45,15 @@ enum class ESpellBehaviourUpgrade : uint8
 	AfterEffect		UMETA(DisplayName = "After Effect"),
 };
 
+UENUM(BlueprintType)
+enum class EUpgradeTier : uint8
+{
+	None			UMETA(DisplayName = "None"),
+	Tier1			UMETA(DisplayName = "Tier 1"),
+	Tier2			UMETA(DisplayName = "Tier 2"),
+	Tier3			UMETA(DisplayName = "Tier 3"),
+};
+
 UCLASS()
 class PROJ_SHRIMPSANDWICH_API UUpgradeManager : public UGameInstanceSubsystem
 {
@@ -67,8 +76,9 @@ public:
 	 * Upgrades the selected players spell with special behaviour
 	 * 
 	 * @param BehaviourToUpgrade Which Stat to upgrade
+	 * @param TierToUpgrade Which tier of the skill tree the upgrade is to change
 	 * @param TargetCharacter The character that is to be upgraded
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Upgrades")
-	void UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, AMyCharacter* TargetCharacter = nullptr);
+	void UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade, AMyCharacter* TargetCharacter = nullptr);
 };

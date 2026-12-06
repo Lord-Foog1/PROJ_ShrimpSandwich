@@ -9,6 +9,8 @@
 #include "MyCharacter.h"
 #include "Spell.generated.h"
 
+class UProjectileMovementComponent;
+
 UCLASS()
 class PROJ_SHRIMPSANDWICH_API ASpell : public AActor
 {
@@ -37,19 +39,37 @@ public:
 	float GetDamageAmount() { return DamageAmount; }
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
-	void SetSpellSpeed(float NewSpellSpeed) { SpellSpeed = NewSpellSpeed; }
+	void SetSpellSpeed(float NewSpellSpeed) { SpellSpeed = NewSpellSpeed; SpellMaxSpeed = NewSpellSpeed; }
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	float GetSpellSpeed() { return SpellSpeed; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	UProjectileMovementComponent* GetMovement() const { return Movement; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	void SetLifetime(const float NewLifetime) { Lifetime = NewLifetime; }
+
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	float GetLifetime() const { return Lifetime; }
 
 #pragma endregion GETTER_SETTER	
 
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 	
+	UFUNCTION()
+	void OnProjectileBounce(const FHitResult& HitResult, const FVector& ImpactPoint);
+	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	void DoHit(AActor* HitActor, FHitResult HitInfo);
+	
+	UFUNCTION()
+	void OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
+	UFUNCTION(Blueprintable, Category = "Spell")
+	void OnPierce(AActor* PiercedActor, FHitResult HitInfo);
+	
 	UFUNCTION(BlueprintImplementableEvent, Category = "Audio")
 	void OnExpired();
 	
@@ -62,16 +82,14 @@ public:
 	UFUNCTION()
 	void DestroyAfterParticles(class UNiagaraComponent* PSystem);
 	
-	UFUNCTION(BlueprintCallable, Server, Reliable, Category = "Upgrades")
-	void Server_UpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue);
-
-	void ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue);
-	
 	UFUNCTION(BlueprintCallable, Category = "Upgrades")
 	void ApplyStatChange();
 	
 	UFUNCTION()
 	void SaveBaseStats() const;
+	
+	UFUNCTION()
+	void ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX = true);
 	
 private:
 	
@@ -95,6 +113,14 @@ private:
 	
 	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	bool bOnlyDamagePlayers = false;
+	
+	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	int PiercedAmount = 0;
+	
+	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	int BouncedAmount = 0;
+	
+	TSet<TWeakObjectPtr<AActor>> DamagedActors;
 	
 	UPROPERTY()
 	UNiagaraComponent* ParticleSystem;

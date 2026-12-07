@@ -37,6 +37,37 @@ void ASpell::BeginPlay()
 	const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
 	const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
 
+	Rotation = GetOwner()->GetActorRotation();
+	
+	if (SpellUpgrade)
+	{
+		SaveBaseStats();
+		ApplyStatChange();
+	}
+	
+	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
+	{
+		if (GetOwner()->HasAuthority())
+		{
+			DamageAmount = PlayerOwner->GetSpellDamage();
+			Lifetime = PlayerOwner->GetSpellLifetime();
+			SpellSpeed = PlayerOwner->GetSpellSpeed();
+			SpellMaxSpeed = PlayerOwner->GetSpellSpeed();
+
+			if (Movement)
+			{
+				Movement->InitialSpeed = SpellSpeed;
+				Movement->MaxSpeed = SpellMaxSpeed;
+				Movement->UpdateComponentVelocity();
+			}
+		}
+
+		if (USpellUpgradeComponent* PlayerSpellUpgrade = PlayerOwner->GetSpellUpgradeComponent())
+		{
+			PlayerSpellUpgrade->ApplyStatChange(this);
+		}
+	}
+	
 	if (Collider)
 	{
 		Collider->SetNotifyRigidBodyCollision(true);
@@ -49,44 +80,38 @@ void ASpell::BeginPlay()
 			Collider->SetGenerateOverlapEvents(true);
 			Collider->OnComponentBeginOverlap.AddDynamic(this, &ASpell::OnOverlap);
 		}
-	}
-
-	if (SpellUpgrade)
-	{
-		SaveBaseStats();
-		ApplyStatChange();
+		
+		if (IsValid(ActorSplitFrom))
+		{
+			Collider->IgnoreActorWhenMoving(ActorSplitFrom, true);
+			
+			if (UPrimitiveComponent* EnemyPrim = Cast<UPrimitiveComponent>(ActorSplitFrom->GetRootComponent()))
+			{
+				EnemyPrim->IgnoreActorWhenMoving(this, true);
+			}
+			
+			if (Movement && bSplitsHomes)
+			{
+				Movement->bIsHomingProjectile = true;
+				Movement->HomingAccelerationMagnitude = PlayerUpgrade->HomingMagnitude;
+				SetHomingAngle(PlayerUpgrade->SplitHomingAngle);
+				SetHomingDistance(PlayerUpgrade->SplitHomingDistance);
+				
+				GetWorldTimerManager().SetTimer(
+					HomingTimer,
+					this,
+					&ASpell::FindClosestTarget,
+					0.1f,
+					true
+				);
+			}
+		}
 	}
 
 	if (IsValid(ParticleSystem))
 	{
 		ParticleSystem->OnSystemFinished.AddDynamic(this, &ASpell::DestroyAfterParticles);
 		ParticleSystem->SetNiagaraVariableFloat("User_Lifetime", Lifetime);
-	}
-
-
-	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
-	{
-		const AMyCharacter* Player = Cast<AMyCharacter>(GetOwner());
-
-		if (GetOwner()->HasAuthority())
-		{
-			DamageAmount = Player->GetSpellDamage();
-			Lifetime = Player->GetSpellLifetime();
-			SpellSpeed = Player->GetSpellSpeed();
-			SpellMaxSpeed = Player->GetSpellSpeed();
-
-			if (Movement)
-			{
-				Movement->InitialSpeed = SpellSpeed;
-				Movement->MaxSpeed = SpellMaxSpeed;
-				Movement->UpdateComponentVelocity();
-			}
-		}
-
-		if (USpellUpgradeComponent* PlayerSpellUpgrade = Player->GetSpellUpgradeComponent())
-		{
-			PlayerSpellUpgrade->ApplyStatChange(this);
-		}
 	}
 	
 	if (Movement)
@@ -158,6 +183,8 @@ void ASpell::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 }
 
+void ASpell::OnRep_Split() {}
+
 void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -166,6 +193,8 @@ void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLife
 	DOREPLIFETIME(ASpell, DamageAmount);
 	DOREPLIFETIME(ASpell, SpellSpeed);
 	DOREPLIFETIME(ASpell, SpellMaxSpeed);
+	DOREPLIFETIME(ASpell, bSpellSplits);
+	DOREPLIFETIME(ASpell, bSplitsHomes);
 }
 
 void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
@@ -289,6 +318,8 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 		return;
 	}
 	
+	if (IsValid(HitActor) && HitActor == ActorSplitFrom) return;
+	
 	const bool bIsEnemy = HitActor && HitActor->IsA<ABaseEnemy>();
 	const bool bIsPlayerSpell = IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>();
 
@@ -346,6 +377,35 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	if (AOEComponent && HitInfo.bBlockingHit && !bSpellCanBounce)
 	{
 		AOEComponent->Explode(HitActor);
+	}
+	
+	if (bSpellSplits && IsValid(HitActor) && HitActor->IsA<ABaseEnemy>() && SpellToSplit != nullptr)
+	{
+		FActorSpawnParameters SpawnInfo;
+		SpawnInfo.Owner = GetOwner();
+		SpawnInfo.Instigator = GetInstigator();
+		SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		const float SpreadStep = 30.f;
+		const float StartOffset = -0.5f * SpreadStep * (SplitAmount - 1);
+		const FRotator BaseRotation = GetActorRotation();
+
+		for (int32 i = 0; i < SplitAmount; i++)
+		{
+			FRotator SplitRotation = BaseRotation;
+			SplitRotation.Yaw += StartOffset + (SpreadStep * i);
+
+			const FVector SpawnLocation = HitActor->GetActorLocation() + (SplitRotation.Vector() * 110.f);
+
+			ASpell* SplitSpell = GetWorld()->SpawnActor<ASpell>(SpellToSplit, SpawnLocation, SplitRotation, SpawnInfo);
+			if (SplitSpell)
+			{
+				SplitSpell->SetActorSplitFrom(HitActor);
+				SplitSpell->SetCanSplit(false);
+				SplitSpell->SetSplitsHome(bSplitsHomes);
+				SplitSpell->SetActorScale3D(FVector(0.75f, 0.75f, 0.75f));
+			}
+		}
 	}
 	
 	if (!bSpellCanBounce)
@@ -591,7 +651,7 @@ void ASpell::FindClosestTarget()
 		static_cast<ETraceTypeQuery>(ECC_GameTraceChannel3),
 		true,
 		ActorsToIgnore,
-		EDrawDebugTrace::ForOneFrame,
+		EDrawDebugTrace::None,
 		OutHits,
 		true,
 		FLinearColor::Green,
@@ -622,5 +682,59 @@ void ASpell::FindClosestTarget()
 	else
 	{
 		Movement->HomingTargetComponent = nullptr;
+	}
+}
+
+void ASpell::SetActorSplitFrom(AActor* NewActorSplitFrom)
+{
+	ActorSplitFrom = NewActorSplitFrom;
+
+	if (Collider && IsValid(ActorSplitFrom))
+	{
+		Collider->IgnoreActorWhenMoving(ActorSplitFrom, true);
+
+		if (UPrimitiveComponent* EnemyPrim = Cast<UPrimitiveComponent>(ActorSplitFrom->GetRootComponent()))
+		{
+			EnemyPrim->IgnoreActorWhenMoving(this, true);
+		}
+	}
+}
+
+void ASpell::SetSplitsHome(bool Homes)
+{
+	bSplitsHomes = Homes;
+
+	if (!bSplitsHomes || !Movement)
+	{
+		return;
+	}
+
+	Movement->bIsHomingProjectile = true;
+
+	float Acceleration = 3000.f;
+	if (const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner()))
+	{
+		if (const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner->GetSpellUpgradeComponent())
+		{
+			if (PlayerUpgrade->HomingMagnitude > 0.f)
+			{
+				Acceleration = PlayerUpgrade->HomingMagnitude;
+			}
+			SetHomingAngle(PlayerUpgrade->SplitHomingAngle);
+			SetHomingDistance(PlayerUpgrade->SplitHomingDistance);
+		}
+	}
+
+	Movement->HomingAccelerationMagnitude = Acceleration;
+
+	if (!GetWorldTimerManager().IsTimerActive(HomingTimer))
+	{
+		GetWorldTimerManager().SetTimer(
+			HomingTimer,
+			this,
+			&ASpell::FindClosestTarget,
+			0.1f,
+			true
+		);
 	}
 }

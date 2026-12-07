@@ -6,6 +6,7 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "RunManager.generated.h"
 
+class ULevelStreamingDynamic;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPlatformShouldRise);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPlatformShouldFall);
 
@@ -18,13 +19,28 @@ public:
 	FPlatformShouldRise PlatformShouldRise;
 	FPlatformShouldFall PlatformShouldFall;
 	
-	void SwitchLayout(TSoftObjectPtr<UWorld> NewLayoutToLoad);
+	void LoadLayout(TSoftObjectPtr<UWorld> NewLayoutToLoad);
+	
+	UFUNCTION()
+	void AttachToRoot();
+	void StartMove(bool InShouldRise);
+	void MoveLayout();
+	void DeloadOldLayout();
+	
+	void SetLevelActorsRoot(AActor* Root);
 	
 private:
 	UPROPERTY(EditAnywhere)
 	TArray<TSoftObjectPtr<UWorld>> AllLayouts;
-	
 	TArray<TSoftObjectPtr<UWorld>> UsedLayouts;
 	
-	TSoftObjectPtr<UWorld> CurrentLayout;
+	UPROPERTY()
+	ULevelStreamingDynamic* CurrentStreamingLevel = nullptr;
+	
+	AActor* LevelActorsRoot; // easiest if in persistent level
+	
+	FTimerHandle MoveLayoutTimerHandle;
+	
+	bool ShouldRise;
+	float SinkDistance;
 };

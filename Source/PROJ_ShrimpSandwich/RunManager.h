@@ -19,22 +19,34 @@ public:
 	FPlatformShouldRise PlatformShouldRise;
 	FPlatformShouldFall PlatformShouldFall;
 	
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	
+	UFUNCTION(BlueprintImplementableEvent, Category = "Init", meta = (DisplayName = "Initialize"))
+	void ReceiveInitialize();
+	
+	UFUNCTION(BlueprintCallable)
+	TSoftObjectPtr<UWorld> ChooseNewLayout();
+	
+	UFUNCTION(BlueprintCallable)
 	void LoadLayout(TSoftObjectPtr<UWorld> NewLayoutToLoad);
 	
 	UFUNCTION()
 	void AttachToRoot();
+	
 	void StartMove(bool InShouldRise);
 	void MoveLayout();
 	void DeloadLayout();
-	TSoftObjectPtr<UWorld> ChooseNewLayout();
 	
+	UFUNCTION(BlueprintCallable)
 	void SetLevelActorsRoot(AActor* Root);
 	
-private:
-	UPROPERTY(EditAnywhere, Category = "Layout")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Layout")
 	TArray<TSoftObjectPtr<UWorld>> AllLayouts;
-	TArray<TSoftObjectPtr<UWorld>> UsedLayouts;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Layout")
+	TMap<TSoftObjectPtr<UWorld>, int> AllLayoutsWeighted;
+	
+private:
 	UPROPERTY()
 	ULevelStreamingDynamic* CurrentStreamingLevel = nullptr;
 	
@@ -43,9 +55,15 @@ private:
 	
 	FTimerHandle MoveLayoutTimerHandle;
 	
-	bool ShouldRise;
-	float LayoutMovingDistance;
-	float MovementSpeed;
+	UPROPERTY(EditAnywhere, Category = "Layout")
+	float LayoutMovingDistance = 30000.f;
+	
+	UPROPERTY(EditAnywhere, Category = "Layout")
+	float MovementSpeed = 1000.f;
+	
+	UPROPERTY(EditAnywhere, Category = "Layout")
 	float MoveAlpha = 0.1f;
+	
+	bool ShouldRise;
 	FVector TargetLocation;
 };

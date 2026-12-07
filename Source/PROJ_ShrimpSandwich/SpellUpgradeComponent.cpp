@@ -45,6 +45,10 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, PierceAmount);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bCanRicochet);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bCanSplit);
+	DOREPLIFETIME(USpellUpgradeComponent, SplitHomingAngle);
+	DOREPLIFETIME(USpellUpgradeComponent, SplitHomingDistance);
 }
 
 
@@ -97,10 +101,14 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			break;
 		case ESpellBehaviourUpgrade::Homing:
 			TargetActivator = &bCanHome;
-			HomingMagnitude = 3000.f;
+			HomingMagnitude = 4000.f;
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
 			TargetActivator = &bCanRicochet;
+			break;
+		case ESpellBehaviourUpgrade::SplitRicochet:
+			TargetActivator = &bCanSplit;
+			SpellLifetimeValue = 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Piercing:
 			TargetActivator = &bCanPierce;
@@ -118,6 +126,8 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 	}
 	if (TierOfUpgrade == EUpgradeTier::Tier2)
 	{
+		bool* TargetActivator = nullptr;
+		
 		switch (BehaviourType)
 		{
 		case ESpellBehaviourUpgrade::Bounce:
@@ -131,12 +141,21 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
 			break;
+		case ESpellBehaviourUpgrade::SplitRicochet:
+			TargetActivator = &bSplitsHome;
+			HomingMagnitude += 2500.f;
+			break;
 		case ESpellBehaviourUpgrade::Piercing:
 			PierceAmount += 1;
 			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
 			break;
+		}
+		
+		if (TargetActivator != nullptr)
+		{
+			*TargetActivator = true;
 		}
 	}
 	if (TierOfUpgrade == EUpgradeTier::Tier3)
@@ -151,6 +170,12 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			UE_LOG(LogTemp, Warning, TEXT("Homing Does Not Have A Third Tier"));
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
+			break;
+		case ESpellBehaviourUpgrade::SplitRicochet:
+			SpellLifetimeValue += 1.f;
+			SplitHomingAngle += 15.f;
+			SplitHomingDistance += 300.f;
+			HomingMagnitude += 1500.f;
 			break;
 		case ESpellBehaviourUpgrade::Piercing:
 			UE_LOG(LogTemp, Warning, TEXT("Piercing Does Not Have A Third Tier"))
@@ -169,6 +194,9 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 	if (Spell->HasAuthority())
 	{
 		Spell->SetSpellSpeed(SpellSpeedValue);
+		Spell->SetLifetime(SpellLifetimeValue);
+		Spell->SetCanSplit(bCanSplit);
+		Spell->SetSplitsHome(bSplitsHome);
 		Spell->SetLifetime(SpellLifetimeValue);
 	}
 
@@ -214,6 +242,10 @@ void USpellUpgradeComponent::OnRep_Piercing()
 }
 
 void USpellUpgradeComponent::OnRep_Homing()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Split()
 {
 }
 

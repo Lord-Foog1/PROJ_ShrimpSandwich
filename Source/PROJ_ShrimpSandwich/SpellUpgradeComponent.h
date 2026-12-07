@@ -45,6 +45,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
 	void OnRep_Homing();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Split();
 
 #pragma region MODIFIERS
 	
@@ -107,6 +110,22 @@ public:
 	bool bCanRicochet = false;
 	
 #pragma endregion RICOCHET
+	
+#pragma region SPLIT_RICOCHET
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Split, BlueprintReadWrite, Category = "Spell|Modifiers|Split")
+	bool bCanSplit = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Split, BlueprintReadWrite, Category = "Spell|Modifiers|Split")
+	bool bSplitsHome = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Split, VisibleAnywhere, Category = "Spell|Split", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	float SplitHomingAngle = 15.0f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Split, VisibleAnywhere, Category = "Spell|Split", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	float SplitHomingDistance = 500.f;
+	
+#pragma endregion SPLIT_RICOCHET	
 	
 #pragma region PIERCE
 	

@@ -41,6 +41,7 @@ enum class ESpellBehaviourUpgrade : uint8
 	Bounce			UMETA(DisplayName = "Bounce"),
 	Homing			UMETA(DisplayName = "Homing"),
 	Ricochet		UMETA(DisplayName = "Ricochet"),
+	SplitRicochet	UMETA(DisplayName = "Split Ricochet"),
 	Piercing		UMETA(DisplayName = "Piercing"),
 	AfterEffect		UMETA(DisplayName = "After Effect"),
 };

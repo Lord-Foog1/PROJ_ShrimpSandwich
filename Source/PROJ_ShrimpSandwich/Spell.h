@@ -29,6 +29,9 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
+	
+	UFUNCTION()
+	void OnRep_Split();
 
 #pragma region GETTER_SETTER
 	
@@ -58,6 +61,15 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	void SetHomingDistance(float NewHomingDistance) { ConeDistance = NewHomingDistance; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	void SetCanSplit(bool isCanSplit) { bSpellSplits = isCanSplit; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	void SetSplitsHome(bool Homes);
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	void SetActorSplitFrom(AActor* NewActorSplitFrom);
 
 #pragma endregion GETTER_SETTER	
 
@@ -103,7 +115,6 @@ public:
 	UFUNCTION()
 	void FindClosestTarget();
 	
-	
 private:
 	
 	UPROPERTY(Replicated, EditAnywhere, Category = "Spell", meta = (ClampMin = 0, UIMin = 0, AllowPrivateAccess), BlueprintReadWrite)
@@ -127,10 +138,10 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	bool bOnlyDamagePlayers = false;
 	
-	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	UPROPERTY(VisibleAnywhere, Category = "Spell|Pierce", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	int PiercedAmount = 0;
 	
-	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	UPROPERTY(VisibleAnywhere, Category = "Spell|Bounce", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	int BouncedAmount = 0;
 	
 	UPROPERTY(EditAnywhere, Category = "Spell|Homing", meta = (AllowPrivateAccess), BlueprintReadWrite)
@@ -139,7 +150,25 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Spell|Homing", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	float ConeDistance = 500.f;
 	
+	UPROPERTY(EditAnywhere, Category = "Spell|Split", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	int SplitAmount = 5;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Split, VisibleAnywhere, Category = "Spell|Split", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	bool bSpellSplits = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Split, VisibleAnywhere, Category = "Spell|Split", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	bool bSplitsHomes = false;
+	
 	TSet<TWeakObjectPtr<AActor>> DamagedActors;
+	
+	UPROPERTY(EditAnywhere, Category = "Spell|Split")
+	TSubclassOf<ASpell> SpellToSplit = nullptr;
+	
+	UPROPERTY()
+	AActor* ActorSplitFrom = nullptr;
+	
+	UPROPERTY()
+	FRotator Rotation = FRotator(0.0f, 0.0f, 0.0f);
 	
 	UPROPERTY()
 	UNiagaraComponent* ParticleSystem;

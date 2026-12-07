@@ -9,14 +9,14 @@ void URunManager::LoadLayout(TSoftObjectPtr<UWorld> NewLayoutToLoad)
 {
 	CurrentStreamingLevel->OnLevelShown.RemoveAll(this);
 	
-	bool Success;
+	bool IsSuccessful;
 	
 	CurrentStreamingLevel = ULevelStreamingDynamic::LoadLevelInstanceBySoftObjectPtr(
 		GetWorld(),
 		NewLayoutToLoad,
 		LevelActorsRoot->GetActorLocation(),
 		LevelActorsRoot->GetActorRotation(),
-		Success
+		IsSuccessful
 	);
 	
 	CurrentStreamingLevel->OnLevelShown.AddDynamic(this, &URunManager::AttachToRoot);
@@ -32,6 +32,7 @@ void URunManager::AttachToRoot()
 		{
 			if (LevelActorsRoot)
 			{
+				// Attach every actor in loaded level to persistent root at origo
 				FAttachmentTransformRules AttachmentRules(
 					EAttachmentRule::KeepWorld,
 					EAttachmentRule::KeepWorld,
@@ -50,8 +51,19 @@ void URunManager::StartMove(bool InShouldRise)
 {
 	ShouldRise = InShouldRise;
 	
-	FVector LowerLocation = LevelActorsRoot->GetActorLocation();
-	LowerLocation.Y = LowerLocation.Y - SinkDistance;
+	TargetLocation = LevelActorsRoot->GetActorLocation();
+	MoveAlpha = FMath::Clamp(MovementSpeed, 0.01f, 1.0f);
+	
+	if (ShouldRise)
+	{
+		// first time ??
+		LevelActorsRoot->SetActorLocation(FVector(LevelActorsRoot->GetActorLocation().X, LevelActorsRoot->GetActorLocation().Y, LevelActorsRoot->GetActorLocation().Z - LayoutMovingDistance));
+		TargetLocation.Z += LayoutMovingDistance;
+	}
+	else
+	{
+		TargetLocation.Z -= LayoutMovingDistance;
+	}
 	
 	GetWorld()->GetTimerManager().SetTimer(
 		MoveLayoutTimerHandle,
@@ -63,19 +75,36 @@ void URunManager::StartMove(bool InShouldRise)
 
 void URunManager::MoveLayout()
 {
-	if (ShouldRise)
+	FVector CurrentLocation = LevelActorsRoot->GetActorLocation();
+	
+	FVector NewLocation = FMath::Lerp(CurrentLocation, TargetLocation, MoveAlpha);
+	LevelActorsRoot->SetActorLocation(NewLocation);
+
+	// Stop moving and snap to loaction once close enough
+	if (FVector::DistSquared(NewLocation, TargetLocation) <= FMath::Square(1.0f))
 	{
-		// lerp
-	}
-	else
-	{
-		// lerp
+		LevelActorsRoot->SetActorLocation(TargetLocation);
+		GetWorld()->GetTimerManager().ClearTimer(MoveLayoutTimerHandle);
 	}
 }
 
-void URunManager::DeloadOldLayout()
+void URunManager::DeloadLayout()
 {
+	StartMove(false);
 	
+	CurrentStreamingLevel->SetShouldBeLoaded(false);
+	CurrentStreamingLevel->SetShouldBeVisible(false);
+	CurrentStreamingLevel->SetIsRequestingUnloadAndRemoval(true);
+	
+	CurrentStreamingLevel = nullptr;
+	
+	LoadLayout(ChooseNewLayout());
+}
+
+TSoftObjectPtr<UWorld> URunManager::ChooseNewLayout()
+{
+	// annan level lol
+	return CurrentStreamingLevel;
 }
 
 void URunManager::SetLevelActorsRoot(AActor* Root)

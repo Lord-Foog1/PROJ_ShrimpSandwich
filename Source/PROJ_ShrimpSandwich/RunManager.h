@@ -10,7 +10,7 @@ class ULevelStreamingDynamic;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPlatformShouldRise);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPlatformShouldFall);
 
-UCLASS()
+UCLASS(Blueprintable)
 class PROJ_SHRIMPSANDWICH_API URunManager : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
@@ -25,22 +25,27 @@ public:
 	void AttachToRoot();
 	void StartMove(bool InShouldRise);
 	void MoveLayout();
-	void DeloadOldLayout();
+	void DeloadLayout();
+	TSoftObjectPtr<UWorld> ChooseNewLayout();
 	
 	void SetLevelActorsRoot(AActor* Root);
 	
 private:
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Layout")
 	TArray<TSoftObjectPtr<UWorld>> AllLayouts;
 	TArray<TSoftObjectPtr<UWorld>> UsedLayouts;
 	
 	UPROPERTY()
 	ULevelStreamingDynamic* CurrentStreamingLevel = nullptr;
 	
+	UPROPERTY()
 	AActor* LevelActorsRoot; // easiest if in persistent level
 	
 	FTimerHandle MoveLayoutTimerHandle;
 	
 	bool ShouldRise;
-	float SinkDistance;
+	float LayoutMovingDistance;
+	float MovementSpeed;
+	float MoveAlpha = 0.1f;
+	FVector TargetLocation;
 };

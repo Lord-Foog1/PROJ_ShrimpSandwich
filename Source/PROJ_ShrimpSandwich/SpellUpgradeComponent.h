@@ -42,6 +42,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
 	void OnRep_Piercing();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Homing();
 
 #pragma region MODIFIERS
 	
@@ -84,8 +87,17 @@ public:
 	
 #pragma region HOMING
 	
-	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Homing")
+	UPROPERTY(ReplicatedUsing = OnRep_Homing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Homing")
 	bool bCanHome = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Homing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Homing")
+	float HomingMagnitude = 0.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Homing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Homing")
+	float HomingAngle = 15.0f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Homing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Homing")
+	float HomingDistance = 500.0f;
 
 #pragma endregion HOMING
 	

@@ -52,6 +52,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	float GetLifetime() const { return Lifetime; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	void SetHomingAngle(float NewHomingAngle) { ConeHalfAngle = NewHomingAngle; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	void SetHomingDistance(float NewHomingDistance) { ConeDistance = NewHomingDistance; }
 
 #pragma endregion GETTER_SETTER	
 
@@ -91,6 +97,13 @@ public:
 	UFUNCTION()
 	void ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX = true);
 	
+	UFUNCTION(BlueprintCallable, Category = "Collision", Meta = (bIgnoreSelf = "true", WorldContext = "WorldContextObject", AutoCreateRefTerm = "ActorsToIgnore", DisplayName = "Multi Cone Trace By Channel", AdvancedDisplay = "TraceColor, TraceHitColor, DrawTime", Keywords = "sweep"))
+	static bool ConeTraceMulti(const UObject* WorldContextObject, const FVector Start, const FRotator Direction, float ConeHeight, float ConeHalfAngle, ETraceTypeQuery TraceChannel, bool bTraceComplex, const TArray<AActor*>& ActorsToIgnore, EDrawDebugTrace::Type DrawDebugType, TArray<FHitResult>& OutHits, bool bIgnoreSelf, FLinearColor TraceColor = FLinearColor::Red, FLinearColor TraceHitColor = FLinearColor::Green, float DrawTime = 5.0f);
+	
+	UFUNCTION()
+	void FindClosestTarget();
+	
+	
 private:
 	
 	UPROPERTY(Replicated, EditAnywhere, Category = "Spell", meta = (ClampMin = 0, UIMin = 0, AllowPrivateAccess), BlueprintReadWrite)
@@ -120,6 +133,12 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	int BouncedAmount = 0;
 	
+	UPROPERTY(EditAnywhere, Category = "Spell|Homing", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	float ConeHalfAngle = 15.0f;
+	
+	UPROPERTY(EditAnywhere, Category = "Spell|Homing", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	float ConeDistance = 500.f;
+	
 	TSet<TWeakObjectPtr<AActor>> DamagedActors;
 	
 	UPROPERTY()
@@ -136,5 +155,8 @@ private:
 	
 	UPROPERTY()
 	USpellUpgradeComponent* SpellUpgrade;
+	
+	UPROPERTY()
+	FTimerHandle HomingTimer;
 	
 };

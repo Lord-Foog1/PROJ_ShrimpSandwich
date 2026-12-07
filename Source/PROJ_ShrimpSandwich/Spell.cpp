@@ -5,6 +5,7 @@
 
 #include "AoeEffectComponent.h"
 #include "BaseEnemy.h"
+#include "KismetTraceUtils.h"
 #include "StatusEffectComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraFunctionLibrary.h"
@@ -62,16 +63,6 @@ void ASpell::BeginPlay()
 		ParticleSystem->SetNiagaraVariableFloat("User_Lifetime", Lifetime);
 	}
 
-	if (Movement)
-	{
-		Movement->InitialSpeed = SpellSpeed;
-		Movement->MaxSpeed = SpellMaxSpeed;
-		
-		if (PlayerUpgrade && PlayerUpgrade->bCanBounce)
-		{
-			Movement->OnProjectileBounce.AddDynamic(this, &ASpell::OnProjectileBounce);
-		}
-	}
 
 	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
 	{
@@ -95,6 +86,31 @@ void ASpell::BeginPlay()
 		if (USpellUpgradeComponent* PlayerSpellUpgrade = Player->GetSpellUpgradeComponent())
 		{
 			PlayerSpellUpgrade->ApplyStatChange(this);
+		}
+	}
+	
+	if (Movement)
+	{
+		Movement->InitialSpeed = SpellSpeed;
+		Movement->MaxSpeed = SpellMaxSpeed;
+
+		if (PlayerUpgrade && PlayerUpgrade->bCanBounce)
+		{
+			Movement->OnProjectileBounce.AddDynamic(this, &ASpell::OnProjectileBounce);
+		}
+
+		if (PlayerUpgrade && PlayerUpgrade->bCanHome)
+		{
+			Movement->bIsHomingProjectile = true;
+			Movement->HomingAccelerationMagnitude = PlayerUpgrade->HomingMagnitude;
+
+			GetWorldTimerManager().SetTimer(
+				HomingTimer,
+				this,
+				&ASpell::FindClosestTarget,
+				0.1f,
+				true
+			);
 		}
 	}
 
@@ -140,7 +156,6 @@ void ASpell::BeginPlay()
 void ASpell::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
 }
 
 void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
@@ -262,6 +277,12 @@ void ASpell::OnProjectileBounce(const FHitResult& HitResult, const FVector& Impa
 
 void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 {
+	UE_LOG(LogTemp, Warning, TEXT("[%s] HitActor: %s | Comp: %s | Bone: %s"),
+	*GetNameSafe(this),
+	*GetNameSafe(HitActor),
+	*GetNameSafe(HitInfo.GetComponent()),
+	*HitInfo.BoneName.ToString());
+	
 	// Checks that it didn't hit the owner
 	if (GetOwner() == HitActor)
 	{
@@ -448,5 +469,158 @@ void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpa
 	else
 	{
 		Destroy();
+	}
+}
+
+bool ASpell::ConeTraceMulti(const UObject* WorldContextObject, const FVector Start, const FRotator Direction,
+	float ConeHeight, float ConeHalfAngle, ETraceTypeQuery TraceChannel, bool bTraceComplex,
+	const TArray<AActor*>& ActorsToIgnore, EDrawDebugTrace::Type DrawDebugType, TArray<FHitResult>& OutHits,
+	bool bIgnoreSelf, FLinearColor TraceColor, FLinearColor TraceHitColor, float DrawTime)
+{
+	OutHits.Reset();
+	 
+	ECollisionChannel CollisionChannel = UEngineTypes::ConvertToCollisionChannel(TraceChannel);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(ConeTraceMulti), bTraceComplex);
+	Params.bReturnPhysicalMaterial = true;
+	Params.AddIgnoredActors(ActorsToIgnore);
+	 
+	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull);
+	if (!World)
+	{
+		return false;
+	}
+	 
+	TArray<FHitResult> TempHitResults;
+	const FVector End = Start + (Direction.Vector() * ConeHeight);
+	const double ConeHalfAngleRad = FMath::DegreesToRadians(ConeHalfAngle);
+	// r = h * tan(theta / 2)
+	const double ConeBaseRadius = ConeHeight * tan(ConeHalfAngleRad);
+	const FCollisionShape SphereSweep = FCollisionShape::MakeSphere(ConeBaseRadius);
+	 
+	// Perform a sweep encompassing an imaginary cone.
+	World->SweepMultiByChannel(TempHitResults, Start, End, Direction.Quaternion(), CollisionChannel, SphereSweep, Params);
+	 
+	// Filter for hits that would be inside the cone.
+	for (FHitResult& HitResult : TempHitResults)
+	{
+		const FVector HitDirection = (HitResult.ImpactPoint - Start).GetSafeNormal();
+		const double Dot = FVector::DotProduct(Direction.Vector(), HitDirection);
+		// theta = arccos((A • B) / (|A|*|B|)). |A|*|B| = 1 because A and B are unit vectors.
+		const double DeltaAngle = FMath::Acos(Dot);
+	 
+		// Hit is outside the angle of the cone.
+		if (DeltaAngle > ConeHalfAngleRad)
+		{
+			continue;
+		}
+	 
+		const double Distance = (HitResult.ImpactPoint - Start).Length();
+		// Hypotenuse = adjacent / cos(theta)
+		const double LengthAtAngle = ConeHeight / cos(DeltaAngle);
+	 
+		// Hit is beyond the cone. This can happen because we sweep with spheres, which results in a cap at the end of the sweep.
+		if (Distance > LengthAtAngle)
+		{
+			continue;
+		}
+	 
+		OutHits.Add(HitResult);
+	}
+	 
+#if ENABLE_DRAW_DEBUG
+	if (DrawDebugType != EDrawDebugTrace::None)
+	{
+		// Cone trace.
+		const double ConeSlantHeight = FMath::Sqrt((ConeBaseRadius * ConeBaseRadius) + (ConeHeight * ConeHeight)); // s = sqrt(r^2 + h^2)
+		DrawDebugCone(World, Start, Direction.Vector(), ConeSlantHeight, ConeHalfAngleRad, ConeHalfAngleRad, 32, TraceColor.ToFColor(true), (DrawDebugType == EDrawDebugTrace::Persistent), DrawTime);
+	 
+		// Uncomment to see the trace we're actually performing.
+		// DrawDebugSweptSphere(World, Start, End, ConeBaseRadius, TraceColor.ToFColor(true), (DrawDebugType == EDrawDebugTrace::Persistent), DrawTime);
+	 
+		// Successful hits.
+		for (const FHitResult& Hit : OutHits)
+		{
+			DrawDebugLineTraceSingle(World, Hit.TraceStart, Hit.ImpactPoint, DrawDebugType, true, Hit, TraceHitColor, TraceHitColor, DrawTime);
+		}
+	 
+		// Uncomment to see hits from the sphere sweep that were filtered out.
+		// for (const FHitResult& Hit : TempHitResults)
+		// {
+		//     if (!OutHits.ContainsByPredicate([Hit](const FHitResult& Other)
+		//     {
+		//         return (Hit.GetActor() == Other.GetActor()) &&
+		//                (Hit.ImpactPoint == Other.ImpactPoint) &&
+		//                (Hit.ImpactNormal == Other.ImpactNormal);
+		//     }))
+		//     {
+		//         DrawDebugLineTraceSingle(World, Hit.TraceStart, Hit.ImpactPoint, DrawDebugType, false, Hit, FColor::Red, FColor::Red, DrawTime);
+		//     }
+		// }
+	}
+#endif // ENABLE_DRAW_DEBUG
+	 
+	return (OutHits.Num() > 0);
+}
+
+void ASpell::FindClosestTarget()
+{
+	if (!Movement || !Movement->bIsHomingProjectile)
+	{
+		return;
+	}
+
+	TArray<AActor*> ActorsToIgnore;
+	ActorsToIgnore.Add(this);
+	if (GetOwner())
+	{
+		ActorsToIgnore.Add(GetOwner());
+	}
+	if (GetInstigator())
+	{
+		ActorsToIgnore.Add(GetInstigator());
+	}
+
+	TArray<FHitResult> OutHits;
+
+	if (ConeTraceMulti(
+		GetWorld(),
+		GetActorLocation(),
+		GetActorRotation(),
+		ConeDistance,
+		ConeHalfAngle,
+		static_cast<ETraceTypeQuery>(ECC_GameTraceChannel3),
+		true,
+		ActorsToIgnore,
+		EDrawDebugTrace::ForOneFrame,
+		OutHits,
+		true,
+		FLinearColor::Green,
+		FLinearColor::Red,
+		0.1f))
+	{
+		AActor* ActorToFollow = nullptr;
+		float MinDistance = TNumericLimits<float>::Max();
+
+		for (const FHitResult& HitResult : OutHits)
+		{
+			AActor* HitActor = HitResult.GetActor();
+			if (!IsValid(HitActor) || !HitActor->IsA<ABaseEnemy>())
+			{
+				continue;
+			}
+
+			const float Distance = FVector::Distance(GetActorLocation(), HitActor->GetActorLocation());
+			if (Distance < MinDistance)
+			{
+				MinDistance = Distance;
+				ActorToFollow = HitActor;
+			}
+		}
+
+		Movement->HomingTargetComponent = IsValid(ActorToFollow) ? ActorToFollow->GetRootComponent() : nullptr;
+	}
+	else
+	{
+		Movement->HomingTargetComponent = nullptr;
 	}
 }

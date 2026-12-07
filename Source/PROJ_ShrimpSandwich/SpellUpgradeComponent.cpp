@@ -37,6 +37,9 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, BounceAmount);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bCanHome);
+	DOREPLIFETIME(USpellUpgradeComponent, HomingMagnitude);
+	DOREPLIFETIME(USpellUpgradeComponent, HomingAngle);
+	DOREPLIFETIME(USpellUpgradeComponent, HomingDistance);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bCanPierce);
 	DOREPLIFETIME(USpellUpgradeComponent, PierceAmount);
@@ -94,6 +97,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			break;
 		case ESpellBehaviourUpgrade::Homing:
 			TargetActivator = &bCanHome;
+			HomingMagnitude = 3000.f;
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
 			TargetActivator = &bCanRicochet;
@@ -121,6 +125,9 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			BounceAmount += 1;
 			break;
 		case ESpellBehaviourUpgrade::Homing:
+			HomingMagnitude += 1500.f;
+			HomingAngle += 10.f;
+			HomingDistance += 150.f;
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
 			break;
@@ -141,6 +148,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			DamageBounceModifier = 1.2f;
 			break;
 		case ESpellBehaviourUpgrade::Homing:
+			UE_LOG(LogTemp, Warning, TEXT("Homing Does Not Have A Third Tier"));
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
 			break;
@@ -177,6 +185,18 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 			Move->Friction = Friction;
 		}
 
+		Move->bIsHomingProjectile = bCanHome;
+		if (bCanHome)
+		{
+			Move->HomingAccelerationMagnitude = HomingMagnitude;
+			Spell->SetHomingAngle(HomingAngle);
+			Spell->SetHomingDistance(HomingDistance);
+		}
+		else
+		{
+			Move->HomingTargetComponent = nullptr;
+		}
+
 		if (!Move->Velocity.IsNearlyZero())
 		{
 			Move->Velocity = Move->Velocity.GetSafeNormal() * SpellSpeedValue;
@@ -190,6 +210,10 @@ void USpellUpgradeComponent::OnRep_Bounce()
 }
 
 void USpellUpgradeComponent::OnRep_Piercing()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Homing()
 {
 }
 

@@ -53,6 +53,10 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, bSplitsHome)
 	DOREPLIFETIME(USpellUpgradeComponent, SplitHomingAngle);
 	DOREPLIFETIME(USpellUpgradeComponent, SplitHomingDistance);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bStrongerKnockback);
+	DOREPLIFETIME(USpellUpgradeComponent, KnockbackModifiedForce);
+	DOREPLIFETIME(USpellUpgradeComponent, KnockbackModifiedUp);
 }
 
 
@@ -107,9 +111,6 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			TargetActivator = &bCanHome;
 			HomingMagnitude = 4000.f;
 			break;
-		case ESpellBehaviourUpgrade::Ricochet:
-			UE_LOG(LogTemp, Warning, TEXT("Ricochet Does Not Have A First Tier"));
-			break;
 		case ESpellBehaviourUpgrade::SplitRicochet:
 			TargetActivator = &bCanSplit;
 			SpellLifetimeValue = 1.f;
@@ -118,8 +119,13 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			TargetActivator = &bCanPierce;
 			PierceAmount = 1;
 			break;
+		case ESpellBehaviourUpgrade::Knockback:
+			TargetActivator = &bStrongerKnockback;
+			KnockbackModifiedForce += 133.f;
+			KnockbackModifiedUp += 50.f;
+			break;
 		default:
-			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
+			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A First Tier Or Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
 			break;
 		}
 		
@@ -157,7 +163,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			PierceAmount += 1;
 			break;
 		default:
-			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
+			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Second Tier Or Does Not Exist On '%s's Second Tier"), *GetNameSafe(GetOwner()));
 			break;
 		}
 		
@@ -174,9 +180,6 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			bDamagePerBounce = true;
 			DamageBounceModifier = 1.2f;
 			break;
-		case ESpellBehaviourUpgrade::Homing:
-			UE_LOG(LogTemp, Warning, TEXT("Homing Does Not Have A Third Tier"));
-			break;
 		case ESpellBehaviourUpgrade::Ricochet:
 			RicochetAmount += 1;
 			RicochetDistance += 250.f;
@@ -187,11 +190,8 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			SplitHomingDistance += 300.f;
 			HomingMagnitude += 1500.f;
 			break;
-		case ESpellBehaviourUpgrade::Piercing:
-			UE_LOG(LogTemp, Warning, TEXT("Piercing Does Not Have A Third Tier"))
-			break;
 		default:
-			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
+			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Third Tier Or Does Not Exist On '%s's Third Tier"), *GetNameSafe(GetOwner()));
 			break;
 		}
 	}
@@ -209,6 +209,11 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 		Spell->SetSplitsHome(bSplitsHome);
 		Spell->SetLifetime(SpellLifetimeValue);
 		Spell->SetRicochetDistance(RicochetDistance);
+		
+		if (bStrongerKnockback)
+		{
+			Spell->SetKnockback(KnockbackModifiedForce, KnockbackModifiedUp);
+		}
 	}
 
 	if (UProjectileMovementComponent* Move = Spell->GetMovement())
@@ -261,6 +266,10 @@ void USpellUpgradeComponent::OnRep_Split()
 }
 
 void USpellUpgradeComponent::OnRep_Ricochet()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Knockback()
 {
 }
 

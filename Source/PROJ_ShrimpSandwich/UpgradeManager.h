@@ -44,6 +44,7 @@ enum class ESpellBehaviourUpgrade : uint8
 	SplitRicochet	UMETA(DisplayName = "Split Ricochet"),
 	Piercing		UMETA(DisplayName = "Piercing"),
 	AfterEffect		UMETA(DisplayName = "After Effect"),
+	Knockback		UMETA(DisplayName = "Knockback"),
 };
 
 UENUM(BlueprintType)

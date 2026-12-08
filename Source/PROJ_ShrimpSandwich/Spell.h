@@ -35,6 +35,9 @@ public:
 	
 	UFUNCTION()
 	void OnRep_Ricochet();
+	
+	UFUNCTION()
+	void OnRep_Knockback();
 
 #pragma region GETTER_SETTER
 	
@@ -82,6 +85,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	void SetRicochetSpeed(float NewSpeed) { RicochetSpellSpeed = NewSpeed; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	void SetKnockback(float Force, float Up) { KnockbackForce = Force; KnockbackUp = Up; }
 
 #pragma endregion GETTER_SETTER	
 
@@ -208,7 +214,17 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Spell|Ricochet")
 	TSubclassOf<ASpell> SpellToRicochet = nullptr;
 	
-#pragma endregion RICOCHET	
+#pragma endregion RICOCHET
+	
+#pragma region KNOCKBACK
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, VisibleAnywhere, Category = "Spell|Knockback", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	float KnockbackForce = 0.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, VisibleAnywhere, Category = "Spell|Knockback", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	float KnockbackUp = 0.f;
+	
+#pragma endregion KNOCKBACK	
 	
 #pragma endregion STATS
 	

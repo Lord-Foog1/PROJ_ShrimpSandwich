@@ -32,11 +32,18 @@ void ASpell::BeginPlay()
 	Collider = GetComponentByClass<USphereComponent>();
 	Movement = GetComponentByClass<UProjectileMovementComponent>();
 	AOEComponent = GetComponentByClass<UAoeEffectComponent>();
-	SpellUpgrade = GetComponentByClass<USpellUpgradeComponent>();
 	
 	const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
 	const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
-
+	if (GetOwner()->IsA<AMyCharacter>())
+	{
+		SpellUpgrade = PlayerOwner->GetSpellUpgradeComponent();
+	}
+	else
+	{
+		SpellUpgrade = GetComponentByClass<USpellUpgradeComponent>();
+	}
+	
 	Rotation = GetOwner()->GetActorRotation();
 	
 	if (SpellUpgrade)
@@ -186,6 +193,8 @@ void ASpell::Tick(float DeltaTime)
 void ASpell::OnRep_Split() {}
 
 void ASpell::OnRep_Ricochet() {}
+
+void ASpell::OnRep_Knockback() {}
 
 void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -354,6 +363,11 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 			//ElementEffekt (eld, vatten, natur, vind) om målet kan ta emot effekter
 			if (UStatusEffectComponent* Status = HitActor->FindComponentByClass<UStatusEffectComponent>())
 			{
+				if (SpellUpgrade->bStrongerKnockback)
+				{
+					Status->SetKnockbackForce(KnockbackForce, KnockbackUp);
+				}
+				
 				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);
 			}
 		}

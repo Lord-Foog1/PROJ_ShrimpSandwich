@@ -40,6 +40,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Status")
 	float GetSpeedMultiplier() const { return bIsSlowed ? SlowMultiplier : 1.f; }
 	
+	UFUNCTION(BlueprintCallable, Category = "Status|Wind")
+	void SetKnockbackForce(float NewKnockbackForce, float NewKnockbackUp) { KnockbackForce = NewKnockbackForce; KnockbackUp = NewKnockbackUp; }
+	
 	UFUNCTION(BlueprintCallable, Category = "Status")
 	void ApplyPoison(AController* InstigatorController, AActor* DamageCauser);
 	
@@ -77,10 +80,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Status|Nature")
 	float StopDuration = 2.f;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Status|Wind")
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, EditDefaultsOnly, Category = "Status|Wind", meta = (AllowPrivateAccess = true))
 	float KnockbackForce = 800.f;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Status|Wind")
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, EditDefaultsOnly, Category = "Status|Wind", meta = (AllowPrivateAccess = true))
 	float KnockbackUp = 300.f;
 	
 	
@@ -128,6 +131,9 @@ protected:
 	
 	UFUNCTION()
 	void OnRep_IsPoisoned();
+	
+	UFUNCTION()
+	void OnRep_Knockback();
 	
 
 private:

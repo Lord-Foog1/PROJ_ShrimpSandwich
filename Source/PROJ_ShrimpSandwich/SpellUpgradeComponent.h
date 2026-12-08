@@ -51,6 +51,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
 	void OnRep_Ricochet();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Knockback();
 
 #pragma region MODIFIERS
 	
@@ -147,7 +150,20 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Piercing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
 	int PierceAmount = 0;
 	
-#pragma endregion PIERCE	
+#pragma endregion PIERCE
+	
+#pragma region KNOCKBACK
+
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Knockback")
+	bool bStrongerKnockback = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Knockback")
+	float KnockbackModifiedForce = 800.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Knockback")
+	float KnockbackModifiedUp = 300.f;
+	
+#pragma endregion KNOCKBACK	
 	
 #pragma endregion MODIFIERS	
 	

@@ -3,93 +3,84 @@
 
 #include "RunManager.h"
 
+#include "GameManager.h"
 #include "Engine/LevelStreamingDynamic.h"
 
 void URunManager::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	
-	ReceiveInitialize();
+	UGameManager* GameManager = Cast<UGameManager>(GetWorld()->GetGameInstance());
+	GameManager->OnArenaLoaded.AddUniqueDynamic(this, &URunManager::SetupRun);
+	
+	ArenaConfig = GameManager->ArenaConfig;
+	AllLayoutsWeighted = &ArenaConfig->AllLayoutsWeighted;
 }
 
 TSoftObjectPtr<UWorld> URunManager::ChooseNewLayout()
 {
-	if (AllLayoutsWeighted.IsEmpty())
+	double TotalWeight = 0.0f;
+	
+	if (AvailableLayoutsWeighted.IsEmpty())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Could not receive levels"));
-		return nullptr;
+		AvailableLayoutsWeighted = *AllLayoutsWeighted;
 	}
 	
-	float TotalWeight = 0.0f;
-	TPair<TSoftObjectPtr<UWorld>, int>* FallbackPair = nullptr;
-	
-	for (auto& Pair : AllLayoutsWeighted)
+	for (const auto& Pair : AvailableLayoutsWeighted)
 	{
-		int Count = FMath::Max(0, Pair.Value);
-		TotalWeight += 1.0f / (Count + 1.0f);
-		FallbackPair = &Pair;
+		TotalWeight += Pair.Value;
 	}
 	
-	float Roll = FMath::FRandRange(0.0f, TotalWeight);
-	
-	for (auto& Pair : AllLayoutsWeighted)
+	double Selected = FMath::RandRange(0.0, TotalWeight);
+	double Current = 0.0f;
+		
+	for (const auto& Pair : AvailableLayoutsWeighted)
 	{
-		int Count = FMath::Max(0, Pair.Value);
-		float Weight = 1.0f / (Count + 1.0f);
-
-		Roll -= Weight;
-		if (Roll <= 0.0f)
+		if (Selected >= Current && Selected <= Pair.Value + Current)
 		{
-			Pair.Value += 1;
-			return Pair.Key;
+			TSoftObjectPtr<UWorld> SelectedLayout = Pair.Key;
+			AvailableLayoutsWeighted.Remove(Pair.Key);
+			UE_LOG(LogTemp, Error, TEXT("%s"), *SelectedLayout.ToString());
+			return SelectedLayout;
 		}
+		
+		Current += Pair.Value;
 	}
 	
-	FallbackPair->Value += 1;
-	return FallbackPair->Key;
-	
-	/*TArray<float> Weights;
-	Weights.Reserve(AllLayouts.Num());
-	float TotalWeight = 0.0f;
-	
-	for (int i = 0; i < AllLayouts.Num(); ++i)
-	{
-		int Count = FMath::Max(0, AllLayoutsWeighted[AllLayouts[i]]);
-		float Weight = 1.0f / (Count + 1.0f);
-
-		Weights.Add(Weight);
-		TotalWeight += Weight;
-	}
-	
-	float Roll = FMath::FRandRange(0.0f, TotalWeight);
-	
-	for (int i = 0; i < AllLayouts.Num(); ++i)
-	{
-		Roll -= Weights[i];
-		if (Roll <= 0.0f)
-		{
-			TSoftObjectPtr<UWorld> ChosenLevel = AllLayouts[i];
-			AllLayoutsWeighted[ChosenLevel] += 1;
-			return ChosenLevel;
-		}
-	}
-
-	// Fallback for floating-point rounding edge cases
-	TSoftObjectPtr<UWorld> LastLevel = AllLayouts.Last();
-	AllLayoutsWeighted[LastLevel] += 1;
-	return LastLevel;*/
+	return *AvailableLayoutsWeighted.FindKey(1);
 }
 
-void URunManager::LoadLayout(TSoftObjectPtr<UWorld> NewLayoutToLoad)
+void URunManager::SetupRun()
 {
-	CurrentStreamingLevel->OnLevelShown.RemoveAll(this);
+	AvailableLayoutsWeighted = *AllLayoutsWeighted;
+	LoadLayout();
+}
+
+void URunManager::LoadLayout()
+{
+	TSoftObjectPtr<UWorld> NewLayoutToLoad = ChooseNewLayout();
+	
+	if (NewLayoutToLoad.IsNull())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("NO LEVEL"));
+		return;
+	}
+	
+	UE_LOG(LogTemp, Warning, TEXT("Loading the layout to load %s"), *NewLayoutToLoad.ToString());
+	
+	if (CurrentStreamingLevel)
+	{
+		CurrentStreamingLevel->OnLevelShown.RemoveAll(this);
+	}
 	
 	bool IsSuccessful;
+	
+	FVector MovingDistance = FVector(0, 0, ArenaConfig->LayoutMovingDistance);
 	
 	CurrentStreamingLevel = ULevelStreamingDynamic::LoadLevelInstanceBySoftObjectPtr(
 		GetWorld(),
 		NewLayoutToLoad,
-		LevelActorsRoot->GetActorLocation(),
+		LevelActorsRoot->GetActorLocation() - MovingDistance,
 		LevelActorsRoot->GetActorRotation(),
 		IsSuccessful
 	);
@@ -114,6 +105,11 @@ void URunManager::AttachToRoot()
 					EAttachmentRule::KeepWorld,
 					false);
 				
+				if (Actor && Actor->GetRootComponent())
+				{
+					Actor->GetRootComponent()->SetMobility(EComponentMobility::Movable);
+				}
+				
 				Actor->AttachToActor(LevelActorsRoot, AttachmentRules);
 			}
 		}
@@ -126,20 +122,6 @@ void URunManager::StartMove(bool InShouldRise)
 {
 	ShouldRise = InShouldRise;
 	
-	TargetLocation = LevelActorsRoot->GetActorLocation();
-	MoveAlpha = FMath::Clamp(MovementSpeed, 0.01f, 1.0f);
-	
-	if (ShouldRise)
-	{
-		// first time ??
-		LevelActorsRoot->SetActorLocation(FVector(LevelActorsRoot->GetActorLocation().X, LevelActorsRoot->GetActorLocation().Y, LevelActorsRoot->GetActorLocation().Z - LayoutMovingDistance));
-		TargetLocation.Z += LayoutMovingDistance;
-	}
-	else
-	{
-		TargetLocation.Z -= LayoutMovingDistance;
-	}
-	
 	GetWorld()->GetTimerManager().SetTimer(
 		MoveLayoutTimerHandle,
 		this,
@@ -150,33 +132,50 @@ void URunManager::StartMove(bool InShouldRise)
 
 void URunManager::MoveLayout()
 {
-	FVector CurrentLocation = LevelActorsRoot->GetActorLocation();
+	float Remaining = 1 - MoveAlpha;
+	Remaining = FMath::Clamp(Remaining, 0.02, 1);
 	
-	FVector NewLocation = FMath::Lerp(CurrentLocation, TargetLocation, MoveAlpha);
+	if (ShouldRise)
+	{
+		MoveAlpha += Remaining * (ArenaConfig->MovementSpeed * 0.002f);
+	}
+	else
+	{
+		MoveAlpha -= Remaining * (ArenaConfig->MovementSpeed * 0.002f);
+	}
+	
+	MoveAlpha = FMath::Clamp(MoveAlpha, 0.0f, 1.0f);
+	
+	FVector NewLocation = FMath::Lerp(StartLocation, EndLocation, MoveAlpha);
 	LevelActorsRoot->SetActorLocation(NewLocation);
 
-	// Stop moving and snap to loaction once close enough
-	if (FVector::DistSquared(NewLocation, TargetLocation) <= FMath::Square(1.0f))
+	if (ShouldRise && MoveAlpha >= 1 || !ShouldRise && MoveAlpha <= 0)
 	{
-		LevelActorsRoot->SetActorLocation(TargetLocation);
 		GetWorld()->GetTimerManager().ClearTimer(MoveLayoutTimerHandle);
+		
+		if (MoveAlpha <= 0)
+		{
+			CurrentStreamingLevel->SetShouldBeLoaded(false);
+			CurrentStreamingLevel->SetShouldBeVisible(false);
+			CurrentStreamingLevel->SetIsRequestingUnloadAndRemoval(true);
+	
+			CurrentStreamingLevel = nullptr;
+	
+			LoadLayout();
+		}
 	}
 }
 
 void URunManager::DeloadLayout()
 {
 	StartMove(false);
-	
-	CurrentStreamingLevel->SetShouldBeLoaded(false);
-	CurrentStreamingLevel->SetShouldBeVisible(false);
-	CurrentStreamingLevel->SetIsRequestingUnloadAndRemoval(true);
-	
-	CurrentStreamingLevel = nullptr;
-	
-	LoadLayout(ChooseNewLayout());
 }
 
 void URunManager::SetLevelActorsRoot(AActor* Root)
 {
 	LevelActorsRoot = Root;
+	StartLocation = LevelActorsRoot->GetActorLocation();
+	
+	FVector MovingDistance = FVector(0, 0, ArenaConfig->LayoutMovingDistance);
+	EndLocation = LevelActorsRoot->GetActorLocation() + MovingDistance;
 }

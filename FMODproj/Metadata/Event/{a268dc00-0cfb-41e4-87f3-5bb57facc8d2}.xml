@@ -116,6 +116,10 @@
 		<property name="pitch">
 			<value>-1.80000007</value>
 		</property>
+		<relationship name="modulators">
+			<destination>{0a968ef7-f9e8-4154-ba5f-175a5f729b09}</destination>
+			<destination>{0aae5e7b-a714-4670-8b59-586ca591cd1a}</destination>
+		</relationship>
 		<relationship name="fadeOutCurve">
 			<destination>{91e5ad4d-a662-495b-88a9-bfd7417b6ca5}</destination>
 		</relationship>
@@ -152,6 +156,22 @@
 	</object>
 	<object class="MixerBusPanner" id="{2974a7ac-3809-4a12-ad07-d6b50b5778bf}" />
 	<object class="MixerBusFader" id="{31a6bc99-5bae-4efc-8041-8abe133e3241}" />
+	<object class="RandomizerModulator" id="{0a968ef7-f9e8-4154-ba5f-175a5f729b09}">
+		<property name="nameOfPropertyBeingModulated">
+			<value>pitch</value>
+		</property>
+		<property name="amount">
+			<value>5.5</value>
+		</property>
+	</object>
+	<object class="RandomizerModulator" id="{0aae5e7b-a714-4670-8b59-586ca591cd1a}">
+		<property name="nameOfPropertyBeingModulated">
+			<value>volume</value>
+		</property>
+		<property name="amount">
+			<value>3</value>
+		</property>
+	</object>
 	<object class="FadeCurve" id="{91e5ad4d-a662-495b-88a9-bfd7417b6ca5}">
 		<relationship name="startPoint">
 			<destination>{224ad861-229c-4df9-8435-17dde517ec4b}</destination>

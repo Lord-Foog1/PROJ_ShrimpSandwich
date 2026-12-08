@@ -123,7 +123,7 @@
 			<value>-4</value>
 		</property>
 		<property name="pitch">
-			<value>-9.5</value>
+			<value>-12</value>
 		</property>
 		<relationship name="audioFile">
 			<destination>{9e3f71d5-5646-4074-ad0d-dc8841b0c7ec}</destination>

@@ -75,7 +75,7 @@ void ASpell::BeginPlay()
 
 		Collider->OnComponentHit.AddDynamic(this, &ASpell::OnHit);
 
-		if (PlayerUpgrade && PlayerUpgrade->bCanPierce)
+		if (PlayerUpgrade && (PlayerUpgrade->bCanPierce || PlayerUpgrade->bCanRicochet))
 		{
 			Collider->SetGenerateOverlapEvents(true);
 			Collider->OnComponentBeginOverlap.AddDynamic(this, &ASpell::OnOverlap);
@@ -100,7 +100,7 @@ void ASpell::BeginPlay()
 				GetWorldTimerManager().SetTimer(
 					HomingTimer,
 					this,
-					&ASpell::FindClosestTarget,
+					&ASpell::FindClosestHomingTarget,
 					0.1f,
 					true
 				);
@@ -132,7 +132,7 @@ void ASpell::BeginPlay()
 			GetWorldTimerManager().SetTimer(
 				HomingTimer,
 				this,
-				&ASpell::FindClosestTarget,
+				&ASpell::FindClosestHomingTarget,
 				0.1f,
 				true
 			);
@@ -185,6 +185,8 @@ void ASpell::Tick(float DeltaTime)
 
 void ASpell::OnRep_Split() {}
 
+void ASpell::OnRep_Ricochet() {}
+
 void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -195,6 +197,9 @@ void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLife
 	DOREPLIFETIME(ASpell, SpellMaxSpeed);
 	DOREPLIFETIME(ASpell, bSpellSplits);
 	DOREPLIFETIME(ASpell, bSplitsHomes);
+	DOREPLIFETIME(ASpell, TimesRicocheted);
+	DOREPLIFETIME(ASpell, RicochetCollisionDistance);
+	DOREPLIFETIME(ASpell, RicochetSpellSpeed);
 }
 
 void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
@@ -215,7 +220,14 @@ void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherAc
 		return;
 	}
 
-	OnPierce(OtherActor, SweepResult);
+	if (GetOwner()->IsA<AMyCharacter>() && Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent()->bCanRicochet)
+	{
+		DoHit(OtherActor, SweepResult);
+	}
+	else
+	{
+		OnPierce(OtherActor, SweepResult);
+	}
 }
 
 void ASpell::OnPierce(AActor* PiercedActor, FHitResult HitInfo)
@@ -288,7 +300,7 @@ void ASpell::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimi
 		{
 			if (const USpellUpgradeComponent* Upgrade = PlayerOwner->GetSpellUpgradeComponent())
 			{
-				if (Upgrade->bCanPierce)
+				if (Upgrade->bCanPierce && !Upgrade->bCanRicochet)
 				{
 					return;
 				}
@@ -348,6 +360,7 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	}
 	
 	bool bSpellCanBounce = false;
+	bool bSpellCanRicochet = false;
 
 	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
 	{
@@ -364,6 +377,11 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 			{
 				bSpellCanBounce = false;
 			}
+			
+			if (PlayerSpellUpgrade->bCanRicochet && PlayerSpellUpgrade->bCanPierce && TimesRicocheted < PlayerSpellUpgrade->RicochetAmount)
+			{
+				bSpellCanRicochet = true;
+			}
 		}
 	}
 
@@ -377,6 +395,35 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	if (AOEComponent && HitInfo.bBlockingHit && !bSpellCanBounce)
 	{
 		AOEComponent->Explode(HitActor);
+	}
+	
+	if (bSpellCanRicochet && IsValid(SpellToRicochet))
+	{
+		AActor* ClosestEnemy = FindClosestRicochetTarget(HitActor);
+		
+		if (IsValid(ClosestEnemy))
+		{
+			FActorSpawnParameters SpawnInfo;
+			SpawnInfo.Owner = GetOwner();
+			SpawnInfo.Instigator = GetInstigator();
+			SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			
+			FRotator SplitRotation = (ClosestEnemy->GetActorLocation() - HitActor->GetActorLocation()).GetSafeNormal().Rotation();
+
+			const FVector SpawnLocation = HitActor->GetActorLocation() + (SplitRotation.Vector() * 110.f);
+			
+			ASpell* RicochetSpell = GetWorld()->SpawnActor<ASpell>(SpellToRicochet, SpawnLocation, SplitRotation, SpawnInfo);
+			
+			if (RicochetSpell)
+			{
+				TimesRicocheted++;
+				RicochetSpell->DamagedActors.Append(DamagedActors);
+				RicochetSpell->DamagedActors.Add(HitActor);
+				RicochetSpell->AddRicochetAmount(TimesRicocheted);
+				RicochetSpell->SetSpellSpeed(RicochetSpellSpeed);
+				RicochetSpell->SetRicochetSpeed(RicochetSpellSpeed);
+			}
+		}
 	}
 	
 	if (bSpellSplits && IsValid(HitActor) && HitActor->IsA<ABaseEnemy>() && SpellToSplit != nullptr)
@@ -622,7 +669,7 @@ bool ASpell::ConeTraceMulti(const UObject* WorldContextObject, const FVector Sta
 	return (OutHits.Num() > 0);
 }
 
-void ASpell::FindClosestTarget()
+void ASpell::FindClosestHomingTarget()
 {
 	if (!Movement || !Movement->bIsHomingProjectile)
 	{
@@ -685,6 +732,60 @@ void ASpell::FindClosestTarget()
 	}
 }
 
+AActor* ASpell::FindClosestRicochetTarget(AActor* HitActor)
+{
+	TArray<FHitResult> OutHits;
+	
+	GetWorld()->SweepMultiByChannel(
+		OutHits, 
+		HitActor->GetActorLocation(), 
+		HitActor->GetActorLocation(), 
+		HitActor->GetActorRotation().Quaternion(), 
+		ECC_GameTraceChannel3,
+		FCollisionShape::MakeSphere(RicochetCollisionDistance)
+		);
+	
+	TArray<TWeakObjectPtr<AActor>> ActorsToIgnore;
+	ActorsToIgnore.Add(this);
+	if (GetOwner())
+	{
+		ActorsToIgnore.Add(GetOwner());
+	}
+	if (GetInstigator())
+	{
+		ActorsToIgnore.Add(GetInstigator());
+	}
+	if (DamagedActors.Num() > 0)
+	{
+		ActorsToIgnore.Append(DamagedActors.Array());
+	}
+	
+	AActor* ActorToRicochetTo = nullptr;
+	float MinDistance = TNumericLimits<float>::Max();
+	
+	for (const FHitResult& HitResult : OutHits)
+	{
+		AActor* PossibleTarget = HitResult.GetActor();
+		if (!IsValid(PossibleTarget)) continue;
+		if (!PossibleTarget->IsA<ABaseEnemy>()) continue;
+		if (ActorsToIgnore.Contains(PossibleTarget)) continue;
+		
+		const float Distance = FVector::Distance(HitActor->GetActorLocation(), PossibleTarget->GetActorLocation());
+		if (Distance < MinDistance)
+		{
+			MinDistance = Distance;
+			ActorToRicochetTo = PossibleTarget;
+		}
+	}
+	
+	if (IsValid(ActorToRicochetTo) && ActorToRicochetTo->IsA<ABaseEnemy>())
+	{
+		return ActorToRicochetTo;
+	}
+	
+	return nullptr;
+}
+
 void ASpell::SetActorSplitFrom(AActor* NewActorSplitFrom)
 {
 	ActorSplitFrom = NewActorSplitFrom;
@@ -732,7 +833,7 @@ void ASpell::SetSplitsHome(bool Homes)
 		GetWorldTimerManager().SetTimer(
 			HomingTimer,
 			this,
-			&ASpell::FindClosestTarget,
+			&ASpell::FindClosestHomingTarget,
 			0.1f,
 			true
 		);

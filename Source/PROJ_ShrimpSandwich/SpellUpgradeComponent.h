@@ -48,6 +48,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
 	void OnRep_Split();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Ricochet();
 
 #pragma region MODIFIERS
 	
@@ -106,8 +109,17 @@ public:
 	
 #pragma region RICOCHET
 	
-	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
+	UPROPERTY(ReplicatedUsing = OnRep_Ricochet, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
 	bool bCanRicochet = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Ricochet, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
+	int RicochetAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Ricochet, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
+	float RicochetDistance = 750.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Ricochet, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
+	float RicochetSpeed = 1600.f;
 	
 #pragma endregion RICOCHET
 	

@@ -45,8 +45,12 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, PierceAmount);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bCanRicochet);
+	DOREPLIFETIME(USpellUpgradeComponent, RicochetAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, RicochetDistance);
+	DOREPLIFETIME(USpellUpgradeComponent, RicochetSpeed);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bCanSplit);
+	DOREPLIFETIME(USpellUpgradeComponent, bSplitsHome)
 	DOREPLIFETIME(USpellUpgradeComponent, SplitHomingAngle);
 	DOREPLIFETIME(USpellUpgradeComponent, SplitHomingDistance);
 }
@@ -104,7 +108,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			HomingMagnitude = 4000.f;
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
-			TargetActivator = &bCanRicochet;
+			UE_LOG(LogTemp, Warning, TEXT("Ricochet Does Not Have A First Tier"));
 			break;
 		case ESpellBehaviourUpgrade::SplitRicochet:
 			TargetActivator = &bCanSplit;
@@ -140,6 +144,10 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			HomingDistance += 150.f;
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
+			TargetActivator = &bCanRicochet;
+			RicochetAmount = 1;
+			RicochetDistance = 750.f;
+			RicochetSpeed = 1600.f;
 			break;
 		case ESpellBehaviourUpgrade::SplitRicochet:
 			TargetActivator = &bSplitsHome;
@@ -170,6 +178,8 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			UE_LOG(LogTemp, Warning, TEXT("Homing Does Not Have A Third Tier"));
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
+			RicochetAmount += 1;
+			RicochetDistance += 250.f;
 			break;
 		case ESpellBehaviourUpgrade::SplitRicochet:
 			SpellLifetimeValue += 1.f;
@@ -198,6 +208,7 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 		Spell->SetCanSplit(bCanSplit);
 		Spell->SetSplitsHome(bSplitsHome);
 		Spell->SetLifetime(SpellLifetimeValue);
+		Spell->SetRicochetDistance(RicochetDistance);
 	}
 
 	if (UProjectileMovementComponent* Move = Spell->GetMovement())
@@ -246,6 +257,10 @@ void USpellUpgradeComponent::OnRep_Homing()
 }
 
 void USpellUpgradeComponent::OnRep_Split()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Ricochet()
 {
 }
 

@@ -16,6 +16,18 @@ public:
 	// Sets default values for this component's properties
 	UAoeEffectComponent();
 
+	UFUNCTION()
+	void OnRep_Explosion() {}
+	
+	UFUNCTION()
+	void SetExplosionRadius(float Radius) { ExplosionRadius = Radius; UpdateExplosionRadius(); }
+	
+	UFUNCTION()
+	void UpdateExplosionRadius();
+	
+	UFUNCTION()
+	float GetExplosionRadius() { return ExplosionRadius; }
+	
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -23,6 +35,8 @@ protected:
 public:	
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+	
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION()
 	void Explode(AActor* HitActor);
@@ -40,6 +54,9 @@ private:
 	
 	UPROPERTY(EditAnywhere, meta = (AllowPrivateAccess, ClampMin = 0, UIMin = 0), BlueprintReadOnly)
 	float ExplosionDamage = 15.0f;
+	
+	UPROPERTY(EditAnywhere, meta = (AllowPrivateAccess = true, ClampMin = 0, UIMin = 0), BlueprintReadWrite, ReplicatedUsing = OnRep_Explosion)
+	float ExplosionRadius = 48.f;
 	
 	UPROPERTY(meta = (AllowPrivateAccess), BlueprintReadWrite)
 	AActor* ShotActor;

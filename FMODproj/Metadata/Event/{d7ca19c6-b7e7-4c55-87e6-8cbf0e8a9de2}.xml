@@ -134,7 +134,28 @@
 	<object class="MixerBusFader" id="{cd1e25bd-aff0-480e-82af-486556bc6514}" />
 	<object class="SFXReverbEffect" id="{c1f32bfe-6e53-435e-b8cf-bb6a9ecee820}">
 		<property name="decayTime">
-			<value>2500</value>
+			<value>2800</value>
+		</property>
+		<property name="earlyDelay">
+			<value>7</value>
+		</property>
+		<property name="lateDelay">
+			<value>11</value>
+		</property>
+		<property name="HFDecayRatio">
+			<value>10</value>
+		</property>
+		<property name="lowShelfGain">
+			<value>-4</value>
+		</property>
+		<property name="highCut">
+			<value>1550</value>
+		</property>
+		<property name="earlyLateMix">
+			<value>92</value>
+		</property>
+		<property name="wetLevel">
+			<value>7</value>
 		</property>
 	</object>
 </objects>

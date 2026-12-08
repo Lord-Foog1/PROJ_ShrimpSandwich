@@ -32,11 +32,18 @@ void ASpell::BeginPlay()
 	Collider = GetComponentByClass<USphereComponent>();
 	Movement = GetComponentByClass<UProjectileMovementComponent>();
 	AOEComponent = GetComponentByClass<UAoeEffectComponent>();
-	SpellUpgrade = GetComponentByClass<USpellUpgradeComponent>();
 	
 	const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
 	const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
-
+	if (GetOwner()->IsA<AMyCharacter>())
+	{
+		SpellUpgrade = PlayerOwner->GetSpellUpgradeComponent();
+	}
+	else
+	{
+		SpellUpgrade = GetComponentByClass<USpellUpgradeComponent>();
+	}
+	
 	Rotation = GetOwner()->GetActorRotation();
 	
 	if (SpellUpgrade)
@@ -139,13 +146,6 @@ void ASpell::BeginPlay()
 		}
 	}
 
-	// Set Niagara lifetime and expiration timer AFTER upgrades have modified Lifetime
-	if (IsValid(ParticleSystem))
-	{
-		ParticleSystem->OnSystemFinished.AddDynamic(this, &ASpell::DestroyAfterParticles);
-		ParticleSystem->SetNiagaraVariableFloat("User_Lifetime", Lifetime);
-	}
-
 	FTimerHandle ParticleTimerHandle;
 	TWeakObjectPtr<ASpell> WeakThis = this;
 	TWeakObjectPtr<UNiagaraComponent> WeakParticleSystem = ParticleSystem;
@@ -186,6 +186,8 @@ void ASpell::Tick(float DeltaTime)
 void ASpell::OnRep_Split() {}
 
 void ASpell::OnRep_Ricochet() {}
+
+void ASpell::OnRep_Knockback() {}
 
 void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -332,41 +334,17 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	
 	if (IsValid(HitActor) && HitActor == ActorSplitFrom) return;
 	
-	const bool bIsEnemy = HitActor && HitActor->IsA<ABaseEnemy>();
-	const bool bIsPlayerSpell = IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>();
-
-	if (bIsPlayerSpell && !bIsEnemy && !Movement->bShouldBounce)
-	{
-		ConsumeSpell(HitActor, HitInfo, true);
-		return;
-	}
-	
-	// Damage hit actor if possible
-	//EnemySPells skadar bara spelare, så slime inte skadar varandra
-	const bool bCanDamage = !bOnlyDamagePlayers || (HitActor && HitActor->IsA<AMyCharacter>());
-	
-	if (IsValid(HitActor) && HasAuthority() && bCanDamage)
-	{
-		DealDamage(HitActor);
-		
-		if (!(HitActor->IsA<AMyCharacter>() && GetOwner()->IsA<AMyCharacter>()))
-		{
-			//ElementEffekt (eld, vatten, natur, vind) om målet kan ta emot effekter
-			if (UStatusEffectComponent* Status = HitActor->FindComponentByClass<UStatusEffectComponent>())
-			{
-				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);
-			}
-		}
-	}
-	
 	bool bSpellCanBounce = false;
 	bool bSpellCanRicochet = false;
+	bool bSpellCreatesPuddles = false;
 
 	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
 	{
 		if (const USpellUpgradeComponent* PlayerSpellUpgrade = Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent())
 		{
 			bSpellCanBounce = PlayerSpellUpgrade->bCanBounce;
+			
+			bSpellCreatesPuddles = PlayerSpellUpgrade->bWaterPuddle;
 
 			if (PlayerSpellUpgrade->bDamagePerBounce)
 			{
@@ -384,11 +362,53 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 			}
 		}
 	}
+	
+	const bool bIsEnemy = HitActor && HitActor->IsA<ABaseEnemy>();
+	const bool bIsPlayerSpell = IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>();
+
+	if (bIsPlayerSpell && !bIsEnemy && !Movement->bShouldBounce)
+	{
+		ConsumeSpell(HitActor, HitInfo, true, bSpellCreatesPuddles);
+		return;
+	}
+	
+	// Damage hit actor if possible
+	//EnemySPells skadar bara spelare, så slime inte skadar varandra
+	const bool bCanDamage = !bOnlyDamagePlayers || (HitActor && HitActor->IsA<AMyCharacter>());
+	
+	if (IsValid(HitActor) && HasAuthority() && bCanDamage)
+	{
+		DealDamage(HitActor);
+		
+		if (!(HitActor->IsA<AMyCharacter>() && GetOwner()->IsA<AMyCharacter>()))
+		{
+			//ElementEffekt (eld, vatten, natur, vind) om målet kan ta emot effekter
+			if (UStatusEffectComponent* Status = HitActor->FindComponentByClass<UStatusEffectComponent>())
+			{
+				if (SpellUpgrade->bStrongerKnockback)
+				{
+					Status->SetKnockbackForce(KnockbackForce, KnockbackUp);
+				}
+				
+				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);
+			}
+		}
+	}
 
 	// Create the impact VFX
 	if (SpellImpactSystem && !bSpellCanBounce)
 	{
 		CreateExplosionParticles(HitInfo);
+	}
+	
+	if (bSpellCreatesPuddles)
+	{
+		FActorSpawnParameters SpawnInfo;
+		SpawnInfo.Owner = GetOwner();
+		SpawnInfo.Instigator = GetInstigator();
+		SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		
+		AActor* Puddle = GetWorld()->SpawnActor<AActor>(WaterPuddle, HitInfo.ImpactPoint, HitInfo.ImpactPoint.Rotation(), SpawnInfo);
 	}
 	
 	//Creates AOE damage bara om spellen har en AOE komponent :p 
@@ -543,7 +563,7 @@ void ASpell::SaveBaseStats() const
 	SpellUpgrade->BaseSpellLifetime = Lifetime;
 }
 
-void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX)
+void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX, bool bSpawnPuddle)
 {
 	if (Movement)
 	{
@@ -566,7 +586,17 @@ void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpa
 	{
 		AOEComponent->Explode(HitActor);
 	}
-
+	
+	if (bSpawnPuddle)
+	{
+		FActorSpawnParameters SpawnInfo;
+		SpawnInfo.Owner = GetOwner();
+		SpawnInfo.Instigator = GetInstigator();
+		SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		
+		AActor* Puddle = GetWorld()->SpawnActor<AActor>(WaterPuddle, HitInfo.ImpactPoint, HitInfo.ImpactPoint.Rotation(), SpawnInfo);
+	}
+	
 	if (IsValid(ParticleSystem) && ParticleSystem->IsActive())
 	{
 		ParticleSystem->Deactivate();

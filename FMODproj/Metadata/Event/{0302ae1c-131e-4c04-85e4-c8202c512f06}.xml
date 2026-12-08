@@ -200,7 +200,6 @@
 	<object class="MixerBusEffectChain" id="{4a4ba7f6-2936-4b70-be1d-e94707769437}">
 		<relationship name="effects">
 			<destination>{c50c8e08-2558-47d8-9a41-b63aef686b0e}</destination>
-			<destination>{8729d883-48e7-4091-834d-cb3eb069ce35}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{6cd2b0a5-68af-4ebd-aa41-ed2721d5e26e}" />
@@ -224,6 +223,8 @@
 	<object class="MixerBusEffectChain" id="{32508009-4269-41a2-8977-bdddace16744}">
 		<relationship name="effects">
 			<destination>{26c1e109-0957-438a-984c-a30514f5c9f5}</destination>
+			<destination>{815340ba-3b0a-460b-abcf-d7fc9432b7fb}</destination>
+			<destination>{80f184d0-934a-4eaf-a076-ca058b9cf8e1}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{5d2be3bc-3482-4c0f-87e3-cf135b5c4479}" />
@@ -242,29 +243,6 @@
 	</object>
 	<object class="MixerBusPanner" id="{4d002aea-e6fc-475c-b20c-9c214bd415df}" />
 	<object class="MixerBusFader" id="{c50c8e08-2558-47d8-9a41-b63aef686b0e}" />
-	<object class="SFXReverbEffect" id="{8729d883-48e7-4091-834d-cb3eb069ce35}">
-		<property name="decayTime">
-			<value>2900</value>
-		</property>
-		<property name="earlyDelay">
-			<value>15</value>
-		</property>
-		<property name="lateDelay">
-			<value>22</value>
-		</property>
-		<property name="HFDecayRatio">
-			<value>100</value>
-		</property>
-		<property name="highCut">
-			<value>20000</value>
-		</property>
-		<property name="earlyLateMix">
-			<value>59</value>
-		</property>
-		<property name="wetLevel">
-			<value>-11.3000002</value>
-		</property>
-	</object>
 	<object class="AutomationPoint" id="{4439cc0e-e503-4814-bc1e-dba49873d632}">
 		<property name="position">
 			<value>0</value>
@@ -304,6 +282,37 @@
 		</property>
 	</object>
 	<object class="MixerBusFader" id="{26c1e109-0957-438a-984c-a30514f5c9f5}" />
+	<object class="SFXReverbEffect" id="{815340ba-3b0a-460b-abcf-d7fc9432b7fb}">
+		<property name="decayTime">
+			<value>2900</value>
+		</property>
+		<property name="earlyDelay">
+			<value>15</value>
+		</property>
+		<property name="lateDelay">
+			<value>22</value>
+		</property>
+		<property name="HFDecayRatio">
+			<value>100</value>
+		</property>
+		<property name="highCut">
+			<value>20000</value>
+		</property>
+		<property name="earlyLateMix">
+			<value>59</value>
+		</property>
+		<property name="wetLevel">
+			<value>-11.3000002</value>
+		</property>
+	</object>
+	<object class="FlangerEffect" id="{80f184d0-934a-4eaf-a076-ca058b9cf8e1}">
+		<property name="rate">
+			<value>0.0249999985</value>
+		</property>
+		<property name="delay">
+			<value>0.0560000017</value>
+		</property>
+	</object>
 	<object class="AutomationPoint" id="{58078e2c-d215-4193-9b64-c302f0755fdf}">
 		<property name="position">
 			<value>0</value>

@@ -62,7 +62,7 @@
 	</object>
 	<object class="EventAutomatableProperties" id="{0f571446-66d2-4b01-a0cd-4b2aa63cd351}">
 		<property name="maximumDistance">
-			<value>30</value>
+			<value>35</value>
 		</property>
 	</object>
 	<object class="MarkerTrack" id="{14ec20ab-4356-4119-acdf-be57b4ed3250}" />
@@ -91,7 +91,7 @@
 	</object>
 	<object class="EventMixerMaster" id="{930ea16b-93cb-40b4-820d-446cf9cac91b}">
 		<property name="volume">
-			<value>-5</value>
+			<value>-6.5</value>
 		</property>
 		<relationship name="effectChain">
 			<destination>{56691b71-0992-4564-90c2-2b6d54baf5bc}</destination>

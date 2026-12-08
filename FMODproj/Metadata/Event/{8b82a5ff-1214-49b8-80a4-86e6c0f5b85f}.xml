@@ -165,7 +165,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{8aff84db-a750-460a-a1a7-390b1eaeb669}">
 		<property name="volume">
-			<value>-10</value>
+			<value>-7.5</value>
 		</property>
 		<property name="name">
 			<value>Audio 2</value>
@@ -203,7 +203,6 @@
 	<object class="MixerBusEffectChain" id="{bfd69101-7f47-4a59-bdf5-89d2a87d7bd5}">
 		<relationship name="effects">
 			<destination>{6e1174f2-be18-45b1-945e-f208c79328d2}</destination>
-			<destination>{18f8121b-e5fc-4610-af82-2cc66543bfc7}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{1a13226a-e646-4e7d-b924-404efb2239da}" />
@@ -227,6 +226,7 @@
 	<object class="MixerBusEffectChain" id="{621475f8-fc6d-45ff-9383-f26e9b0226a2}">
 		<relationship name="effects">
 			<destination>{0f73f159-5afd-4e39-b48b-0e2db6f8f74b}</destination>
+			<destination>{a15961b3-2bd3-4e57-b6d4-d61978379e59}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{08dd1e6e-bf7c-4801-abda-e5d0b3e68998}" />
@@ -245,29 +245,6 @@
 	</object>
 	<object class="MixerBusPanner" id="{da2e37f2-e40a-4c00-8eac-9649b989b547}" />
 	<object class="MixerBusFader" id="{6e1174f2-be18-45b1-945e-f208c79328d2}" />
-	<object class="SFXReverbEffect" id="{18f8121b-e5fc-4610-af82-2cc66543bfc7}">
-		<property name="decayTime">
-			<value>2900</value>
-		</property>
-		<property name="earlyDelay">
-			<value>15</value>
-		</property>
-		<property name="lateDelay">
-			<value>22</value>
-		</property>
-		<property name="HFDecayRatio">
-			<value>100</value>
-		</property>
-		<property name="highCut">
-			<value>20000</value>
-		</property>
-		<property name="earlyLateMix">
-			<value>59</value>
-		</property>
-		<property name="wetLevel">
-			<value>-11.3000002</value>
-		</property>
-	</object>
 	<object class="AutomationPoint" id="{c6c50b62-877e-424e-9745-55d60ac64f3e}">
 		<property name="position">
 			<value>0.050000000000000003</value>
@@ -307,6 +284,29 @@
 		</property>
 	</object>
 	<object class="MixerBusFader" id="{0f73f159-5afd-4e39-b48b-0e2db6f8f74b}" />
+	<object class="SFXReverbEffect" id="{a15961b3-2bd3-4e57-b6d4-d61978379e59}">
+		<property name="decayTime">
+			<value>2900</value>
+		</property>
+		<property name="earlyDelay">
+			<value>15</value>
+		</property>
+		<property name="lateDelay">
+			<value>22</value>
+		</property>
+		<property name="HFDecayRatio">
+			<value>100</value>
+		</property>
+		<property name="highCut">
+			<value>20000</value>
+		</property>
+		<property name="earlyLateMix">
+			<value>59</value>
+		</property>
+		<property name="wetLevel">
+			<value>-11.3000002</value>
+		</property>
+	</object>
 	<object class="AutomationPoint" id="{03c4896f-aaf9-46c3-86ea-7117d7229699}">
 		<property name="position">
 			<value>0</value>

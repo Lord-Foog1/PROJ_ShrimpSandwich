@@ -282,6 +282,10 @@ void UStatusEffectComponent::OnRep_IsPoisoned()
 	OnPoisonChanged.Broadcast(bIsPoisoned);
 }
 
+void UStatusEffectComponent::OnRep_Knockback()
+{
+}
+
 //Vind: knockback från träffpunkten + lite uppåt 
 void UStatusEffectComponent::ApplyKnockback(AActor* DamageCauser, float Strength)
 {

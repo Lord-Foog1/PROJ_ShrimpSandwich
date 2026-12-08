@@ -200,7 +200,7 @@
 	</object>
 	<object class="SFXReverbEffect" id="{f2aeac46-e241-4827-876c-58c496e66044}">
 		<property name="decayTime">
-			<value>2300</value>
+			<value>4700</value>
 		</property>
 	</object>
 </objects>

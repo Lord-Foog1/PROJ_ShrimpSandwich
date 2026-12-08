@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{ebca570c-c282-4886-9f11-cc5d8e1d5d0f}">
+		<property name="assetPath">
+			<value>Creatures, Monster, Flying Spaghetti Monster, Voice 06 SND8906 S02 - Pitch 155_0.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>0.43562499999999998</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3815178179</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{8f198e09-5de0-4f49-a194-e32d8e6495b3}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{8f198e09-5de0-4f49-a194-e32d8e6495b3}">
+		<relationship name="assetMarkers">
+			<destination>{55137264-2eb9-4fbc-9a17-8b19bc001722}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{55137264-2eb9-4fbc-9a17-8b19bc001722}">
+		<property name="name" />
+	</object>
+</objects>

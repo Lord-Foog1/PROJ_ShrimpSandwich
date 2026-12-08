@@ -2,13 +2,13 @@
 <objects serializationModel="Studio.02.04.00">
 	<object class="Event" id="{c53bbb8c-8720-427a-919d-347b0b74955b}">
 		<property name="name">
-			<value>Amb_RoomSwapping</value>
+			<value>RoomSwapping</value>
 		</property>
 		<property name="outputFormat">
 			<value>2</value>
 		</property>
 		<relationship name="folder">
-			<destination>{32f919ac-4cbc-4650-ab35-70804ed7653f}</destination>
+			<destination>{1e5e55d2-5ae1-4016-90ca-93999c72b78b}</destination>
 		</relationship>
 		<relationship name="mixer">
 			<destination>{3857b75a-431f-472b-a942-2f375772409f}</destination>
@@ -214,10 +214,10 @@
 	<object class="MixerBusFader" id="{3aae384a-a1c2-4f25-8dff-6059002ff1ce}" />
 	<object class="MultibandEqEffect" id="{883ba53c-5cbb-420e-8ac2-f565f0a592ff}">
 		<property name="frequencyA">
-			<value>2030.62256</value>
+			<value>11816.1611</value>
 		</property>
 		<property name="qualityA">
-			<value>0.393034458</value>
+			<value>0.581413805</value>
 		</property>
 	</object>
 	<object class="SpatialiserEffect" id="{68f596fc-760e-4458-b485-e095a3494204}">

@@ -10,6 +10,7 @@
 #include "Spell.generated.h"
 
 class UProjectileMovementComponent;
+class UAoeEffectComponent;
 
 UCLASS()
 class PROJ_SHRIMPSANDWICH_API ASpell : public AActor
@@ -55,6 +56,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	UProjectileMovementComponent* GetMovement() const { return Movement; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	UAoeEffectComponent* GetAOE() const { return AOEComponent; }
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	void SetLifetime(const float NewLifetime) { Lifetime = NewLifetime; }
@@ -125,7 +129,7 @@ public:
 	void SaveBaseStats() const;
 	
 	UFUNCTION()
-	void ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX = true);
+	void ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX = true, bool bSpawnPuddle = false);
 	
 	UFUNCTION(BlueprintCallable, Category = "Collision", Meta = (bIgnoreSelf = "true", WorldContext = "WorldContextObject", AutoCreateRefTerm = "ActorsToIgnore", DisplayName = "Multi Cone Trace By Channel", AdvancedDisplay = "TraceColor, TraceHitColor, DrawTime", Keywords = "sweep"))
 	static bool ConeTraceMulti(const UObject* WorldContextObject, const FVector Start, const FRotator Direction, float ConeHeight, float ConeHalfAngle, ETraceTypeQuery TraceChannel, bool bTraceComplex, const TArray<AActor*>& ActorsToIgnore, EDrawDebugTrace::Type DrawDebugType, TArray<FHitResult>& OutHits, bool bIgnoreSelf, FLinearColor TraceColor = FLinearColor::Red, FLinearColor TraceHitColor = FLinearColor::Green, float DrawTime = 5.0f);
@@ -224,7 +228,14 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_Knockback, VisibleAnywhere, Category = "Spell|Knockback", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	float KnockbackUp = 0.f;
 	
-#pragma endregion KNOCKBACK	
+#pragma endregion KNOCKBACK
+	
+#pragma region WATER
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Water", meta = (AllowPrivateAccess))
+	TSubclassOf<class AActor> WaterPuddle;
+	
+#pragma endregion WATER	
 	
 #pragma endregion STATS
 	
@@ -243,10 +254,10 @@ private:
 	class USphereComponent* Collider;
 	
 	UPROPERTY()
-	class UProjectileMovementComponent* Movement;
+	UProjectileMovementComponent* Movement;
 	
 	UPROPERTY()
-	class UAoeEffectComponent* AOEComponent;
+	UAoeEffectComponent* AOEComponent;
 	
 	UPROPERTY()
 	USpellUpgradeComponent* SpellUpgrade;

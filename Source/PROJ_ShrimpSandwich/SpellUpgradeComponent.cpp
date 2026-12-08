@@ -2,6 +2,8 @@
 
 
 #include "SpellUpgradeComponent.h"
+
+#include "AoeEffectComponent.h"
 #include "UpgradeManager.h"
 #include "Spell.h"
 #include "GameFramework/ProjectileMovementComponent.h"
@@ -57,6 +59,10 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, bStrongerKnockback);
 	DOREPLIFETIME(USpellUpgradeComponent, KnockbackModifiedForce);
 	DOREPLIFETIME(USpellUpgradeComponent, KnockbackModifiedUp);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bGreaterWaterExplosion);
+	DOREPLIFETIME(USpellUpgradeComponent, bWaterPuddle);
+	DOREPLIFETIME(USpellUpgradeComponent, WaterExplosionRadius);
 }
 
 
@@ -124,6 +130,13 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			KnockbackModifiedForce += 133.f;
 			KnockbackModifiedUp += 50.f;
 			break;
+		case ESpellBehaviourUpgrade::WaterExplosion:
+			if (!bGreaterWaterExplosion)
+			{
+				TargetActivator = &bGreaterWaterExplosion;
+			}
+			WaterExplosionRadius += 16.f;
+			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A First Tier Or Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
 			break;
@@ -161,6 +174,9 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			break;
 		case ESpellBehaviourUpgrade::Piercing:
 			PierceAmount += 1;
+			break;
+		case ESpellBehaviourUpgrade::WaterExplosion:
+			TargetActivator = &bWaterPuddle;
 			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Second Tier Or Does Not Exist On '%s's Second Tier"), *GetNameSafe(GetOwner()));
@@ -213,6 +229,11 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 		if (bStrongerKnockback)
 		{
 			Spell->SetKnockback(KnockbackModifiedForce, KnockbackModifiedUp);
+		}
+		
+		if (bGreaterWaterExplosion)
+		{
+			Spell->GetAOE()->SetExplosionRadius(WaterExplosionRadius);
 		}
 	}
 
@@ -270,6 +291,10 @@ void USpellUpgradeComponent::OnRep_Ricochet()
 }
 
 void USpellUpgradeComponent::OnRep_Knockback()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Water()
 {
 }
 

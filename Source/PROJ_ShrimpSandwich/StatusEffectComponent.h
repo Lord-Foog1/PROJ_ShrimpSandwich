@@ -137,7 +137,7 @@ protected:
 	
 
 private:
-	//En funktion per effekt (start och slut) 
+	//En funktion per effekt (start och slut)
 	void StartBurn(AController* InstigatorController, AActor* DamageCauser, float Strength);
 	void BurnTick();
 	void StopBurn();
@@ -145,7 +145,9 @@ private:
 	void StartSlippery();
 	void StopSlippery();
 
+	UFUNCTION(BlueprintCallable, Category = "Status|Slow")
 	void StartSlow();
+	UFUNCTION(BlueprintCallable, Category = "Status|Slow")
 	void StopSlow();
 
 	void StartStop();

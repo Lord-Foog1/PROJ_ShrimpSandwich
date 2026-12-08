@@ -54,6 +54,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
 	void OnRep_Knockback();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Water();
 
 #pragma region MODIFIERS
 	
@@ -163,7 +166,20 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Knockback, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Knockback")
 	float KnockbackModifiedUp = 300.f;
 	
-#pragma endregion KNOCKBACK	
+#pragma endregion KNOCKBACK
+	
+#pragma region WATER_EXPLOSION
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	bool bGreaterWaterExplosion = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	float WaterExplosionRadius = 48.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	bool bWaterPuddle = false;
+	
+#pragma endregion WATER_EXPLOSION	
 	
 #pragma endregion MODIFIERS	
 	

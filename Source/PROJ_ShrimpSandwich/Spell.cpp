@@ -146,13 +146,6 @@ void ASpell::BeginPlay()
 		}
 	}
 
-	// Set Niagara lifetime and expiration timer AFTER upgrades have modified Lifetime
-	if (IsValid(ParticleSystem))
-	{
-		ParticleSystem->OnSystemFinished.AddDynamic(this, &ASpell::DestroyAfterParticles);
-		ParticleSystem->SetNiagaraVariableFloat("User_Lifetime", Lifetime);
-	}
-
 	FTimerHandle ParticleTimerHandle;
 	TWeakObjectPtr<ASpell> WeakThis = this;
 	TWeakObjectPtr<UNiagaraComponent> WeakParticleSystem = ParticleSystem;
@@ -341,12 +334,41 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	
 	if (IsValid(HitActor) && HitActor == ActorSplitFrom) return;
 	
+	bool bSpellCanBounce = false;
+	bool bSpellCanRicochet = false;
+	bool bSpellCreatesPuddles = false;
+
+	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
+	{
+		if (const USpellUpgradeComponent* PlayerSpellUpgrade = Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent())
+		{
+			bSpellCanBounce = PlayerSpellUpgrade->bCanBounce;
+			
+			bSpellCreatesPuddles = PlayerSpellUpgrade->bWaterPuddle;
+
+			if (PlayerSpellUpgrade->bDamagePerBounce)
+			{
+				DamageAmount = DamageAmount * PlayerSpellUpgrade->DamageBounceModifier;
+			}
+			
+			if (PlayerSpellUpgrade->bCanBounce && PlayerSpellUpgrade->BounceAmount <= BouncedAmount)
+			{
+				bSpellCanBounce = false;
+			}
+			
+			if (PlayerSpellUpgrade->bCanRicochet && PlayerSpellUpgrade->bCanPierce && TimesRicocheted < PlayerSpellUpgrade->RicochetAmount)
+			{
+				bSpellCanRicochet = true;
+			}
+		}
+	}
+	
 	const bool bIsEnemy = HitActor && HitActor->IsA<ABaseEnemy>();
 	const bool bIsPlayerSpell = IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>();
 
 	if (bIsPlayerSpell && !bIsEnemy && !Movement->bShouldBounce)
 	{
-		ConsumeSpell(HitActor, HitInfo, true);
+		ConsumeSpell(HitActor, HitInfo, true, bSpellCreatesPuddles);
 		return;
 	}
 	
@@ -372,37 +394,21 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 			}
 		}
 	}
-	
-	bool bSpellCanBounce = false;
-	bool bSpellCanRicochet = false;
-
-	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
-	{
-		if (const USpellUpgradeComponent* PlayerSpellUpgrade = Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent())
-		{
-			bSpellCanBounce = PlayerSpellUpgrade->bCanBounce;
-
-			if (PlayerSpellUpgrade->bDamagePerBounce)
-			{
-				DamageAmount = DamageAmount * PlayerSpellUpgrade->DamageBounceModifier;
-			}
-			
-			if (PlayerSpellUpgrade->bCanBounce && PlayerSpellUpgrade->BounceAmount <= BouncedAmount)
-			{
-				bSpellCanBounce = false;
-			}
-			
-			if (PlayerSpellUpgrade->bCanRicochet && PlayerSpellUpgrade->bCanPierce && TimesRicocheted < PlayerSpellUpgrade->RicochetAmount)
-			{
-				bSpellCanRicochet = true;
-			}
-		}
-	}
 
 	// Create the impact VFX
 	if (SpellImpactSystem && !bSpellCanBounce)
 	{
 		CreateExplosionParticles(HitInfo);
+	}
+	
+	if (bSpellCreatesPuddles)
+	{
+		FActorSpawnParameters SpawnInfo;
+		SpawnInfo.Owner = GetOwner();
+		SpawnInfo.Instigator = GetInstigator();
+		SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		
+		AActor* Puddle = GetWorld()->SpawnActor<AActor>(WaterPuddle, HitInfo.ImpactPoint, HitInfo.ImpactPoint.Rotation(), SpawnInfo);
 	}
 	
 	//Creates AOE damage bara om spellen har en AOE komponent :p 
@@ -557,7 +563,7 @@ void ASpell::SaveBaseStats() const
 	SpellUpgrade->BaseSpellLifetime = Lifetime;
 }
 
-void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX)
+void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX, bool bSpawnPuddle)
 {
 	if (Movement)
 	{
@@ -580,7 +586,17 @@ void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpa
 	{
 		AOEComponent->Explode(HitActor);
 	}
-
+	
+	if (bSpawnPuddle)
+	{
+		FActorSpawnParameters SpawnInfo;
+		SpawnInfo.Owner = GetOwner();
+		SpawnInfo.Instigator = GetInstigator();
+		SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		
+		AActor* Puddle = GetWorld()->SpawnActor<AActor>(WaterPuddle, HitInfo.ImpactPoint, HitInfo.ImpactPoint.Rotation(), SpawnInfo);
+	}
+	
 	if (IsValid(ParticleSystem) && ParticleSystem->IsActive())
 	{
 		ParticleSystem->Deactivate();

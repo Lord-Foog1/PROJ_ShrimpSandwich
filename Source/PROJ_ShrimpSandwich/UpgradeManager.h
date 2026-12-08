@@ -37,14 +37,15 @@ enum class EUpgradeModifierType : uint8
 UENUM(BlueprintType)
 enum class ESpellBehaviourUpgrade : uint8
 {
-	None			UMETA(DisplayName = "None"),
-	Bounce			UMETA(DisplayName = "Bounce"),
-	Homing			UMETA(DisplayName = "Homing"),
-	Ricochet		UMETA(DisplayName = "Ricochet"),
-	SplitRicochet	UMETA(DisplayName = "Split Ricochet"),
-	Piercing		UMETA(DisplayName = "Piercing"),
-	AfterEffect		UMETA(DisplayName = "After Effect"),
-	Knockback		UMETA(DisplayName = "Knockback"),
+	None				UMETA(DisplayName = "None"),
+	Bounce				UMETA(DisplayName = "Bounce"),
+	Homing				UMETA(DisplayName = "Homing"),
+	Ricochet			UMETA(DisplayName = "Ricochet"),
+	SplitRicochet		UMETA(DisplayName = "Split Ricochet"),
+	Piercing			UMETA(DisplayName = "Piercing"),
+	Knockback			UMETA(DisplayName = "Knockback"),
+	WaterExplosion		UMETA(DisplayName = "Water Explosion"),
+	FireExplosion		UMETA(DisplayName = "Fire Explosion"),
 };
 
 UENUM(BlueprintType)

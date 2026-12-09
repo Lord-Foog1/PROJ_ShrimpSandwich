@@ -22,6 +22,8 @@ public:
 	
 	UFUNCTION(BlueprintCallable)
 	void DeloadLayout();
+	
+	void LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad);
 
 private:
 	TMap<TSoftObjectPtr<UWorld>, int>* AllLayoutsWeighted;
@@ -30,11 +32,15 @@ private:
 	UPROPERTY()
 	ULevelStreamingDynamic* CurrentStreamingLevel = nullptr;
 	
-	TSoftObjectPtr<UWorld> ChooseNewLayout();
+	UPROPERTY()
+	TSoftObjectPtr<UWorld> NewLayoutToLoad;
 	
 	UFUNCTION()
 	void SetupRun();
-	void LoadLayout();
+	
+	void ChooseLayout();
+	
+	TSoftObjectPtr<UWorld> DecideNewLayout();
 	
 	UFUNCTION()
 	void AttachToRoot();
@@ -54,4 +60,6 @@ private:
 	FVector StartLocation;
 	FVector EndLocation;
 	float MoveAlpha;
+	
+	int LayoutInstanceCounter = 0;
 };

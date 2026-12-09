@@ -68,6 +68,7 @@ void UAoeEffectComponent::Explode(AActor* HitActor)
 	
 	ExplosionCollider->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 
+	// Show size of explosion
 // #if WITH_EDITOR	
 // 	DrawDebugSphere(
 // 		GetWorld(),

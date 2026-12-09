@@ -48,6 +48,8 @@ public:
 	
 	UPROPERTY(BlueprintAssignable, Category = "Status")
 	FOnPoisonChanged OnPoisonChanged; 
+	
+	void StartSlippery();
 
 protected:
 	
@@ -141,8 +143,7 @@ private:
 	void StartBurn(AController* InstigatorController, AActor* DamageCauser, float Strength);
 	void BurnTick();
 	void StopBurn();
-
-	void StartSlippery();
+	
 	void StopSlippery();
 
 	UFUNCTION(BlueprintCallable, Category = "Status|Slow")

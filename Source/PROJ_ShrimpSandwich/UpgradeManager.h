@@ -45,6 +45,7 @@ enum class ESpellBehaviourUpgrade : uint8
 	Piercing			UMETA(DisplayName = "Piercing"),
 	Knockback			UMETA(DisplayName = "Knockback"),
 	WaterExplosion		UMETA(DisplayName = "Water Explosion"),
+	Shield				UMETA(DisplayName = "Shield"),
 	FireExplosion		UMETA(DisplayName = "Fire Explosion"),
 };
 

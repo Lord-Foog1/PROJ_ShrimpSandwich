@@ -92,6 +92,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	void SetKnockback(float Force, float Up) { KnockbackForce = Force; KnockbackUp = Up; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	void SetBlockAmount(float NewBlockAmount) { BlockAmount = NewBlockAmount; }
 
 #pragma endregion GETTER_SETTER	
 
@@ -139,6 +142,9 @@ public:
 	
 	UFUNCTION()
 	AActor* FindClosestRicochetTarget(AActor* HitActor);
+	
+	UFUNCTION(NetMulticast, Unreliable)
+	void Multicast_SpawnImpactEffects(const FVector_NetQuantize& ImpactPoint, const FVector_NetQuantizeNormal& ImpactNormal);
 	
 private:
 	
@@ -236,6 +242,13 @@ private:
 	TSubclassOf<AActor> WaterPuddle;
 	
 #pragma endregion WATER	
+	
+#pragma region SHIELD
+	
+	UPROPERTY(Replicated, EditAnywhere, Category = "Spell|Modifiers|Shield", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	int BlockAmount = 0;
+
+#pragma endregion SHIELD	
 	
 #pragma endregion STATS
 	

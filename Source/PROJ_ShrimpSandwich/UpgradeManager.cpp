@@ -4,16 +4,15 @@
 #include "UpgradeManager.h"
 
 #include "MyCharacter.h"
-#include "Spell.h"
 
 void UUpgradeManager::UpgradeBaseStat(EUpgradeModifierType StatToUpgrade, float DeltaValue, AMyCharacter* TargetCharacter)
 {
-	if (!TargetCharacter)
+	if (!IsValid(TargetCharacter))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UpgradeBaseStat: TargetCharacter is null."));
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeBaseStat: TargetCharacter is invalid."));
 		return;
 	}
-	
+
 	if (StatToUpgrade == EUpgradeModifierType::None)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("UpgradeBaseStat: StatToUpgrade is None."));
@@ -24,7 +23,7 @@ void UUpgradeManager::UpgradeBaseStat(EUpgradeModifierType StatToUpgrade, float 
 	{
 		TargetCharacter->ApplyUpgradeStat(StatToUpgrade, DeltaValue);
 	}
-	else
+	else if (TargetCharacter->IsLocallyControlled())
 	{
 		TargetCharacter->Server_UpgradeStat(StatToUpgrade, DeltaValue);
 	}
@@ -32,28 +31,29 @@ void UUpgradeManager::UpgradeBaseStat(EUpgradeModifierType StatToUpgrade, float 
 
 void UUpgradeManager::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade, AMyCharacter* TargetCharacter)
 {
-	if (!TargetCharacter)
+	if (!IsValid(TargetCharacter))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellStat: TargetCharacter is null."));
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellBehaviour: TargetCharacter is invalid."));
 		return;
 	}
-	
+
 	if (TierToUpgrade == EUpgradeTier::None)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellStat: TierToUpgrade is None."));
-	}
-	
-	if (BehaviourToUpgrade == ESpellBehaviourUpgrade::None)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellStat: BehaviourToUpgrade is null."));
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellBehaviour: TierToUpgrade is None."));
 		return;
 	}
-	
+
+	if (BehaviourToUpgrade == ESpellBehaviourUpgrade::None)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("UpgradeSpellBehaviour: BehaviourToUpgrade is None."));
+		return;
+	}
+
 	if (TargetCharacter->HasAuthority())
 	{
 		TargetCharacter->UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
 	}
-	else
+	else if (TargetCharacter->IsLocallyControlled())
 	{
 		TargetCharacter->Server_UpgradeSpellBehaviour(BehaviourToUpgrade, TierToUpgrade);
 	}

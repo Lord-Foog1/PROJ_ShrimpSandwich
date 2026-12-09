@@ -179,6 +179,9 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Water, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
 	bool bWaterPuddle = false;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Water")
+	TSubclassOf<AActor> WaterPuddleClass;
+	
 #pragma endregion WATER_EXPLOSION	
 	
 #pragma endregion MODIFIERS	

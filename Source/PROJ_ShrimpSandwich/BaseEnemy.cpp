@@ -34,12 +34,25 @@ void ABaseEnemy::BeginPlay()
 	}
 }
 
+//Körs precis innan fienden försvinner, dog den aldrig (t.ex ramlade ur banan)? Säg till spawnern ändå
+void ABaseEnemy::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (HasAuthority() && !bIsDead && EndPlayReason == EEndPlayReason::Destroyed)
+	{
+		bIsDead = true;
+		OnEnemyDied.Broadcast(this);
+	}
+	
+	Super::EndPlay(EndPlayReason);
+}
+
 void ABaseEnemy::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	
 	DOREPLIFETIME(ABaseEnemy, Health);
 	DOREPLIFETIME(ABaseEnemy, bIsDead);
+	DOREPLIFETIME(ABaseEnemy, MaxHealth);
 }
 
 float ABaseEnemy::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, 
@@ -89,6 +102,9 @@ void ABaseEnemy::Die()
 	bIsDead = true;
 	OnRep_IsDead(); 
 	
+	//Säg till alla som lyssnar att enemyn dog (spawner, bigslime)
+	OnEnemyDied.Broadcast(this);
+	
 	if (AAIController* AIController = Cast<AAIController>(GetController()))
 	{
 		if (UBrainComponent* Brain = AIController->GetBrainComponent())
@@ -118,4 +134,16 @@ void ABaseEnemy::OnRep_IsDead()
 	OnDeath();
 }
 
+//Ändrar max liv och nuvarande liv (bara server), Används av Big slime
+void ABaseEnemy::SetHealthScale(float MaxHealthMultiplier, float HealthPercent)
+{
+	if (!HasAuthority() || bIsDead)
+	{
+		return;
+	}
+	
+	MaxHealth = MaxHealth * FMath::Max(MaxHealthMultiplier, 0.01f);
+	Health = MaxHealth * FMath::Clamp(HealthPercent, 0.01f, 1.f);
+	OnRep_Health();
+}
 

@@ -6,6 +6,10 @@
 #include "GameFramework/Character.h"
 #include "BaseEnemy.generated.h"
 
+class ABaseEnemy;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyDied, ABaseEnemy*, DeadEnemy);
+
 UCLASS()
 class PROJ_SHRIMPSANDWICH_API ABaseEnemy : public ACharacter
 {
@@ -28,11 +32,21 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Enemy") 
 	float GetAttackDamage() const { return AttackDamage; }
 	
+	UPROPERTY(BlueprintAssignable, Category = "Enemy")
+	FOnEnemyDied OnEnemyDied;
+	
+	//Ändrar livet efter spawn (bara server), Big slime: 3x liv, rebound Big slime: lägre HealthPercent
+	UFUNCTION(BlueprintCallable, Category = "Enemy")
+	void SetHealthScale(float MaxHealthMultiplier, float HealthPercent = 1.f);
+	
+	
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	//Om fienden försvinner utan att ha dött så räknas den som död ändå
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Stats")
+	UPROPERTY(Replicated, EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Stats")
 	float MaxHealth = 50.f;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Stats")

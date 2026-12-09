@@ -173,7 +173,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{6df1508f-18c4-4281-847b-3edc6aa409bc}">
 		<property name="volume">
-			<value>-24.5</value>
+			<value>-27</value>
 		</property>
 		<property name="name">
 			<value>Audio 2</value>
@@ -198,13 +198,16 @@
 		<property name="pitch">
 			<value>-13.5</value>
 		</property>
+		<relationship name="fadeInCurve">
+			<destination>{df212516-1b98-4552-8ba8-5bb30a02b31c}</destination>
+		</relationship>
 		<relationship name="audioFile">
 			<destination>{2a2c5874-3d4f-40e9-9d5f-f64573804375}</destination>
 		</relationship>
 	</object>
 	<object class="EventMixerGroup" id="{db5021fc-fb30-405e-b1f4-d4f42e68de66}">
 		<property name="volume">
-			<value>-8.5</value>
+			<value>-11.5</value>
 		</property>
 		<property name="name">
 			<value>Audio 3</value>
@@ -256,6 +259,14 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{9463f3f1-c517-471e-b200-5b4ccb0416a3}" />
+	<object class="FadeCurve" id="{df212516-1b98-4552-8ba8-5bb30a02b31c}">
+		<relationship name="startPoint">
+			<destination>{40cd3fbc-cebb-4d0a-8af2-510368092d4b}</destination>
+		</relationship>
+		<relationship name="endPoint">
+			<destination>{67641b14-e899-4a47-8f21-295cd8892a52}</destination>
+		</relationship>
+	</object>
 	<object class="MixerBusEffectChain" id="{a3f5ee1b-cb70-48f1-a4c5-f7517519528c}">
 		<relationship name="effects">
 			<destination>{27d6df36-66fb-47bf-9292-b12d591bf375}</destination>
@@ -315,6 +326,25 @@
 		</property>
 		<property name="minimumExtent">
 			<value>64</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{40cd3fbc-cebb-4d0a-8af2-510368092d4b}">
+		<property name="position">
+			<value>1</value>
+		</property>
+		<property name="value">
+			<value>0</value>
+		</property>
+		<property name="curveShape">
+			<value>-0.156165123</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{67641b14-e899-4a47-8f21-295cd8892a52}">
+		<property name="position">
+			<value>8</value>
+		</property>
+		<property name="value">
+			<value>1</value>
 		</property>
 	</object>
 	<object class="MixerBusFader" id="{27d6df36-66fb-47bf-9292-b12d591bf375}" />

@@ -121,7 +121,7 @@
 			<value>0.90000000000000002</value>
 		</property>
 		<property name="pitch">
-			<value>-3.4000001</value>
+			<value>-4.5</value>
 		</property>
 		<relationship name="fadeOutCurve">
 			<destination>{5d6adcae-87d1-4bbe-93d2-c152ad26991e}</destination>
@@ -149,13 +149,13 @@
 	</object>
 	<object class="SingleSound" id="{01ea4ef9-3d5c-49b0-834a-d017ef3063d6}">
 		<property name="length">
-			<value>0.32000000000000001</value>
+			<value>0.34000000000000002</value>
 		</property>
 		<property name="timelockedOffset">
 			<value>0.015422108254079409</value>
 		</property>
 		<property name="pitch">
-			<value>-8.5</value>
+			<value>-1.60000002</value>
 		</property>
 		<relationship name="fadeInCurve">
 			<destination>{d10dc1d6-7ef4-4577-9358-3ec0d54432c4}</destination>
@@ -230,6 +230,7 @@
 	<object class="MixerBusEffectChain" id="{b2787ec6-489a-4854-a539-36a473b06d04}">
 		<relationship name="effects">
 			<destination>{24289131-aedb-4e91-a572-e79f0fbd5a9d}</destination>
+			<destination>{586512f1-3a86-4123-8864-d6368d2964fe}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{3bff58af-2307-4e39-886e-c264a3c38280}" />
@@ -286,7 +287,7 @@
 			<value>1</value>
 		</property>
 		<property name="curveShape">
-			<value>-0.21948126</value>
+			<value>-0.30825147</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{40cfea4d-4192-4c5f-8751-6e3b388c1bae}">
@@ -325,24 +326,29 @@
 	</object>
 	<object class="AutomationPoint" id="{202184cd-1bab-4f7b-afd7-3122f5c80df1}">
 		<property name="position">
-			<value>0.01</value>
+			<value>0.030000000000000027</value>
 		</property>
 		<property name="value">
 			<value>1</value>
 		</property>
 		<property name="curveShape">
-			<value>-0.0673954263</value>
+			<value>-0.173482686</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{07854f87-75ce-4a05-9889-e959ad6911e0}">
 		<property name="position">
-			<value>0.32000000000000001</value>
+			<value>0.34000000000000002</value>
 		</property>
 		<property name="value">
 			<value>0</value>
 		</property>
 	</object>
 	<object class="MixerBusFader" id="{24289131-aedb-4e91-a572-e79f0fbd5a9d}" />
+	<object class="ThreeEQEffect" id="{586512f1-3a86-4123-8864-d6368d2964fe}">
+		<property name="highGain">
+			<value>-4</value>
+		</property>
+	</object>
 	<object class="Automator" id="{2666b280-792a-4329-924e-002de5edf6ac}">
 		<property name="nameOfPropertyBeingAutomated">
 			<value>frequencyA</value>

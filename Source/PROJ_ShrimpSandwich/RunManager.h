@@ -22,6 +22,8 @@ public:
 	
 	UFUNCTION(BlueprintCallable)
 	void DeloadLayout();
+	
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 
 private:
 	TMap<TSoftObjectPtr<UWorld>, int>* AllLayoutsWeighted;
@@ -30,10 +32,19 @@ private:
 	UPROPERTY()
 	ULevelStreamingDynamic* CurrentStreamingLevel = nullptr;
 	
-	TSoftObjectPtr<UWorld> ChooseNewLayout();
+	UPROPERTY(ReplicatedUsing = OnRep_ChooseLayout)
+	TSoftObjectPtr<UWorld> NewLayoutToLoad;
 	
 	UFUNCTION()
 	void SetupRun();
+	
+	void ChooseLayout();
+	
+	UFUNCTION()
+	void OnRep_ChooseLayout();
+	
+	TSoftObjectPtr<UWorld> DecideNewLayout();
+	
 	void LoadLayout();
 	
 	UFUNCTION()

@@ -5,6 +5,8 @@
 
 #include "GameManager.h"
 #include "Engine/LevelStreamingDynamic.h"
+#include "Kismet/GameplayStatics.h"
+#include "Net/UnrealNetwork.h"
 
 void URunManager::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -17,7 +19,27 @@ void URunManager::Initialize(FSubsystemCollectionBase& Collection)
 	AllLayoutsWeighted = &ArenaConfig->AllLayoutsWeighted;
 }
 
-TSoftObjectPtr<UWorld> URunManager::ChooseNewLayout()
+void URunManager::SetupRun()
+{
+	AvailableLayoutsWeighted = *AllLayoutsWeighted;
+	ChooseLayout();
+}
+
+void URunManager::ChooseLayout()
+{
+	if (UGameplayStatics::GetPlayerController(GetWorld(), 0)->HasAuthority())
+	{
+		NewLayoutToLoad = DecideNewLayout();
+		LoadLayout();
+	}
+}
+
+void URunManager::OnRep_ChooseLayout()
+{
+	LoadLayout();
+}
+
+TSoftObjectPtr<UWorld> URunManager::DecideNewLayout()
 {
 	double TotalWeight = 0.0f;
 	
@@ -50,16 +72,8 @@ TSoftObjectPtr<UWorld> URunManager::ChooseNewLayout()
 	return *AvailableLayoutsWeighted.FindKey(1);
 }
 
-void URunManager::SetupRun()
-{
-	AvailableLayoutsWeighted = *AllLayoutsWeighted;
-	LoadLayout();
-}
-
 void URunManager::LoadLayout()
 {
-	TSoftObjectPtr<UWorld> NewLayoutToLoad = ChooseNewLayout();
-	
 	if (NewLayoutToLoad.IsNull())
 	{
 		UE_LOG(LogTemp, Warning, TEXT("NO LEVEL"));
@@ -161,7 +175,7 @@ void URunManager::MoveLayout()
 	
 			CurrentStreamingLevel = nullptr;
 	
-			LoadLayout();
+			ChooseLayout();
 		}
 	}
 }
@@ -169,6 +183,13 @@ void URunManager::MoveLayout()
 void URunManager::DeloadLayout()
 {
 	StartMove(false);
+}
+
+void URunManager::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	
+	DOREPLIFETIME(URunManager, NewLayoutToLoad);
 }
 
 void URunManager::SetLevelActorsRoot(AActor* Root)

@@ -69,7 +69,7 @@
 			<value>true</value>
 		</property>
 		<property name="dopplerScale">
-			<value>290</value>
+			<value>190</value>
 		</property>
 		<property name="maximumDistance">
 			<value>30</value>
@@ -109,7 +109,7 @@
 	</object>
 	<object class="EventMixerMaster" id="{59f5f1ca-19de-4811-a9ef-853127827216}">
 		<property name="volume">
-			<value>-3.5</value>
+			<value>-6.5</value>
 		</property>
 		<relationship name="modulators">
 			<destination>{145f6c88-8ae6-4dd4-a28f-72746e6d1fab}</destination>
@@ -145,7 +145,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{267c7308-bfac-48d6-89e3-a59ad0fb61cf}">
 		<property name="volume">
-			<value>-10.5</value>
+			<value>-21.5</value>
 		</property>
 		<property name="name">
 			<value>OneShot</value>

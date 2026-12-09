@@ -117,7 +117,10 @@
 	<object class="MixerBusPanner" id="{6eaf1b7a-9d64-4c76-863b-6ab684d9a4f3}" />
 	<object class="SingleSound" id="{e5b2a814-dee6-4814-bf5c-7240ad7dc186}">
 		<property name="length">
-			<value>6.3500000000000005</value>
+			<value>4.7499999999999991</value>
+		</property>
+		<property name="timelockedOffset">
+			<value>1.6000000000000001</value>
 		</property>
 		<relationship name="fadeInCurve">
 			<destination>{9f3bc645-e677-448b-8516-ca6c820c56c9}</destination>
@@ -131,7 +134,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{40198c15-b492-4973-944d-618129889931}">
 		<property name="volume">
-			<value>-2.5</value>
+			<value>-6</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>
@@ -162,7 +165,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{c973f0ec-45f1-42e4-94c8-68dabce7fb06}">
 		<property name="volume">
-			<value>-10</value>
+			<value>-13.5</value>
 		</property>
 		<property name="name">
 			<value>Audio 2</value>
@@ -256,7 +259,7 @@
 	</object>
 	<object class="AutomationPoint" id="{d836480d-9701-4bed-8495-dcab84725512}">
 		<property name="position">
-			<value>0.5</value>
+			<value>0.49999999999999994</value>
 		</property>
 		<property name="value">
 			<value>1</value>
@@ -264,7 +267,7 @@
 	</object>
 	<object class="AutomationPoint" id="{dfe5f87d-5d66-434a-9c4c-616c6e2fc4bd}">
 		<property name="position">
-			<value>3.8500000000000005</value>
+			<value>2.2499999999999991</value>
 		</property>
 		<property name="value">
 			<value>1</value>
@@ -275,7 +278,7 @@
 	</object>
 	<object class="AutomationPoint" id="{710f41e4-1c11-4321-ae0f-6fae5884f61f}">
 		<property name="position">
-			<value>6.3500000000000005</value>
+			<value>4.7499999999999982</value>
 		</property>
 		<property name="value">
 			<value>0</value>
@@ -321,7 +324,7 @@
 			<value>1</value>
 		</property>
 		<property name="curveShape">
-			<value>0.0954073295</value>
+			<value>0.0216069743</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{6e9dabcd-ae74-4277-8c94-ff641d35f6d3}">

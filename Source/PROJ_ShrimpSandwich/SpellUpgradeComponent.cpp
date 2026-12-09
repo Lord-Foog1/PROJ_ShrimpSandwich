@@ -63,6 +63,9 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, bGreaterWaterExplosion);
 	DOREPLIFETIME(USpellUpgradeComponent, bWaterPuddle);
 	DOREPLIFETIME(USpellUpgradeComponent, WaterExplosionRadius);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bGivesPlayersShield);
+	DOREPLIFETIME(USpellUpgradeComponent, ShieldHealth);
 }
 
 
@@ -111,7 +114,6 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			BounceAmount = 1;
 			SpellSpeedValue = 1000.f;
 			SpellLifetimeValue = 30.f;
-			// Arc on shot
 			break;
 		case ESpellBehaviourUpgrade::Homing:
 			TargetActivator = &bCanHome;
@@ -136,6 +138,13 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 				TargetActivator = &bGreaterWaterExplosion;
 			}
 			WaterExplosionRadius += 16.f;
+			break;
+		case ESpellBehaviourUpgrade::Shield:
+			if (!bGivesPlayersShield)
+			{
+				TargetActivator = &bGivesPlayersShield;
+			}
+			ShieldHealth += 3;
 			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A First Tier Or Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
@@ -235,6 +244,11 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 		{
 			Spell->GetAOE()->SetExplosionRadius(WaterExplosionRadius);
 		}
+		
+		if (bGivesPlayersShield)
+		{
+			Spell->SetBlockAmount(ShieldHealth);
+		}
 	}
 
 	if (UProjectileMovementComponent* Move = Spell->GetMovement())
@@ -295,6 +309,10 @@ void USpellUpgradeComponent::OnRep_Knockback()
 }
 
 void USpellUpgradeComponent::OnRep_Water()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Shield()
 {
 }
 

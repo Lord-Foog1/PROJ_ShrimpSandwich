@@ -157,6 +157,7 @@ void AMyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	
 	DOREPLIFETIME(AMyCharacter, Health);
 	DOREPLIFETIME(AMyCharacter, MaxHealth);
+	DOREPLIFETIME(AMyCharacter, ShieldBlocks);
 	
 	DOREPLIFETIME(AMyCharacter, MagicType);
 	
@@ -208,6 +209,10 @@ void AMyCharacter::DrainMana(float Amount)
 void AMyCharacter::OnRep_Element()
 {
 	OnElementPicked.Broadcast();
+}
+
+void AMyCharacter::OnRep_Shield()
+{
 }
 
 void AMyCharacter::SelectMagicType(EMagicType ChosenMagicType)
@@ -271,6 +276,12 @@ void AMyCharacter::Server_UpgradeStat_Implementation(EUpgradeModifierType StatTo
 
 void AMyCharacter::ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue)
 {
+	if (!UpgradeComponent)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ApplyUpgradeStat: UpgradeComponent is null on '%s'."), *GetNameSafe(this));
+		return;
+	}
+
 	if (!HasAuthority())
 	{
 		Server_UpgradeStat(StatToUpgrade, DeltaValue);
@@ -387,6 +398,21 @@ float AMyCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEve
 {
 	if (!HasAuthority() || Health <= 0.f)
 	{
+		return 0.f;
+	}
+	
+	if (ShieldBlocks > 0)
+	{
+		ShieldBlocks--;
+		
+		UE_LOG(LogTemp, Warning, TEXT("ShieldBlocks: %d"), ShieldBlocks);
+		
+		if (ShieldBlocks == 0)
+		{
+			GetCharacterMovement()->GroundFriction = BaseFriction;
+			GetCharacterMovement()->BrakingDecelerationWalking = BaseBraking;
+		}
+		
 		return 0.f;
 	}
 	

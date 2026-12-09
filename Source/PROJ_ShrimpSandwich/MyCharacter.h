@@ -98,6 +98,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic|Spell")
 	USpellUpgradeComponent* GetSpellUpgradeComponent() const { return SpellUpgradeComponent; }
 	
+	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
+	void SetShieldAmount(float Amount) { ShieldBlocks = Amount; }
+	
 #pragma endregion	
 	
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
@@ -139,17 +142,22 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
 	void OnRep_Element();
+	
+	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
+	void OnRep_Shield();
 
 #pragma region STATS/UPGRADES	
 	
 	UFUNCTION(BlueprintCallable, Server, Reliable, Category = "Upgrades")
 	void Server_UpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue);
 
+	UFUNCTION(BlueprintCallable, Category = "Upgrades")
 	void ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue);
 	
 	UFUNCTION(BlueprintCallable, Server, Reliable, Category = "Upgrades")
 	void Server_UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade);
 	
+	UFUNCTION(BlueprintCallable, Category = "Upgrades")
 	void UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgrade, EUpgradeTier TierToUpgrade);
 	
 	UFUNCTION(BlueprintCallable, Category = "Upgrades")
@@ -345,6 +353,12 @@ private:
 	bool bIsSprinting = false;
 	
 	UPROPERTY()
+	float BaseFriction = 8.f;
+	
+	UPROPERTY()
+	float BaseBraking = 2048.f;
+	
+	UPROPERTY()
 	class UStatusEffectComponent* StatusComponent = nullptr;
 	
 #pragma region INTERACTION	
@@ -399,6 +413,9 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Player|Magic")
 	TSubclassOf<class ASpell> WindSpell = nullptr;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Shield, VisibleAnywhere, Category = "Player|Magic", BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	int ShieldBlocks = 0;
 	
 #pragma region MANA
 	

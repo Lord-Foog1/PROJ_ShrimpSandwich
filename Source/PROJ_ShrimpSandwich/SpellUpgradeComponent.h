@@ -57,6 +57,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
 	void OnRep_Water();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Shield();
 
 #pragma region MODIFIERS
 	
@@ -179,10 +182,17 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Water, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
 	bool bWaterPuddle = false;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Water")
-	TSubclassOf<AActor> WaterPuddleClass;
+#pragma endregion WATER_EXPLOSION
 	
-#pragma endregion WATER_EXPLOSION	
+#pragma region SHIELD
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Shield, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Shield")
+	bool bGivesPlayersShield = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Shield, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Shield")
+	int ShieldHealth = 0;
+	
+#pragma endregion SHIELD	
 	
 #pragma endregion MODIFIERS	
 	

@@ -12,6 +12,7 @@
 #include "Components/SphereComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "SpellUpgradeComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Slate/SGameLayerManager.h"
 
@@ -20,6 +21,7 @@ ASpell::ASpell()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
 
 }
 
@@ -202,6 +204,7 @@ void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLife
 	DOREPLIFETIME(ASpell, TimesRicocheted);
 	DOREPLIFETIME(ASpell, RicochetCollisionDistance);
 	DOREPLIFETIME(ASpell, RicochetSpellSpeed);
+	DOREPLIFETIME(ASpell, BlockAmount);
 }
 
 void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
@@ -327,7 +330,7 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	*HitInfo.BoneName.ToString());
 	
 	// Checks that it didn't hit the owner
-	if (GetOwner() == HitActor)
+	if (GetOwner() == HitActor || !GetOwner()->HasAuthority())
 	{
 		return;
 	}
@@ -337,6 +340,7 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	bool bSpellCanBounce = false;
 	bool bSpellCanRicochet = false;
 	bool bSpellCreatesPuddles = false;
+	bool bCanShield = false;
 
 	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
 	{
@@ -345,6 +349,8 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 			bSpellCanBounce = PlayerSpellUpgrade->bCanBounce;
 			
 			bSpellCreatesPuddles = PlayerSpellUpgrade->bWaterPuddle;
+			
+			bCanShield = PlayerSpellUpgrade->bGivesPlayersShield;
 
 			if (PlayerSpellUpgrade->bDamagePerBounce)
 			{
@@ -361,6 +367,16 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 				bSpellCanRicochet = true;
 			}
 		}
+	}
+	
+	// TODO: Code for shielding player
+	if (IsValid(HitActor) && HitActor->IsA<AMyCharacter>() && GetOwner()->IsA<AMyCharacter>() && bCanShield)
+	{
+		AMyCharacter* ShieldedPlayer = Cast<AMyCharacter>(HitActor);
+		
+		ShieldedPlayer->SetShieldAmount(BlockAmount);
+		ShieldedPlayer->GetCharacterMovement()->GroundFriction /= 100.f;
+		ShieldedPlayer->GetCharacterMovement()->BrakingDecelerationWalking /= 100.f;
 	}
 	
 	const bool bIsEnemy = HitActor && HitActor->IsA<ABaseEnemy>();
@@ -396,9 +412,9 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	}
 	
 	// Create the impact VFX
-	if (SpellImpactSystem && !bSpellCanBounce)
+	if (HasAuthority() && SpellImpactSystem && !bSpellCanBounce)
 	{
-		CreateExplosionParticles(HitInfo);
+		Multicast_SpawnImpactEffects(HitInfo.ImpactPoint, HitInfo.ImpactNormal);
 	}
 	
 	if (bSpellCreatesPuddles)
@@ -582,9 +598,9 @@ void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpa
 		Collider->Deactivate();
 	}
 
-	if (bSpawnImpactVFX && SpellImpactSystem)
+	if (HasAuthority() && bSpawnImpactVFX && SpellImpactSystem)
 	{
-		CreateExplosionParticles(HitInfo);
+		Multicast_SpawnImpactEffects(HitInfo.ImpactPoint, HitInfo.ImpactNormal);
 	}
 
 	if (AOEComponent && IsValid(HitActor))
@@ -878,4 +894,18 @@ void ASpell::SetSplitsHome(bool Homes)
 			true
 		);
 	}
+}
+
+void ASpell::Multicast_SpawnImpactEffects_Implementation(const FVector_NetQuantize& ImpactPoint,
+	const FVector_NetQuantizeNormal& ImpactNormal)
+{
+	if (!SpellImpactSystem)
+	{
+		return;
+	}
+
+	FHitResult FakeHit;
+	FakeHit.ImpactPoint = ImpactPoint;
+	FakeHit.ImpactNormal = ImpactNormal;
+	CreateExplosionParticles(FakeHit);
 }

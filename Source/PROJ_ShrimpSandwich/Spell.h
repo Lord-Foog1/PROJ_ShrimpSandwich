@@ -233,7 +233,7 @@ private:
 #pragma region WATER
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Water", meta = (AllowPrivateAccess))
-	TSubclassOf<class AActor> WaterPuddle;
+	TSubclassOf<AActor> WaterPuddle;
 	
 #pragma endregion WATER	
 	

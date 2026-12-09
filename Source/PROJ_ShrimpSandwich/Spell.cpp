@@ -394,7 +394,7 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 			}
 		}
 	}
-
+	
 	// Create the impact VFX
 	if (SpellImpactSystem && !bSpellCanBounce)
 	{
@@ -409,6 +409,11 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 		SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		
 		AActor* Puddle = GetWorld()->SpawnActor<AActor>(WaterPuddle, HitInfo.ImpactPoint, HitInfo.ImpactPoint.Rotation(), SpawnInfo);
+		
+		UE_LOG(LogTemp, Warning, TEXT("SpawnPuddle -> Class: %s | Puddle: %s | Loc: %s"),
+		*GetNameSafe(WaterPuddle),
+		*GetNameSafe(Puddle),
+		*HitInfo.ImpactPoint.ToString());
 	}
 	
 	//Creates AOE damage bara om spellen har en AOE komponent :p 
@@ -595,6 +600,11 @@ void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpa
 		SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		
 		AActor* Puddle = GetWorld()->SpawnActor<AActor>(WaterPuddle, HitInfo.ImpactPoint, HitInfo.ImpactPoint.Rotation(), SpawnInfo);
+		
+		UE_LOG(LogTemp, Warning, TEXT("SpawnPuddle -> Class: %s | Puddle: %s | Loc: %s"),
+		*GetNameSafe(WaterPuddle),
+		*GetNameSafe(Puddle),
+		*HitInfo.ImpactPoint.ToString());
 	}
 	
 	if (IsValid(ParticleSystem) && ParticleSystem->IsActive())

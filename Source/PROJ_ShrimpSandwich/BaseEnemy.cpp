@@ -9,6 +9,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "CrystalShieldComponent.h"
+#include "StatusEffectComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 
 // Sets default values
@@ -32,6 +34,8 @@ void ABaseEnemy::BeginPlay()
 		Health = MaxHealth;
 		OnRep_Health();
 	}
+	
+	StatusEffect = GetComponentByClass<UStatusEffectComponent>();
 }
 
 //Körs precis innan fienden försvinner, dog den aldrig (t.ex ramlade ur banan)? Säg till spawnern ändå
@@ -99,6 +103,11 @@ void ABaseEnemy::Die()
 		return; 
 	}
 	
+	if (StatusEffect->IsBurning())
+	{
+		Combust();
+	}
+	
 	bIsDead = true;
 	OnRep_IsDead(); 
 	
@@ -114,6 +123,37 @@ void ABaseEnemy::Die()
 	}
 	
 	SetLifeSpan(CorpseLifeSpan);
+}
+
+void ABaseEnemy::Combust()
+{
+	if (CombustionSystem)
+	{
+		// TODO: Spawn Combustion Particles
+	}
+	
+	TArray<FHitResult> HitResults;
+	
+	if (GetWorld()->SweepMultiByChannel(
+		HitResults, 
+		GetOwner()->GetActorLocation(), 
+		GetOwner()->GetActorLocation(), 
+		GetActorRotation().Quaternion(), 
+		ECC_Pawn, 
+		FCollisionShape::MakeSphere(CombustionSphereRadius)))
+	{
+		TSet<AActor*> WaveDamagedActors;
+
+		for (const FHitResult& Hit : HitResults)
+		{
+			AActor* HitActor = Hit.GetActor();
+			if (HitActor && HitActor->IsA<ABaseEnemy>() && !WaveDamagedActors.Contains(HitActor))
+			{
+				WaveDamagedActors.Add(HitActor);
+				UGameplayStatics::ApplyDamage(HitActor, CombustionDamage, GetInstigatorController(), this, nullptr);
+			}
+		}
+	}
 }
 
 void ABaseEnemy::OnRep_Health()

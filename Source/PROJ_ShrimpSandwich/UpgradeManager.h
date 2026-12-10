@@ -47,6 +47,7 @@ enum class ESpellBehaviourUpgrade : uint8
 	WaterExplosion		UMETA(DisplayName = "Water Explosion"),
 	Shield				UMETA(DisplayName = "Shield"),
 	FireExplosion		UMETA(DisplayName = "Fire Explosion"),
+	Burn				UMETA(DisplayName = "Burn"),
 };
 
 UENUM(BlueprintType)

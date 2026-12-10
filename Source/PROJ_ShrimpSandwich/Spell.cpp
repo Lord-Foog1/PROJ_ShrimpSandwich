@@ -171,7 +171,7 @@ void ASpell::BeginPlay()
 			GetOwner()->GetActorLocation(), 
 			GetOwner()->GetActorForwardVector().Rotation(), 
 			200.f, 
-			30.f, 
+			40.f, 
 			static_cast<ETraceTypeQuery>(ECC_GameTraceChannel3), 
 			true, 
 			ActorsToIgnore, 
@@ -450,6 +450,12 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 				if (SpellUpgrade->bStrongerKnockback)
 				{
 					Status->SetKnockbackForce(KnockbackForce, KnockbackUp);
+				}
+				
+				if (SpellUpgrade->bGreaterBurn)
+				{
+					Status->SetBurnDamage(SpellUpgrade->BurnDamage);
+					Status->SetBurnTime(SpellUpgrade->BurnDuration);
 				}
 				
 				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);

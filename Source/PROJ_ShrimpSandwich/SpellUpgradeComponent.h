@@ -63,6 +63,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
 	void OnRep_Fire();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Burn();
 
 #pragma region MODIFIERS
 	
@@ -180,6 +183,22 @@ public:
 	float FireExplosionRadius = 48.f;
 	
 #pragma endregion FIRE_EXPLOSION
+	
+#pragma region BURNING
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Burn, VisibleAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Burn")
+	bool bGreaterBurn = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Burn, VisibleAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Burn")
+	float BurnDuration = 3.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Burn, VisibleAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Burn")
+	float BurnDamage = 3.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Burn, VisibleAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Burn")
+	bool bCanCombust = false;
+	
+#pragma endregion BURNING
 	
 #pragma endregion FIRE_ELEMENT
 	

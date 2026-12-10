@@ -70,6 +70,7 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, bFireExplosion);
 	DOREPLIFETIME(USpellUpgradeComponent, FireExplosionRadius);
 	DOREPLIFETIME(USpellUpgradeComponent, bHeatWave);
+	DOREPLIFETIME(USpellUpgradeComponent, bCanCombust);
 }
 
 
@@ -157,6 +158,12 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			}
 			FireExplosionRadius += 16.f;
 			break;
+		case ESpellBehaviourUpgrade::Burn:
+			if (!bGreaterBurn)
+			{
+				TargetActivator = &bGreaterBurn;
+			}
+			BurnDuration += 1.5f;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A First Tier Or Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
 			break;
@@ -201,6 +208,14 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 		case ESpellBehaviourUpgrade::FireExplosion:
 			TargetActivator = &bHeatWave;
 			break;
+		case ESpellBehaviourUpgrade::Burn:
+			if (!bGreaterBurn)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Tier 1 Burn Upgrade Needed For Tier 2 Burn Upgrade"))
+				break;
+			}
+			BurnDamage += 1.f;
+			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Second Tier Or Does Not Exist On '%s's Second Tier"), *GetNameSafe(GetOwner()));
 			break;
@@ -213,6 +228,8 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 	}
 	if (TierOfUpgrade == EUpgradeTier::Tier3)
 	{
+		bool* TargetActivator = nullptr;
+		
 		switch (BehaviourType)
 		{
 		case ESpellBehaviourUpgrade::Bounce:
@@ -229,9 +246,16 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			SplitHomingDistance += 300.f;
 			HomingMagnitude += 1500.f;
 			break;
+		case ESpellBehaviourUpgrade::Burn:
+			TargetActivator = &bCanCombust;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Third Tier Or Does Not Exist On '%s's Third Tier"), *GetNameSafe(GetOwner()));
 			break;
+		}
+		
+		if (TargetActivator != nullptr)
+		{
+			*TargetActivator = true;
 		}
 	}
 }
@@ -336,6 +360,10 @@ void USpellUpgradeComponent::OnRep_Shield()
 }
 
 void USpellUpgradeComponent::OnRep_Fire()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Burn()
 {
 }
 

@@ -43,6 +43,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Status|Wind")
 	void SetKnockbackForce(float NewKnockbackForce, float NewKnockbackUp) { KnockbackForce = NewKnockbackForce; KnockbackUp = NewKnockbackUp; }
 	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetBurnDamage(float NewDamage) { BurnDamagePerTick = NewDamage; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetBurnTime(float NewBurnTime) { BurnDuration = NewBurnTime; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	bool IsBurning() const { return bIsBurning; }
+	
 	UFUNCTION(BlueprintCallable, Category = "Status")
 	void ApplyPoison(AController* InstigatorController, AActor* DamageCauser);
 	

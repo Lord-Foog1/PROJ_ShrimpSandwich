@@ -17,7 +17,10 @@
 			<value>1</value>
 		</property>
 		<property name="soundSize">
-			<value>0.0500000007</value>
+			<value>3.20000005</value>
+		</property>
+		<property name="minimumExtent">
+			<value>92</value>
 		</property>
 	</object>
 </objects>

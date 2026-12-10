@@ -43,6 +43,24 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Status|Wind")
 	void SetKnockbackForce(float NewKnockbackForce, float NewKnockbackUp) { KnockbackForce = NewKnockbackForce; KnockbackUp = NewKnockbackUp; }
 	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetBurnDamage(float NewDamage) { BurnDamagePerTick = NewDamage; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetBurnTime(float NewBurnTime) { BurnDuration = NewBurnTime; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	bool IsBurning() const { return bIsBurning; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetCanCombust(bool Combust) { bCanCombust = Combust; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetStopDuration(float NewStopDuration) { StopDuration = NewStopDuration; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	bool CanCombust() const { return bCanCombust; }
+	
 	UFUNCTION(BlueprintCallable, Category = "Status")
 	void ApplyPoison(AController* InstigatorController, AActor* DamageCauser);
 	
@@ -93,19 +111,22 @@ protected:
 	float PoisonDamagePerTick = 4.f;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
-	float PoisonTickInterval = 0.5f;
+	float PoisonTickInterval = 1.0f;
 
 	//Hur länge ska poison sitta kvar 
 	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
-	float PoisonDuration = 1.f;
+	float PoisonDuration = 4.f;
 
 	//Avstånd där en poisoned spelare smittar andra (ändra värdet kanske?)
 	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
-	float PoisonSpreadRadius = 150.f;
+	float PoisonSpreadRadius = 200.f;
 
 	//Replikerat: ändras BARA på servern OnRep visar/applicerar på alla datorer
 	UPROPERTY(ReplicatedUsing = OnRep_IsBurning)
 	bool bIsBurning = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_CanCombust)
+	bool bCanCombust = false;
 
 	UPROPERTY(ReplicatedUsing = OnRep_IsSlippery)
 	bool bIsSlippery = false;
@@ -136,6 +157,9 @@ protected:
 	
 	UFUNCTION()
 	void OnRep_Knockback();
+	
+	UFUNCTION()
+	void OnRep_CanCombust();
 	
 
 private:

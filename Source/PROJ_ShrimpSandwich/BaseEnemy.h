@@ -64,7 +64,7 @@ protected:
 	bool bIsDead = false;
 	
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Enemy|Combustion")
-	float CombustionSphereRadius = 128.f;
+	float CombustionSphereRadius = 256.f;
 	
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Enemy|Combustion")
 	float CombustionDamage = 15.f;

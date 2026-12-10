@@ -52,6 +52,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
 	bool IsBurning() const { return bIsBurning; }
 	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetCanCombust(bool Combust) { bCanCombust = Combust; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	bool CanCombust() const { return bCanCombust; }
+	
 	UFUNCTION(BlueprintCallable, Category = "Status")
 	void ApplyPoison(AController* InstigatorController, AActor* DamageCauser);
 	
@@ -115,6 +121,9 @@ protected:
 	//Replikerat: ändras BARA på servern OnRep visar/applicerar på alla datorer
 	UPROPERTY(ReplicatedUsing = OnRep_IsBurning)
 	bool bIsBurning = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_CanCombust)
+	bool bCanCombust = false;
 
 	UPROPERTY(ReplicatedUsing = OnRep_IsSlippery)
 	bool bIsSlippery = false;
@@ -145,6 +154,9 @@ protected:
 	
 	UFUNCTION()
 	void OnRep_Knockback();
+	
+	UFUNCTION()
+	void OnRep_CanCombust();
 	
 
 private:

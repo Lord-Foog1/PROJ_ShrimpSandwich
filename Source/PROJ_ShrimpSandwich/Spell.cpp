@@ -459,6 +459,7 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 				{
 					Status->SetBurnDamage(SpellUpgrade->BurnDamage);
 					Status->SetBurnTime(SpellUpgrade->BurnDuration);
+					Status->SetCanCombust(SpellUpgrade->bCanCombust);
 				}
 				
 				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);

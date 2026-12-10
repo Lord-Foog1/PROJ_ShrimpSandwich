@@ -196,20 +196,25 @@ void URunManager::MoveLayout()
 		
 		if (MoveAlpha <= 0)
 		{
-			CurrentStreamingLevel->SetShouldBeLoaded(false);
-			CurrentStreamingLevel->SetShouldBeVisible(false);
-			CurrentStreamingLevel->SetIsRequestingUnloadAndRemoval(true);
-	
-			CurrentStreamingLevel = nullptr;
+			DeloadLayout();
 	
 			ChooseLayout();
 		}
 	}
 }
 
-void URunManager::DeloadLayout()
+void URunManager::StartSwitchLayout()
 {
 	StartMove(false);
+}
+
+void URunManager::DeloadLayout()
+{
+	CurrentStreamingLevel->SetShouldBeLoaded(false);
+	CurrentStreamingLevel->SetShouldBeVisible(false);
+	CurrentStreamingLevel->SetIsRequestingUnloadAndRemoval(true);
+	
+	CurrentStreamingLevel = nullptr;
 }
 
 void URunManager::SetLevelActorsRoot(AActor* Root)

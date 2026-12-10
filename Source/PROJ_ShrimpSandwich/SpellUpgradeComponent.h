@@ -69,6 +69,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
 	void OnRep_Stopping();
+	
+	UFUNCTION()
+	void OnRep_Poison();
 
 #pragma region MODIFIERS
 	
@@ -162,7 +165,20 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Stopping, VisibleAnywhere, Category = "Spell|Modifiers|Slowness")
 	float StoppingTime = 2.f;
 	
-#pragma endregion STOPPING	
+#pragma endregion STOPPING
+	
+#pragma region POISON
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Poison, VisibleAnywhere, Category = "Spell|Modifiers|Poison")
+	bool bCanPoison = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Poison, VisibleAnywhere, Category = "Spell|Modifiers|Poison")
+	float PoisonDamage = 4.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Poison, VisibleAnywhere, Category = "Spell|Modifiers|Poison")
+	bool bPoisonSpreads = false;
+	
+#pragma endregion POISON
 	
 #pragma endregion NATURE_ELEMENT
 	

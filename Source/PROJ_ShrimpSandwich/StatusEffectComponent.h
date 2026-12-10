@@ -111,15 +111,15 @@ protected:
 	float PoisonDamagePerTick = 4.f;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
-	float PoisonTickInterval = 0.5f;
+	float PoisonTickInterval = 1.0f;
 
 	//Hur länge ska poison sitta kvar 
 	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
-	float PoisonDuration = 1.f;
+	float PoisonDuration = 4.f;
 
 	//Avstånd där en poisoned spelare smittar andra (ändra värdet kanske?)
 	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
-	float PoisonSpreadRadius = 150.f;
+	float PoisonSpreadRadius = 200.f;
 
 	//Replikerat: ändras BARA på servern OnRep visar/applicerar på alla datorer
 	UPROPERTY(ReplicatedUsing = OnRep_IsBurning)

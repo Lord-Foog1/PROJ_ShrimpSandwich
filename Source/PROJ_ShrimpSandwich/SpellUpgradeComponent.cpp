@@ -175,6 +175,9 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			}
 			StoppingTime += 1.5f;
 			break;
+		case ESpellBehaviourUpgrade::Poison:
+			TargetActivator = &bCanPoison;
+			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A First Tier Or Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
 			break;
@@ -232,6 +235,9 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			}
 			BurnDamage += 1.f;
 			break;
+		case ESpellBehaviourUpgrade::Poison:
+			PoisonDamage += 2.f;
+			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Second Tier Or Does Not Exist On '%s's Second Tier"), *GetNameSafe(GetOwner()));
 			break;
@@ -264,6 +270,10 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			break;
 		case ESpellBehaviourUpgrade::Burn:
 			TargetActivator = &bCanCombust;
+			break;
+		case ESpellBehaviourUpgrade::Poison:
+			TargetActivator = &bPoisonSpreads;
+			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Third Tier Or Does Not Exist On '%s's Third Tier"), *GetNameSafe(GetOwner()));
 			break;
@@ -384,6 +394,10 @@ void USpellUpgradeComponent::OnRep_Burn()
 }
 
 void USpellUpgradeComponent::OnRep_Stopping()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Poison()
 {
 }
 

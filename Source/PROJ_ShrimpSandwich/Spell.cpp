@@ -467,6 +467,8 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 					Status->SetStopDuration(SpellUpgrade->StoppingTime);
 				}
 				
+				
+				
 				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);
 			}
 		}

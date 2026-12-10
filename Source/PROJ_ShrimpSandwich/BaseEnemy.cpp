@@ -102,11 +102,16 @@ void ABaseEnemy::Die()
 	{
 		return; 
 	}
+	UE_LOG(LogTemp, Warning, TEXT("1"))
 	
 	if (StatusEffectComponent->IsBurning())
 	{
+		UE_LOG(LogTemp, Warning, TEXT("2"))
+		
 		Combust();
 	}
+	
+	UE_LOG(LogTemp, Warning, TEXT("3"))
 	
 	bIsDead = true;
 	OnRep_IsDead(); 

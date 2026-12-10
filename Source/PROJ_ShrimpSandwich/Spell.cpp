@@ -148,47 +148,50 @@ void ASpell::BeginPlay()
 			);
 		}
 	}
-	
-	if (PlayerUpgrade->bHeatWave)
+
+	if (GetOwner()->IsA<AMyCharacter>())
 	{
-		TArray<AActor*> ActorsToIgnore;
-		ActorsToIgnore.Add(this);
-		if (GetOwner())
+		if (PlayerUpgrade->bHeatWave)
 		{
-			ActorsToIgnore.Add(GetOwner());
-		}
-		if (GetInstigator())
-		{
-			ActorsToIgnore.Add(GetInstigator());
-		}
-
-		TArray<FHitResult> OutHits;
-		
-		// TODO: Spawn Fire Wave Effect
-		
-		if (ConeTraceMulti(
-			GetWorld(), 
-			GetOwner()->GetActorLocation(), 
-			GetOwner()->GetActorForwardVector().Rotation(), 
-			200.f, 
-			40.f, 
-			static_cast<ETraceTypeQuery>(ECC_GameTraceChannel3), 
-			true, 
-			ActorsToIgnore, 
-			EDrawDebugTrace::ForDuration,
-			OutHits,
-			true
-			))
-		{
-			TSet<AActor*> WaveDamagedActors;
-
-			for (const FHitResult& Hit : OutHits)
+			TArray<AActor*> ActorsToIgnore;
+			ActorsToIgnore.Add(this);
+			if (GetOwner())
 			{
-				AActor* HitActor = Hit.GetActor();
-				if (HitActor && HitActor->IsA<ABaseEnemy>() && !WaveDamagedActors.Contains(HitActor))
+				ActorsToIgnore.Add(GetOwner());
+			}
+			if (GetInstigator())
+			{
+				ActorsToIgnore.Add(GetInstigator());
+			}
+
+			TArray<FHitResult> OutHits;
+		
+			// TODO: Spawn Fire Wave Effect
+		
+			if (ConeTraceMulti(
+				GetWorld(), 
+				GetOwner()->GetActorLocation(), 
+				GetOwner()->GetActorForwardVector().Rotation(), 
+				200.f, 
+				40.f, 
+				static_cast<ETraceTypeQuery>(ECC_GameTraceChannel3), 
+				true, 
+				ActorsToIgnore, 
+				EDrawDebugTrace::ForDuration,
+				OutHits,
+				true
+			))
+			{
+				TSet<AActor*> WaveDamagedActors;
+
+				for (const FHitResult& Hit : OutHits)
 				{
-					WaveDamagedActors.Add(HitActor);
-					DealDamage(HitActor);
+					AActor* HitActor = Hit.GetActor();
+					if (HitActor && HitActor->IsA<ABaseEnemy>() && !WaveDamagedActors.Contains(HitActor))
+					{
+						WaveDamagedActors.Add(HitActor);
+						DealDamage(HitActor);
+					}
 				}
 			}
 		}

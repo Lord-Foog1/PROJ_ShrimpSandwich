@@ -467,7 +467,12 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 					Status->SetStopDuration(SpellUpgrade->StoppingTime);
 				}
 				
-				
+				if (SpellUpgrade->bCanPoison)
+				{
+					Status->SetPoisonDamage(SpellUpgrade->PoisonDamage);
+					Status->SetCanPoison(SpellUpgrade->bCanPoison);
+					Status->SetPoisonSpreads(SpellUpgrade->bPoisonSpreads);
+				}
 				
 				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);
 			}

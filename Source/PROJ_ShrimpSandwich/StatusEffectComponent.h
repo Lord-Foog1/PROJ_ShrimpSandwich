@@ -56,6 +56,9 @@ public:
 	void SetCanCombust(bool Combust) { bCanCombust = Combust; }
 	
 	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetStopDuration(float NewStopDuration) { StopDuration = NewStopDuration; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
 	bool CanCombust() const { return bCanCombust; }
 	
 	UFUNCTION(BlueprintCallable, Category = "Status")

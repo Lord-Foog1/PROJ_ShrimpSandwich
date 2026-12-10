@@ -462,6 +462,11 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 					Status->SetCanCombust(SpellUpgrade->bCanCombust);
 				}
 				
+				if (SpellUpgrade->bGreaterStopping)
+				{
+					Status->SetStopDuration(SpellUpgrade->StoppingTime);
+				}
+				
 				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);
 			}
 		}

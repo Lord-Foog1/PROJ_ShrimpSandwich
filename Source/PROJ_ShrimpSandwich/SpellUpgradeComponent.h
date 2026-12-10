@@ -66,6 +66,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
 	void OnRep_Burn();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Stopping();
 
 #pragma region MODIFIERS
 	
@@ -150,6 +153,16 @@ public:
 	float HomingDistance = 500.0f;
 
 #pragma endregion HOMING
+	
+#pragma region STOPPING
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Stopping, VisibleAnywhere, Category = "Spell|Modifiers|Slowness")
+	bool bGreaterStopping = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Stopping, VisibleAnywhere, Category = "Spell|Modifiers|Slowness")
+	float StoppingTime = 2.f;
+	
+#pragma endregion STOPPING	
 	
 #pragma endregion NATURE_ELEMENT
 	

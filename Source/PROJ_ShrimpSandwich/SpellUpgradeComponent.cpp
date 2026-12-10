@@ -71,6 +71,9 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, FireExplosionRadius);
 	DOREPLIFETIME(USpellUpgradeComponent, bHeatWave);
 	DOREPLIFETIME(USpellUpgradeComponent, bCanCombust);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bGreaterStopping);
+	DOREPLIFETIME(USpellUpgradeComponent, StoppingTime);
 }
 
 
@@ -164,6 +167,14 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 				TargetActivator = &bGreaterBurn;
 			}
 			BurnDuration += 1.5f;
+			break;
+		case ESpellBehaviourUpgrade::Stopping:
+			if (!bGreaterStopping)
+			{
+				TargetActivator = &bGreaterStopping;
+			}
+			StoppingTime += 1.5f;
+			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A First Tier Or Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
 			break;
@@ -190,6 +201,11 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			HomingDistance += 150.f;
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
+			if (!bCanPierce)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Ricochet: Tier 1 Of Pierce Needed For Ricochet"));
+				break;
+			}
 			TargetActivator = &bCanRicochet;
 			RicochetAmount = 1;
 			RicochetDistance = 750.f;
@@ -211,7 +227,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 		case ESpellBehaviourUpgrade::Burn:
 			if (!bGreaterBurn)
 			{
-				UE_LOG(LogTemp, Warning, TEXT("Tier 1 Burn Upgrade Needed For Tier 2 Burn Upgrade"))
+				UE_LOG(LogTemp, Warning, TEXT("Burn: Tier 1 Burn Upgrade Needed For Tier 2 Burn Upgrade"))
 				break;
 			}
 			BurnDamage += 1.f;
@@ -364,6 +380,10 @@ void USpellUpgradeComponent::OnRep_Fire()
 }
 
 void USpellUpgradeComponent::OnRep_Burn()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Stopping()
 {
 }
 

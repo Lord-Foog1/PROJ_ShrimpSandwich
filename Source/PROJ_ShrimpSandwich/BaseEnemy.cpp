@@ -35,7 +35,7 @@ void ABaseEnemy::BeginPlay()
 		OnRep_Health();
 	}
 	
-	StatusEffect = GetComponentByClass<UStatusEffectComponent>();
+	StatusEffectComponent = GetComponentByClass<UStatusEffectComponent>();
 }
 
 //Körs precis innan fienden försvinner, dog den aldrig (t.ex ramlade ur banan)? Säg till spawnern ändå
@@ -103,7 +103,7 @@ void ABaseEnemy::Die()
 		return; 
 	}
 	
-	if (StatusEffect->IsBurning())
+	if (StatusEffectComponent->IsBurning())
 	{
 		Combust();
 	}

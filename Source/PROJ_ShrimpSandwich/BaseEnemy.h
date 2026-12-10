@@ -86,7 +86,7 @@ protected:
 	void OnDeath();
 	
 	UPROPERTY(BlueprintReadWrite, meta = (AllowPrivateAccess))
-	UStatusEffectComponent* StatusEffect;
+	UStatusEffectComponent* StatusEffectComponent;
 	
 	UPROPERTY()
 	UNiagaraSystem* CombustionSystem;

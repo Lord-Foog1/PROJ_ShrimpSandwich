@@ -61,6 +61,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
 	bool CanCombust() const { return bCanCombust; }
 	
+	UFUNCTION()
+	void SetCanPoison(bool CanPoison) { bCanPoison = CanPoison; }
+	
+	UFUNCTION()
+	void SetPoisonSpreads(bool PoisonSpreads) { bPoisonSpreads = PoisonSpreads; }
+	
+	UFUNCTION()
+	void SetPoisonDamage(float NewDamage) { PoisonDamagePerTick = NewDamage; }
+	
 	UFUNCTION(BlueprintCallable, Category = "Status")
 	void ApplyPoison(AController* InstigatorController, AActor* DamageCauser);
 	
@@ -120,6 +129,12 @@ protected:
 	//Avstånd där en poisoned spelare smittar andra (ändra värdet kanske?)
 	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
 	float PoisonSpreadRadius = 200.f;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
+	bool bCanPoison = false;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
+	bool bPoisonSpreads = false;
 
 	//Replikerat: ändras BARA på servern OnRep visar/applicerar på alla datorer
 	UPROPERTY(ReplicatedUsing = OnRep_IsBurning)

@@ -21,6 +21,9 @@ public:
 	void SetLevelActorsRoot(AActor* Root);
 	
 	UFUNCTION(BlueprintCallable)
+	void StartSwitchLayout();
+	
+	UFUNCTION(BlueprintCallable)
 	void DeloadLayout();
 	
 	void LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad);

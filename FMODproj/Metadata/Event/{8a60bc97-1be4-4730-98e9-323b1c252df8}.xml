@@ -62,7 +62,11 @@
 			<destination>{ea287bf8-dcf7-4be9-a1cb-d2a60f7d67f5}</destination>
 		</relationship>
 	</object>
-	<object class="EventAutomatableProperties" id="{a8b2d481-107e-496c-8ed7-27d5402647c3}" />
+	<object class="EventAutomatableProperties" id="{a8b2d481-107e-496c-8ed7-27d5402647c3}">
+		<property name="maximumDistance">
+			<value>10</value>
+		</property>
+	</object>
 	<object class="MarkerTrack" id="{82c97ecf-f015-4460-9f80-abc8401d8394}" />
 	<object class="GroupTrack" id="{c78be27e-8769-4bf9-a64f-130de200f2d4}">
 		<relationship name="modules">
@@ -169,7 +173,6 @@
 		<property name="timelockedOffset">
 			<value>0.20000000000000001</value>
 		</property>
-		<property name="name" />
 		<relationship name="fadeOutCurve">
 			<destination>{111a99ee-5673-445b-af12-a8e98782f541}</destination>
 		</relationship>
@@ -386,7 +389,7 @@
 			<value>1</value>
 		</property>
 		<property name="curveShape">
-			<value>0.0954073295</value>
+			<value>0.0362337902</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{ecdc517b-173d-4ded-8433-00a1f47481ed}">

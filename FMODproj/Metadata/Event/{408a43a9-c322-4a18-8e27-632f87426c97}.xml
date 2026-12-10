@@ -62,6 +62,9 @@
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{23fff12b-3b73-4619-90a0-0174d34395f1}">
+		<property name="maximumDistance">
+			<value>15</value>
+		</property>
 		<property name="triggerCooldown">
 			<value>1000</value>
 		</property>

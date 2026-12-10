@@ -117,7 +117,7 @@
 			<value>25.681659850160464</value>
 		</property>
 		<property name="pitch">
-			<value>-3.60000014</value>
+			<value>-6</value>
 		</property>
 		<relationship name="audioFile">
 			<destination>{b07aa925-be2c-4afc-b7d7-a6767a80da40}</destination>
@@ -125,7 +125,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{13198de3-2279-4797-a230-c68977b92616}">
 		<property name="volume">
-			<value>-22</value>
+			<value>-26</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>

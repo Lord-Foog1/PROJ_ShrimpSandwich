@@ -61,7 +61,11 @@
 			<destination>{ea287bf8-dcf7-4be9-a1cb-d2a60f7d67f5}</destination>
 		</relationship>
 	</object>
-	<object class="EventAutomatableProperties" id="{a650be57-456b-48ca-9a14-8bf9ed62d1c7}" />
+	<object class="EventAutomatableProperties" id="{a650be57-456b-48ca-9a14-8bf9ed62d1c7}">
+		<property name="maximumDistance">
+			<value>10</value>
+		</property>
+	</object>
 	<object class="MarkerTrack" id="{e90fd58b-24a6-4790-a5d8-7f8cc7bc581f}" />
 	<object class="GroupTrack" id="{999d2025-cb99-412f-9782-8b048fc1e4be}">
 		<relationship name="modules">

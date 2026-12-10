@@ -6,9 +6,10 @@
 #include "GameFramework/Character.h"
 #include "BaseEnemy.generated.h"
 
- class UNiagaraSystem;
- class UStatusEffectComponent;
+class UNiagaraSystem;
+class UStatusEffectComponent;
 class ABaseEnemy;
+class AMyCharacter;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyDied, ABaseEnemy*, DeadEnemy);
 
@@ -40,7 +41,12 @@ public:
 	//Ändrar livet efter spawn (bara server), Big slime: 3x liv, rebound Big slime: lägre HealthPercent
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
 	void SetHealthScale(float MaxHealthMultiplier, float HealthPercent = 1.f);
-	
+
+	UPROPERTY(BlueprintReadOnly, Category = "Enemy|AI")
+		AMyCharacter* LastDamager = nullptr;
+		
+	UPROPERTY(BlueprintReadOnly, Category = "Enemy|AI")
+	float LastDamagedTime = -1000.f;
 	
 protected:
 	// Called when the game starts or when spawned

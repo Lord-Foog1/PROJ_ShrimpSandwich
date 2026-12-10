@@ -84,6 +84,11 @@ void UStatusEffectComponent::ApplyElementEffect(EMagicType Element, AController*
 		else
 		{
 			StartStop();
+			
+			if (bCanPoison)
+			{
+				ApplyPoison(InstigatorController, DamageCauser);
+			}
 		}
 		break;
 			
@@ -133,15 +138,15 @@ void UStatusEffectComponent::PoisonTick()
 	UGameplayStatics::ApplyDamage(Owner, PoisonDamagePerTick, PoisonInstigator.Get(), PoisonCauser.Get(), nullptr);
 	
 	//Bara spelare smittar och bara andra spelare (Kanske ändra sen?) 
-	if (!IsOwnerPlayer())
+	if (IsOwnerPlayer() || !bPoisonSpreads)
 	{
 		return;
 	}
 	
-	TArray<AActor*> Players;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMyCharacter::StaticClass(), Players);
+	TArray<AActor*> Enemies;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ABaseEnemy::StaticClass(), Enemies);
 	
-	for (AActor* Other : Players)
+	for (AActor* Other : Enemies)
 	{
 		if (Other == Owner)
 		{

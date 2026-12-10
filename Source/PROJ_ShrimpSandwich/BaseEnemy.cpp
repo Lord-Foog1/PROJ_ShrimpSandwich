@@ -74,6 +74,16 @@ float ABaseEnemy::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent
 		return 0.f;
 	}
 	
+	//Minns vilken spelare som skadade och när ( ingen instigator (moln traps = hoppar över)
+	if (EventInstigator)
+	{
+		if (AMyCharacter* Player = Cast<AMyCharacter>(EventInstigator->GetPawn()))
+		{
+			LastDamager = Player;
+			LastDamagedTime = GetWorld()->GetTimeSeconds();
+		}
+	}
+	
 	//Crystal Shield: har fienden en shield så tar den skada först
 	float DamageToHealth = ActualDamage;
 	if (UCrystalShieldComponent* Shield = FindComponentByClass<UCrystalShieldComponent>())

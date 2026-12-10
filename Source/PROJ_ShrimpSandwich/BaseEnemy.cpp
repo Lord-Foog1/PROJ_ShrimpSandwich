@@ -9,6 +9,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "CrystalShieldComponent.h"
+#include "MyCharacter.h"
 #include "StatusEffectComponent.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -102,16 +103,8 @@ void ABaseEnemy::Die()
 	{
 		return; 
 	}
-	UE_LOG(LogTemp, Warning, TEXT("1"))
 	
-	if (StatusEffectComponent->IsBurning())
-	{
-		UE_LOG(LogTemp, Warning, TEXT("2"))
-		
-		Combust();
-	}
-	
-	UE_LOG(LogTemp, Warning, TEXT("3"))
+	const bool bShouldCombust = (StatusEffectComponent != nullptr) && StatusEffectComponent->IsBurning() && StatusEffectComponent->CanCombust();
 	
 	bIsDead = true;
 	OnRep_IsDead(); 
@@ -127,36 +120,84 @@ void ABaseEnemy::Die()
 		}
 	}
 	
+	if (bShouldCombust)
+	{
+		Combust();
+	}
+	
 	SetLifeSpan(CorpseLifeSpan);
 }
 
 void ABaseEnemy::Combust()
 {
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	const FVector Origin = GetActorLocation();
+
 	if (CombustionSystem)
 	{
-		// TODO: Spawn Combustion Particles
+		// TODO: Spawn Combustion Particles at Origin
 	}
-	
+
+#if WITH_EDITOR	
+	DrawDebugSphere(
+		World,
+		Origin,
+		CombustionSphereRadius,
+		16,
+		FColor::Green,
+		false,
+		3.f
+	);
+#endif
+
+	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(CombustSweep), false);
+	QueryParams.AddIgnoredActor(this);
+
 	TArray<FHitResult> HitResults;
-	
-	if (GetWorld()->SweepMultiByChannel(
-		HitResults, 
-		GetOwner()->GetActorLocation(), 
-		GetOwner()->GetActorLocation(), 
-		GetActorRotation().Quaternion(), 
-		ECC_Pawn, 
-		FCollisionShape::MakeSphere(CombustionSphereRadius)))
+	if (World->SweepMultiByChannel(
+			HitResults,
+			Origin,
+			Origin,
+			GetActorQuat(),
+			ECC_GameTraceChannel4,
+			FCollisionShape::MakeSphere(CombustionSphereRadius),
+			QueryParams))
 	{
-		TSet<AActor*> WaveDamagedActors;
+		TSet<AActor*> CombustDamagedActors;
 
 		for (const FHitResult& Hit : HitResults)
 		{
 			AActor* HitActor = Hit.GetActor();
-			if (HitActor && HitActor->IsA<ABaseEnemy>() && !WaveDamagedActors.Contains(HitActor))
+			if (!IsValid(HitActor) || HitActor == this || CombustDamagedActors.Contains(HitActor))
 			{
-				WaveDamagedActors.Add(HitActor);
-				UGameplayStatics::ApplyDamage(HitActor, CombustionDamage, GetInstigatorController(), this, nullptr);
+				continue;
 			}
+
+			if (const ABaseEnemy* HitEnemy = Cast<ABaseEnemy>(HitActor))
+			{
+				if (HitEnemy->IsDead())
+				{
+					continue;
+				}
+			}
+			else if (!HitActor->IsA<AMyCharacter>())
+			{
+				continue;
+			}
+
+			CombustDamagedActors.Add(HitActor);
+			UGameplayStatics::ApplyDamage(
+				HitActor,
+				CombustionDamage,
+				GetInstigatorController(),
+				this,
+				nullptr
+			);
 		}
 	}
 }

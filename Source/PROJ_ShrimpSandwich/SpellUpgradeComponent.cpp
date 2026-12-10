@@ -66,6 +66,14 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bGivesPlayersShield);
 	DOREPLIFETIME(USpellUpgradeComponent, ShieldHealth);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bFireExplosion);
+	DOREPLIFETIME(USpellUpgradeComponent, FireExplosionRadius);
+	DOREPLIFETIME(USpellUpgradeComponent, bHeatWave);
+	DOREPLIFETIME(USpellUpgradeComponent, bCanCombust);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bGreaterStopping);
+	DOREPLIFETIME(USpellUpgradeComponent, StoppingTime);
 }
 
 
@@ -146,6 +154,30 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			}
 			ShieldHealth += 3;
 			break;
+		case ESpellBehaviourUpgrade::FireExplosion:
+			if (!bFireExplosion)
+			{
+				TargetActivator = &bFireExplosion;
+			}
+			FireExplosionRadius += 16.f;
+			break;
+		case ESpellBehaviourUpgrade::Burn:
+			if (!bGreaterBurn)
+			{
+				TargetActivator = &bGreaterBurn;
+			}
+			BurnDuration += 1.5f;
+			break;
+		case ESpellBehaviourUpgrade::Stopping:
+			if (!bGreaterStopping)
+			{
+				TargetActivator = &bGreaterStopping;
+			}
+			StoppingTime += 1.5f;
+			break;
+		case ESpellBehaviourUpgrade::Poison:
+			TargetActivator = &bCanPoison;
+			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A First Tier Or Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
 			break;
@@ -172,6 +204,11 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			HomingDistance += 150.f;
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
+			if (!bCanPierce)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Ricochet: Tier 1 Of Pierce Needed For Ricochet"));
+				break;
+			}
 			TargetActivator = &bCanRicochet;
 			RicochetAmount = 1;
 			RicochetDistance = 750.f;
@@ -187,6 +224,20 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 		case ESpellBehaviourUpgrade::WaterExplosion:
 			TargetActivator = &bWaterPuddle;
 			break;
+		case ESpellBehaviourUpgrade::FireExplosion:
+			TargetActivator = &bHeatWave;
+			break;
+		case ESpellBehaviourUpgrade::Burn:
+			if (!bGreaterBurn)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Burn: Tier 1 Burn Upgrade Needed For Tier 2 Burn Upgrade"))
+				break;
+			}
+			BurnDamage += 1.f;
+			break;
+		case ESpellBehaviourUpgrade::Poison:
+			PoisonDamage += 2.f;
+			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Second Tier Or Does Not Exist On '%s's Second Tier"), *GetNameSafe(GetOwner()));
 			break;
@@ -199,6 +250,8 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 	}
 	if (TierOfUpgrade == EUpgradeTier::Tier3)
 	{
+		bool* TargetActivator = nullptr;
+		
 		switch (BehaviourType)
 		{
 		case ESpellBehaviourUpgrade::Bounce:
@@ -215,9 +268,20 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			SplitHomingDistance += 300.f;
 			HomingMagnitude += 1500.f;
 			break;
+		case ESpellBehaviourUpgrade::Burn:
+			TargetActivator = &bCanCombust;
+			break;
+		case ESpellBehaviourUpgrade::Poison:
+			TargetActivator = &bPoisonSpreads;
+			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Third Tier Or Does Not Exist On '%s's Third Tier"), *GetNameSafe(GetOwner()));
 			break;
+		}
+		
+		if (TargetActivator != nullptr)
+		{
+			*TargetActivator = true;
 		}
 	}
 }
@@ -248,6 +312,11 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 		if (bGivesPlayersShield)
 		{
 			Spell->SetBlockAmount(ShieldHealth);
+		}
+		
+		if (bFireExplosion)
+		{
+			Spell->GetAOE()->SetExplosionRadius(FireExplosionRadius);
 		}
 	}
 
@@ -313,6 +382,22 @@ void USpellUpgradeComponent::OnRep_Water()
 }
 
 void USpellUpgradeComponent::OnRep_Shield()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Fire()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Burn()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Stopping()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Poison()
 {
 }
 

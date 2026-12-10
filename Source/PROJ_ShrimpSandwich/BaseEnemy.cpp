@@ -9,6 +9,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "CrystalShieldComponent.h"
+#include "MyCharacter.h"
+#include "StatusEffectComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 
 // Sets default values
@@ -32,6 +35,8 @@ void ABaseEnemy::BeginPlay()
 		Health = MaxHealth;
 		OnRep_Health();
 	}
+	
+	StatusEffectComponent = GetComponentByClass<UStatusEffectComponent>();
 }
 
 //Körs precis innan fienden försvinner, dog den aldrig (t.ex ramlade ur banan)? Säg till spawnern ändå
@@ -69,6 +74,16 @@ float ABaseEnemy::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent
 		return 0.f;
 	}
 	
+	//Minns vilken spelare som skadade och när ( ingen instigator (moln traps = hoppar över)
+	if (EventInstigator)
+	{
+		if (AMyCharacter* Player = Cast<AMyCharacter>(EventInstigator->GetPawn()))
+		{
+			LastDamager = Player;
+			LastDamagedTime = GetWorld()->GetTimeSeconds();
+		}
+	}
+	
 	//Crystal Shield: har fienden en shield så tar den skada först
 	float DamageToHealth = ActualDamage;
 	if (UCrystalShieldComponent* Shield = FindComponentByClass<UCrystalShieldComponent>())
@@ -99,6 +114,8 @@ void ABaseEnemy::Die()
 		return; 
 	}
 	
+	const bool bShouldCombust = (StatusEffectComponent != nullptr) && StatusEffectComponent->IsBurning() && StatusEffectComponent->CanCombust();
+	
 	bIsDead = true;
 	OnRep_IsDead(); 
 	
@@ -113,7 +130,86 @@ void ABaseEnemy::Die()
 		}
 	}
 	
+	if (bShouldCombust)
+	{
+		Combust();
+	}
+	
 	SetLifeSpan(CorpseLifeSpan);
+}
+
+void ABaseEnemy::Combust()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	const FVector Origin = GetActorLocation();
+
+	if (CombustionSystem)
+	{
+		// TODO: Spawn Combustion Particles at Origin
+	}
+
+#if WITH_EDITOR	
+	DrawDebugSphere(
+		World,
+		Origin,
+		CombustionSphereRadius,
+		16,
+		FColor::Green,
+		false,
+		3.f
+	);
+#endif
+
+	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(CombustSweep), false);
+	QueryParams.AddIgnoredActor(this);
+
+	TArray<FHitResult> HitResults;
+	if (World->SweepMultiByChannel(
+			HitResults,
+			Origin,
+			Origin,
+			GetActorQuat(),
+			ECC_GameTraceChannel4,
+			FCollisionShape::MakeSphere(CombustionSphereRadius),
+			QueryParams))
+	{
+		TSet<AActor*> CombustDamagedActors;
+
+		for (const FHitResult& Hit : HitResults)
+		{
+			AActor* HitActor = Hit.GetActor();
+			if (!IsValid(HitActor) || HitActor == this || CombustDamagedActors.Contains(HitActor))
+			{
+				continue;
+			}
+
+			if (const ABaseEnemy* HitEnemy = Cast<ABaseEnemy>(HitActor))
+			{
+				if (HitEnemy->IsDead())
+				{
+					continue;
+				}
+			}
+			else if (!HitActor->IsA<AMyCharacter>())
+			{
+				continue;
+			}
+
+			CombustDamagedActors.Add(HitActor);
+			UGameplayStatics::ApplyDamage(
+				HitActor,
+				CombustionDamage,
+				GetInstigatorController(),
+				this,
+				nullptr
+			);
+		}
+	}
 }
 
 void ABaseEnemy::OnRep_Health()

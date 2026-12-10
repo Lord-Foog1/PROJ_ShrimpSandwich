@@ -6,7 +6,10 @@
 #include "GameFramework/Character.h"
 #include "BaseEnemy.generated.h"
 
+class UNiagaraSystem;
+class UStatusEffectComponent;
 class ABaseEnemy;
+class AMyCharacter;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyDied, ABaseEnemy*, DeadEnemy);
 
@@ -38,7 +41,12 @@ public:
 	//Ändrar livet efter spawn (bara server), Big slime: 3x liv, rebound Big slime: lägre HealthPercent
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
 	void SetHealthScale(float MaxHealthMultiplier, float HealthPercent = 1.f);
-	
+
+	UPROPERTY(BlueprintReadOnly, Category = "Enemy|AI")
+		AMyCharacter* LastDamager = nullptr;
+		
+	UPROPERTY(BlueprintReadOnly, Category = "Enemy|AI")
+	float LastDamagedTime = -1000.f;
 	
 protected:
 	// Called when the game starts or when spawned
@@ -61,6 +69,12 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_IsDead, BlueprintReadOnly, Category = "Enemy")
 	bool bIsDead = false;
 	
+	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Enemy|Combustion")
+	float CombustionSphereRadius = 256.f;
+	
+	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Enemy|Combustion")
+	float CombustionDamage = 15.f;
+	
 	UFUNCTION()
 	void OnRep_Health();
 	
@@ -69,10 +83,18 @@ protected:
 	
 	void Die();
 	
+	void Combust();
+	
 	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy")
 	void OnHealthChanged(float NewHealth, float InMaxHealth);
 	
 	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy")
 	void OnDeath();
+	
+	UPROPERTY(BlueprintReadWrite, meta = (AllowPrivateAccess))
+	UStatusEffectComponent* StatusEffectComponent;
+	
+	UPROPERTY()
+	UNiagaraSystem* CombustionSystem;
 };
 	

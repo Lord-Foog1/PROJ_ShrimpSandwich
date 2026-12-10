@@ -12,6 +12,7 @@
 #include "Components/SphereComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "SpellUpgradeComponent.h"
+#include "Animation/AnimInstanceProxy.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Slate/SGameLayerManager.h"
@@ -145,6 +146,54 @@ void ASpell::BeginPlay()
 				0.1f,
 				true
 			);
+		}
+	}
+
+	if (GetOwner()->IsA<AMyCharacter>())
+	{
+		if (PlayerUpgrade->bHeatWave)
+		{
+			TArray<AActor*> ActorsToIgnore;
+			ActorsToIgnore.Add(this);
+			if (GetOwner())
+			{
+				ActorsToIgnore.Add(GetOwner());
+			}
+			if (GetInstigator())
+			{
+				ActorsToIgnore.Add(GetInstigator());
+			}
+
+			TArray<FHitResult> OutHits;
+		
+			// TODO: Spawn Fire Wave Effect
+		
+			if (ConeTraceMulti(
+				GetWorld(), 
+				GetOwner()->GetActorLocation(), 
+				GetOwner()->GetActorForwardVector().Rotation(), 
+				200.f, 
+				40.f, 
+				static_cast<ETraceTypeQuery>(ECC_GameTraceChannel3), 
+				true, 
+				ActorsToIgnore, 
+				EDrawDebugTrace::ForDuration,
+				OutHits,
+				true
+			))
+			{
+				TSet<AActor*> WaveDamagedActors;
+
+				for (const FHitResult& Hit : OutHits)
+				{
+					AActor* HitActor = Hit.GetActor();
+					if (HitActor && HitActor->IsA<ABaseEnemy>() && !WaveDamagedActors.Contains(HitActor))
+					{
+						WaveDamagedActors.Add(HitActor);
+						DealDamage(HitActor);
+					}
+				}
+			}
 		}
 	}
 
@@ -404,6 +453,25 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 				if (SpellUpgrade->bStrongerKnockback)
 				{
 					Status->SetKnockbackForce(KnockbackForce, KnockbackUp);
+				}
+				
+				if (SpellUpgrade->bGreaterBurn)
+				{
+					Status->SetBurnDamage(SpellUpgrade->BurnDamage);
+					Status->SetBurnTime(SpellUpgrade->BurnDuration);
+					Status->SetCanCombust(SpellUpgrade->bCanCombust);
+				}
+				
+				if (SpellUpgrade->bGreaterStopping)
+				{
+					Status->SetStopDuration(SpellUpgrade->StoppingTime);
+				}
+				
+				if (SpellUpgrade->bCanPoison)
+				{
+					Status->SetPoisonDamage(SpellUpgrade->PoisonDamage);
+					Status->SetCanPoison(SpellUpgrade->bCanPoison);
+					Status->SetPoisonSpreads(SpellUpgrade->bPoisonSpreads);
 				}
 				
 				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);

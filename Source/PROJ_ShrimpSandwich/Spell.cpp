@@ -12,6 +12,7 @@
 #include "Components/SphereComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "SpellUpgradeComponent.h"
+#include "Animation/AnimInstanceProxy.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Slate/SGameLayerManager.h"
@@ -145,6 +146,51 @@ void ASpell::BeginPlay()
 				0.1f,
 				true
 			);
+		}
+	}
+	
+	if (PlayerUpgrade->bHeatWave)
+	{
+		TArray<AActor*> ActorsToIgnore;
+		ActorsToIgnore.Add(this);
+		if (GetOwner())
+		{
+			ActorsToIgnore.Add(GetOwner());
+		}
+		if (GetInstigator())
+		{
+			ActorsToIgnore.Add(GetInstigator());
+		}
+
+		TArray<FHitResult> OutHits;
+		
+		// TODO: Spawn Fire Wave Effect
+		
+		if (ConeTraceMulti(
+			GetWorld(), 
+			GetOwner()->GetActorLocation(), 
+			GetOwner()->GetActorForwardVector().Rotation(), 
+			200.f, 
+			30.f, 
+			static_cast<ETraceTypeQuery>(ECC_GameTraceChannel3), 
+			true, 
+			ActorsToIgnore, 
+			EDrawDebugTrace::ForDuration,
+			OutHits,
+			true
+			))
+		{
+			TSet<AActor*> WaveDamagedActors;
+
+			for (const FHitResult& Hit : OutHits)
+			{
+				AActor* HitActor = Hit.GetActor();
+				if (HitActor && HitActor->IsA<ABaseEnemy>() && !WaveDamagedActors.Contains(HitActor))
+				{
+					WaveDamagedActors.Add(HitActor);
+					DealDamage(HitActor);
+				}
+			}
 		}
 	}
 

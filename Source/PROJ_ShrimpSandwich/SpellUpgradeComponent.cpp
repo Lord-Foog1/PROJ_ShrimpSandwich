@@ -66,6 +66,10 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bGivesPlayersShield);
 	DOREPLIFETIME(USpellUpgradeComponent, ShieldHealth);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, bFireExplosion);
+	DOREPLIFETIME(USpellUpgradeComponent, FireExplosionRadius);
+	DOREPLIFETIME(USpellUpgradeComponent, bHeatWave);
 }
 
 
@@ -146,6 +150,13 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			}
 			ShieldHealth += 3;
 			break;
+		case ESpellBehaviourUpgrade::FireExplosion:
+			if (!bFireExplosion)
+			{
+				TargetActivator = &bFireExplosion;
+			}
+			FireExplosionRadius += 16.f;
+			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A First Tier Or Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
 			break;
@@ -186,6 +197,9 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			break;
 		case ESpellBehaviourUpgrade::WaterExplosion:
 			TargetActivator = &bWaterPuddle;
+			break;
+		case ESpellBehaviourUpgrade::FireExplosion:
+			TargetActivator = &bHeatWave;
 			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Second Tier Or Does Not Exist On '%s's Second Tier"), *GetNameSafe(GetOwner()));
@@ -248,6 +262,11 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 		if (bGivesPlayersShield)
 		{
 			Spell->SetBlockAmount(ShieldHealth);
+		}
+		
+		if (bFireExplosion)
+		{
+			Spell->GetAOE()->SetExplosionRadius(FireExplosionRadius);
 		}
 	}
 
@@ -313,6 +332,10 @@ void USpellUpgradeComponent::OnRep_Water()
 }
 
 void USpellUpgradeComponent::OnRep_Shield()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Fire()
 {
 }
 

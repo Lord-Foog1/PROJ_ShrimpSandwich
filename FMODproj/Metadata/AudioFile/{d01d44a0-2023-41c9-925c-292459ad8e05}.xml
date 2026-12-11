@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{d01d44a0-2023-41c9-925c-292459ad8e05}">
+		<property name="assetPath">
+			<value>Magic, Elemental, Water Spell, Top Layer, Hit, Impact, Splash, Lingering 03 SND93196.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>2.4036145833333333</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3815178179</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{5a04d7d3-05ad-419a-8afa-2ea60f4b70f4}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{5a04d7d3-05ad-419a-8afa-2ea60f4b70f4}">
+		<relationship name="assetMarkers">
+			<destination>{31534395-88bf-4408-a3f5-3c179c946c7a}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{31534395-88bf-4408-a3f5-3c179c946c7a}">
+		<property name="name" />
+	</object>
+</objects>

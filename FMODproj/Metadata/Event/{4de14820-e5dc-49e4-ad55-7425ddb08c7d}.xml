@@ -62,7 +62,10 @@
 	</object>
 	<object class="EventAutomatableProperties" id="{e047e6e6-f6e2-4ba2-8173-752301b1dae4}">
 		<property name="maxVoices">
-			<value>2</value>
+			<value>1</value>
+		</property>
+		<property name="maximumDistance">
+			<value>15</value>
 		</property>
 		<property name="triggerCooldown">
 			<value>1000</value>
@@ -150,7 +153,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{404a4704-ec31-420f-88cb-0f0eee50b0a6}">
 		<property name="volume">
-			<value>-14</value>
+			<value>-16</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>

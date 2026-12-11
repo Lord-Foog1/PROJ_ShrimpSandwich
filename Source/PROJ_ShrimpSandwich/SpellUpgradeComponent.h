@@ -42,6 +42,36 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
 	void OnRep_Piercing();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Homing();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Split();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Ricochet();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Knockback();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Water();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Shield();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Fire();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Burn();
+	
+	UFUNCTION(BlueprintCallable, Category = "Behaviour|Spell")
+	void OnRep_Stopping();
+	
+	UFUNCTION()
+	void OnRep_Poison();
 
 #pragma region MODIFIERS
 	
@@ -49,10 +79,12 @@ public:
 	float SpellDamageModifier = 1.0f;
 	
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers")
-	float SpellSpeedModifier = 1.0f;
+	float SpellSpeedValue = 1600.f;
 	
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers")
-	float SpellLifetimeModifier = 1.0f;
+	float SpellLifetimeValue = 2.0f;
+	
+#pragma region WATER_ELEMENT
 	
 #pragma region BOUNCE
 	
@@ -77,31 +109,170 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Bounce, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
 	float DamageBounceModifier = 1.0f;
 	
+	UPROPERTY(ReplicatedUsing = OnRep_Bounce, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Bounce")
+	int BounceAmount = 0;
+	
 #pragma endregion BOUNCE
+	
+#pragma region WATER_EXPLOSION
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	bool bGreaterWaterExplosion = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	float WaterExplosionRadius = 48.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	bool bWaterPuddle = false;
+	
+#pragma endregion WATER_EXPLOSION
+	
+#pragma region SHIELD
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Shield, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Shield")
+	bool bGivesPlayersShield = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Shield, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Shield")
+	int ShieldHealth = 0;
+	
+#pragma endregion SHIELD
+	
+#pragma endregion WATER_ELEMENT
+	
+#pragma region NATURE_ELEMENT	
 	
 #pragma region HOMING
 	
-	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Homing")
+	UPROPERTY(ReplicatedUsing = OnRep_Homing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Homing")
 	bool bCanHome = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Homing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Homing")
+	float HomingMagnitude = 0.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Homing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Homing")
+	float HomingAngle = 15.0f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Homing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Homing")
+	float HomingDistance = 500.0f;
 
 #pragma endregion HOMING
 	
+#pragma region STOPPING
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Stopping, VisibleAnywhere, Category = "Spell|Modifiers|Slowness")
+	bool bGreaterStopping = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Stopping, VisibleAnywhere, Category = "Spell|Modifiers|Slowness")
+	float StoppingTime = 2.f;
+	
+#pragma endregion STOPPING
+	
+#pragma region POISON
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Poison, VisibleAnywhere, Category = "Spell|Modifiers|Poison")
+	bool bCanPoison = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Poison, VisibleAnywhere, Category = "Spell|Modifiers|Poison")
+	float PoisonDamage = 4.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Poison, VisibleAnywhere, Category = "Spell|Modifiers|Poison")
+	bool bPoisonSpreads = false;
+	
+#pragma endregion POISON
+	
+#pragma endregion NATURE_ELEMENT
+	
+#pragma region FIRE_ELEMENT	
+	
+#pragma region SPLIT_RICOCHET
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Split, BlueprintReadWrite, Category = "Spell|Modifiers|Split")
+	bool bCanSplit = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Split, BlueprintReadWrite, Category = "Spell|Modifiers|Split")
+	bool bSplitsHome = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Split, VisibleAnywhere, Category = "Spell|Split", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	float SplitHomingAngle = 15.0f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Split, VisibleAnywhere, Category = "Spell|Split", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	float SplitHomingDistance = 500.f;
+	
+#pragma endregion SPLIT_RICOCHET
+	
+#pragma region FIRE_EXPLOSION
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
+	bool bFireExplosion = true;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
+	bool bHeatWave = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
+	float FireExplosionRadius = 48.f;
+	
+#pragma endregion FIRE_EXPLOSION
+	
+#pragma region BURNING
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Burn, VisibleAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Burn")
+	bool bGreaterBurn = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Burn, VisibleAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Burn")
+	float BurnDuration = 3.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Burn, VisibleAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Burn")
+	float BurnDamage = 3.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Burn, VisibleAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Burn")
+	bool bCanCombust = false;
+	
+#pragma endregion BURNING
+	
+#pragma endregion FIRE_ELEMENT
+	
+#pragma region AIR_ELEMENT	
+	
 #pragma region RICOCHET
 	
-	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
+	UPROPERTY(ReplicatedUsing = OnRep_Ricochet, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
 	bool bCanRicochet = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Ricochet, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
+	int RicochetAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Ricochet, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
+	float RicochetDistance = 750.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Ricochet, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
+	float RicochetSpeed = 1600.f;
 	
 #pragma endregion RICOCHET
 	
 #pragma region PIERCE
 	
-	UPROPERTY(ReplicatedUsing = OnRep_Piercing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Piercing")
+	UPROPERTY(ReplicatedUsing = OnRep_Piercing, VisibleAnywhere, BlueprintReadWrite, Category = "Spell|Modifiers|Piercing")
 	bool bCanPierce = false;
 	
-	UPROPERTY(ReplicatedUsing = OnRep_Piercing, EditAnywhere, BlueprintReadWrite, Category = "Spell|Modifers|Ricochet")
+	UPROPERTY(ReplicatedUsing = OnRep_Piercing, VisibleAnywhere, BlueprintReadWrite, Category = "Spell|Modifers|Piercing")
 	int PierceAmount = 0;
 	
-#pragma endregion PIERCE	
+#pragma endregion PIERCE
+	
+#pragma region KNOCKBACK
+
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Knockback")
+	bool bStrongerKnockback = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Knockback")
+	float KnockbackModifiedForce = 800.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Knockback")
+	float KnockbackModifiedUp = 300.f;
+	
+#pragma endregion KNOCKBACK
+	
+#pragma endregion AIR_ELEMENT
 	
 #pragma endregion MODIFIERS	
 	

@@ -111,10 +111,10 @@
 	<object class="MixerBusPanner" id="{849a3a6e-91b7-48e2-9f6d-6bc3a87b2ee2}" />
 	<object class="SingleSound" id="{a110d0ca-8676-41a3-b459-a60ec8eae302}">
 		<property name="length">
-			<value>0.60000000000000009</value>
+			<value>0.63000000000000012</value>
 		</property>
 		<property name="timelockedOffset">
-			<value>0.68018647285614897</value>
+			<value>0.64651261140686789</value>
 		</property>
 		<property name="pitch">
 			<value>2</value>
@@ -261,12 +261,12 @@
 			<value>0</value>
 		</property>
 		<property name="curveShape">
-			<value>-0.440235227</value>
+			<value>-1.00000048</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{76f468ef-9a85-4e89-aa3f-f9988127ce5f}">
 		<property name="position">
-			<value>0.02</value>
+			<value>0.050000000000000003</value>
 		</property>
 		<property name="value">
 			<value>1</value>
@@ -274,7 +274,7 @@
 	</object>
 	<object class="AutomationPoint" id="{a1ba57ba-a364-4b63-948d-c416a7974872}">
 		<property name="position">
-			<value>0.02</value>
+			<value>0.050000000000000044</value>
 		</property>
 		<property name="value">
 			<value>1</value>
@@ -285,7 +285,7 @@
 	</object>
 	<object class="AutomationPoint" id="{33515d5c-163d-452f-9eae-bff00d84554b}">
 		<property name="position">
-			<value>0.60000000000000009</value>
+			<value>0.63000000000000012</value>
 		</property>
 		<property name="value">
 			<value>0</value>

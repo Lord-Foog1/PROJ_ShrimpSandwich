@@ -69,6 +69,9 @@
 		<property name="voiceStealing">
 			<value>4</value>
 		</property>
+		<property name="maximumDistance">
+			<value>50</value>
+		</property>
 	</object>
 	<object class="MarkerTrack" id="{79284943-3450-4350-bcf5-4c0b9b66853d}" />
 	<object class="GroupTrack" id="{dd3382ec-26ea-4fd9-a13a-ff0e169761c9}">

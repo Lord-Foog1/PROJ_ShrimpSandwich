@@ -8,7 +8,7 @@
 			<value>1</value>
 		</property>
 		<relationship name="folder">
-			<destination>{1e5e55d2-5ae1-4016-90ca-93999c72b78b}</destination>
+			<destination>{0154fd79-cd8b-4261-96ff-e1532ae56444}</destination>
 		</relationship>
 		<relationship name="mixer">
 			<destination>{39098331-26d6-4e7a-a67a-5c3f2bc83c06}</destination>
@@ -101,7 +101,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{57d81351-2f7b-4dac-8521-31ded46151b1}">
 		<property name="volume">
-			<value>-12.5</value>
+			<value>-17</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>
@@ -152,7 +152,7 @@
 	</object>
 	<object class="SFXReverbEffect" id="{4f32322e-0b3b-4c59-96d0-1e93a41e5d0f}">
 		<property name="decayTime">
-			<value>1300</value>
+			<value>2200</value>
 		</property>
 		<property name="earlyDelay">
 			<value>2</value>
@@ -170,7 +170,7 @@
 			<value>88</value>
 		</property>
 		<property name="wetLevel">
-			<value>-9.39999962</value>
+			<value>-8</value>
 		</property>
 	</object>
 </objects>

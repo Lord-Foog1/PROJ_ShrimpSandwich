@@ -13,6 +13,8 @@
 //Event för VFX: en effekt startar (true) eller slutar (false) 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEffectChanged, EMagicType, Element, bool, bActive);
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPoisonChanged, bool, bActive);
+
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class PROJ_SHRIMPSANDWICH_API UStatusEffectComponent : public UActorComponent
 {
@@ -37,6 +39,44 @@ public:
 	// 1 normalt, SlowMultiplier när man är långsam (natur) 
 	UFUNCTION(BlueprintPure, Category = "Status")
 	float GetSpeedMultiplier() const { return bIsSlowed ? SlowMultiplier : 1.f; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Wind")
+	void SetKnockbackForce(float NewKnockbackForce, float NewKnockbackUp) { KnockbackForce = NewKnockbackForce; KnockbackUp = NewKnockbackUp; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetBurnDamage(float NewDamage) { BurnDamagePerTick = NewDamage; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetBurnTime(float NewBurnTime) { BurnDuration = NewBurnTime; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	bool IsBurning() const { return bIsBurning; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetCanCombust(bool Combust) { bCanCombust = Combust; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	void SetStopDuration(float NewStopDuration) { StopDuration = NewStopDuration; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status|Fire")
+	bool CanCombust() const { return bCanCombust; }
+	
+	UFUNCTION()
+	void SetCanPoison(bool CanPoison) { bCanPoison = CanPoison; }
+	
+	UFUNCTION()
+	void SetPoisonSpreads(bool PoisonSpreads) { bPoisonSpreads = PoisonSpreads; }
+	
+	UFUNCTION()
+	void SetPoisonDamage(float NewDamage) { PoisonDamagePerTick = NewDamage; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Status")
+	void ApplyPoison(AController* InstigatorController, AActor* DamageCauser);
+	
+	UPROPERTY(BlueprintAssignable, Category = "Status")
+	FOnPoisonChanged OnPoisonChanged; 
+	
+	void StartSlippery();
 
 protected:
 	
@@ -69,15 +109,39 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Status|Nature")
 	float StopDuration = 2.f;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Status|Wind")
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, EditDefaultsOnly, Category = "Status|Wind", meta = (AllowPrivateAccess = true))
 	float KnockbackForce = 800.f;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Status|Wind")
+	UPROPERTY(ReplicatedUsing = OnRep_Knockback, EditDefaultsOnly, Category = "Status|Wind", meta = (AllowPrivateAccess = true))
 	float KnockbackUp = 300.f;
+	
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
+	float PoisonDamagePerTick = 4.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
+	float PoisonTickInterval = 1.0f;
+
+	//Hur länge ska poison sitta kvar 
+	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
+	float PoisonDuration = 4.f;
+
+	//Avstånd där en poisoned spelare smittar andra (ändra värdet kanske?)
+	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
+	float PoisonSpreadRadius = 200.f;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
+	bool bCanPoison = false;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Status|Poison")
+	bool bPoisonSpreads = false;
 
 	//Replikerat: ändras BARA på servern OnRep visar/applicerar på alla datorer
 	UPROPERTY(ReplicatedUsing = OnRep_IsBurning)
 	bool bIsBurning = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_CanCombust)
+	bool bCanCombust = false;
 
 	UPROPERTY(ReplicatedUsing = OnRep_IsSlippery)
 	bool bIsSlippery = false;
@@ -87,6 +151,9 @@ protected:
 
 	UPROPERTY(ReplicatedUsing = OnRep_IsStopped)
 	bool bIsStopped = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_IsPoisoned)
+	bool bIsPoisoned = false;
 
 	UFUNCTION()
 	void OnRep_IsBurning();
@@ -99,23 +166,37 @@ protected:
 
 	UFUNCTION()
 	void OnRep_IsStopped();
+	
+	UFUNCTION()
+	void OnRep_IsPoisoned();
+	
+	UFUNCTION()
+	void OnRep_Knockback();
+	
+	UFUNCTION()
+	void OnRep_CanCombust();
+	
 
 private:
-	//En funktion per effekt (start och slut) 
+	//En funktion per effekt (start och slut)
 	void StartBurn(AController* InstigatorController, AActor* DamageCauser, float Strength);
 	void BurnTick();
 	void StopBurn();
-
-	void StartSlippery();
+	
 	void StopSlippery();
 
+	UFUNCTION(BlueprintCallable, Category = "Status|Slow")
 	void StartSlow();
+	UFUNCTION(BlueprintCallable, Category = "Status|Slow")
 	void StopSlow();
 
 	void StartStop();
 	void EndStop();
 
 	void ApplyKnockback(AActor* DamageCauser, float Strength);
+	
+	void PoisonTick();
+	void StopPoison();
 
 	//Hjälpare
 	bool IsOwnerPlayer() const;
@@ -127,6 +208,10 @@ private:
 	FTimerHandle SlipperyTimer;
 	FTimerHandle SlowTimer;
 	FTimerHandle StopTimer;
+	FTimerHandle PoisonTickTimer;
+	FTimerHandle PoisonEndTimer;
+	TWeakObjectPtr<AController>PoisonInstigator;
+	TWeakObjectPtr<AActor> PoisonCauser;
 
 	float CurrentBurnDamage = 0.f;
 	TWeakObjectPtr<AController> BurnInstigator;

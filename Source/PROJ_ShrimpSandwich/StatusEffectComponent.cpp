@@ -26,6 +26,7 @@ void UStatusEffectComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	DOREPLIFETIME(UStatusEffectComponent, bIsSlippery);
 	DOREPLIFETIME(UStatusEffectComponent, bIsSlowed);
 	DOREPLIFETIME(UStatusEffectComponent, bIsStopped);
+	DOREPLIFETIME(UStatusEffectComponent, bIsPoisoned);
 }
 
 void UStatusEffectComponent::BeginPlay()
@@ -83,6 +84,11 @@ void UStatusEffectComponent::ApplyElementEffect(EMagicType Element, AController*
 		else
 		{
 			StartStop();
+			
+			if (bCanPoison)
+			{
+				ApplyPoison(InstigatorController, DamageCauser);
+			}
 		}
 		break;
 			
@@ -96,6 +102,74 @@ void UStatusEffectComponent::ApplyElementEffect(EMagicType Element, AController*
 }
 
 
+//Poison: börja poison och starta om sluttiden varje gång man träffas igen
+void UStatusEffectComponent::ApplyPoison(AController* InstigatorController, AActor* DamageCauser)
+{
+	if (!GetOwner() || !GetOwner()->HasAuthority())
+	{
+		return;
+	}
+	
+	PoisonInstigator = InstigatorController;
+	PoisonCauser = DamageCauser;
+	
+	FTimerManager& Timers = GetWorld()->GetTimerManager();
+	
+	if (!bIsPoisoned)
+	{
+		bIsPoisoned = true;
+		OnRep_IsPoisoned();
+		Timers.SetTimer(PoisonTickTimer, this, &UStatusEffectComponent::PoisonTick, PoisonTickInterval, true);
+	}
+	
+	//Står man kvar i molnet förnyas detta hela tiden men om man Går man ut slutar det efter PoisonDuration
+	Timers.SetTimer(PoisonEndTimer, this, &UStatusEffectComponent::StopPoison, PoisonDuration, false);
+}
+
+//Varje tick: skada Owner. Är owner en spelare smittas spelare som står nära 
+void UStatusEffectComponent::PoisonTick()
+{
+	AActor* Owner = GetOwner();
+	if (!Owner)
+	{
+		return;
+	}
+	
+	UGameplayStatics::ApplyDamage(Owner, PoisonDamagePerTick, PoisonInstigator.Get(), PoisonCauser.Get(), nullptr);
+	
+	//Bara spelare smittar och bara andra spelare (Kanske ändra sen?) 
+	if (IsOwnerPlayer() || !bPoisonSpreads)
+	{
+		return;
+	}
+	
+	TArray<AActor*> Enemies;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ABaseEnemy::StaticClass(), Enemies);
+	
+	for (AActor* Other : Enemies)
+	{
+		if (Other == Owner)
+		{
+			continue;
+		}
+		if (FVector::Dist(Owner->GetActorLocation(), Other->GetActorLocation()) > PoisonSpreadRadius)
+		{
+			continue;
+		}
+		if (UStatusEffectComponent* OtherStatus = Other->FindComponentByClass<UStatusEffectComponent>())
+		{
+			OtherStatus->ApplyPoison(PoisonInstigator.Get(), PoisonCauser.Get());
+		}
+	}
+}
+
+void UStatusEffectComponent::StopPoison()
+{
+	GetWorld()->GetTimerManager().ClearTimer(PoisonTickTimer);
+	GetWorld()->GetTimerManager().ClearTimer(PoisonEndTimer);
+	bIsPoisoned = false;
+	OnRep_IsPoisoned();
+}
 
 void UStatusEffectComponent::StartBurn(AController* InstigatorController, AActor* DamageCauser, float Strength)
 {
@@ -205,6 +279,20 @@ void UStatusEffectComponent::EndStop()
 	{
 		Brain->ResumeLogic(TEXT("Nature"));
 	}
+}
+
+
+void UStatusEffectComponent::OnRep_IsPoisoned()
+{
+	OnPoisonChanged.Broadcast(bIsPoisoned);
+}
+
+void UStatusEffectComponent::OnRep_Knockback()
+{
+}
+
+void UStatusEffectComponent::OnRep_CanCombust()
+{
 }
 
 //Vind: knockback från träffpunkten + lite uppåt 

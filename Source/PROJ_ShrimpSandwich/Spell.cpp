@@ -5,12 +5,15 @@
 
 #include "AoeEffectComponent.h"
 #include "BaseEnemy.h"
+#include "KismetTraceUtils.h"
 #include "StatusEffectComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraFunctionLibrary.h"
 #include "Components/SphereComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "SpellUpgradeComponent.h"
+#include "Animation/AnimInstanceProxy.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Slate/SGameLayerManager.h"
 
@@ -19,6 +22,7 @@ ASpell::ASpell()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
 
 }
 
@@ -31,53 +35,34 @@ void ASpell::BeginPlay()
 	Collider = GetComponentByClass<USphereComponent>();
 	Movement = GetComponentByClass<UProjectileMovementComponent>();
 	AOEComponent = GetComponentByClass<UAoeEffectComponent>();
-	SpellUpgrade = GetComponentByClass<USpellUpgradeComponent>();
-
-	if (Collider)
+	
+	const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
+	const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
+	if (GetOwner()->IsA<AMyCharacter>())
 	{
-		Collider->SetNotifyRigidBodyCollision(true);
-		Collider->IgnoreActorWhenMoving(GetInstigator(), true);
-
-		const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
-		const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
-
-		Collider->OnComponentHit.AddDynamic(this, &ASpell::OnHit);
-
-		if (PlayerUpgrade && PlayerUpgrade->bCanPierce)
-		{
-			Collider->SetGenerateOverlapEvents(true);
-			Collider->OnComponentBeginOverlap.AddDynamic(this, &ASpell::OnOverlap);
-		}
+		SpellUpgrade = PlayerOwner->GetSpellUpgradeComponent();
 	}
-
+	else
+	{
+		SpellUpgrade = GetComponentByClass<USpellUpgradeComponent>();
+	}
+	
+	Rotation = GetOwner()->GetActorRotation();
+	
 	if (SpellUpgrade)
 	{
 		SaveBaseStats();
 		ApplyStatChange();
 	}
-
-	if (IsValid(ParticleSystem))
-	{
-		ParticleSystem->OnSystemFinished.AddDynamic(this, &ASpell::DestroyAfterParticles);
-		ParticleSystem->SetNiagaraVariableFloat("User_Lifetime", Lifetime);
-	}
-
-	if (Movement)
-	{
-		Movement->InitialSpeed = SpellSpeed;
-		Movement->MaxSpeed = SpellMaxSpeed;
-	}
-
+	
 	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
 	{
-		const AMyCharacter* Player = Cast<AMyCharacter>(GetOwner());
-
 		if (GetOwner()->HasAuthority())
 		{
-			DamageAmount = Player->GetSpellDamage();
-			Lifetime = Player->GetSpellLifetime();
-			SpellSpeed = Player->GetSpellSpeed();
-			SpellMaxSpeed = Player->GetSpellSpeed();
+			DamageAmount = PlayerOwner->GetSpellDamage();
+			Lifetime = PlayerOwner->GetSpellLifetime();
+			SpellSpeed = PlayerOwner->GetSpellSpeed();
+			SpellMaxSpeed = PlayerOwner->GetSpellSpeed();
 
 			if (Movement)
 			{
@@ -85,17 +70,133 @@ void ASpell::BeginPlay()
 				Movement->MaxSpeed = SpellMaxSpeed;
 				Movement->UpdateComponentVelocity();
 			}
-			
-			PreHitVelocity = Movement ? Movement->Velocity : FVector::ZeroVector;
 		}
 
-		if (USpellUpgradeComponent* PlayerSpellUpgrade = Player->GetSpellUpgradeComponent())
+		if (USpellUpgradeComponent* PlayerSpellUpgrade = PlayerOwner->GetSpellUpgradeComponent())
 		{
 			PlayerSpellUpgrade->ApplyStatChange(this);
 		}
 	}
+	
+	if (Collider)
+	{
+		Collider->SetNotifyRigidBodyCollision(true);
+		Collider->IgnoreActorWhenMoving(GetInstigator(), true);
 
-	// Handles the object after its lifetime is over
+		Collider->OnComponentHit.AddDynamic(this, &ASpell::OnHit);
+
+		if (PlayerUpgrade && (PlayerUpgrade->bCanPierce || PlayerUpgrade->bCanRicochet))
+		{
+			Collider->SetGenerateOverlapEvents(true);
+			Collider->OnComponentBeginOverlap.AddDynamic(this, &ASpell::OnOverlap);
+		}
+		
+		if (IsValid(ActorSplitFrom))
+		{
+			Collider->IgnoreActorWhenMoving(ActorSplitFrom, true);
+			
+			if (UPrimitiveComponent* EnemyPrim = Cast<UPrimitiveComponent>(ActorSplitFrom->GetRootComponent()))
+			{
+				EnemyPrim->IgnoreActorWhenMoving(this, true);
+			}
+			
+			if (Movement && bSplitsHomes)
+			{
+				Movement->bIsHomingProjectile = true;
+				Movement->HomingAccelerationMagnitude = PlayerUpgrade->HomingMagnitude;
+				SetHomingAngle(PlayerUpgrade->SplitHomingAngle);
+				SetHomingDistance(PlayerUpgrade->SplitHomingDistance);
+				
+				GetWorldTimerManager().SetTimer(
+					HomingTimer,
+					this,
+					&ASpell::FindClosestHomingTarget,
+					0.1f,
+					true
+				);
+			}
+		}
+	}
+
+	if (IsValid(ParticleSystem))
+	{
+		ParticleSystem->OnSystemFinished.AddDynamic(this, &ASpell::DestroyAfterParticles);
+		ParticleSystem->SetNiagaraVariableFloat("User_Lifetime", Lifetime);
+	}
+	
+	if (Movement)
+	{
+		Movement->InitialSpeed = SpellSpeed;
+		Movement->MaxSpeed = SpellMaxSpeed;
+
+		if (PlayerUpgrade && PlayerUpgrade->bCanBounce)
+		{
+			Movement->OnProjectileBounce.AddDynamic(this, &ASpell::OnProjectileBounce);
+		}
+
+		if (PlayerUpgrade && PlayerUpgrade->bCanHome)
+		{
+			Movement->bIsHomingProjectile = true;
+			Movement->HomingAccelerationMagnitude = PlayerUpgrade->HomingMagnitude;
+
+			GetWorldTimerManager().SetTimer(
+				HomingTimer,
+				this,
+				&ASpell::FindClosestHomingTarget,
+				0.1f,
+				true
+			);
+		}
+	}
+
+	if (GetOwner()->IsA<AMyCharacter>())
+	{
+		if (PlayerUpgrade->bHeatWave)
+		{
+			TArray<AActor*> ActorsToIgnore;
+			ActorsToIgnore.Add(this);
+			if (GetOwner())
+			{
+				ActorsToIgnore.Add(GetOwner());
+			}
+			if (GetInstigator())
+			{
+				ActorsToIgnore.Add(GetInstigator());
+			}
+
+			TArray<FHitResult> OutHits;
+		
+			// TODO: Spawn Fire Wave Effect
+		
+			if (ConeTraceMulti(
+				GetWorld(), 
+				GetOwner()->GetActorLocation(), 
+				GetOwner()->GetActorForwardVector().Rotation(), 
+				200.f, 
+				40.f, 
+				static_cast<ETraceTypeQuery>(ECC_GameTraceChannel3), 
+				true, 
+				ActorsToIgnore, 
+				EDrawDebugTrace::ForDuration,
+				OutHits,
+				true
+			))
+			{
+				TSet<AActor*> WaveDamagedActors;
+
+				for (const FHitResult& Hit : OutHits)
+				{
+					AActor* HitActor = Hit.GetActor();
+					if (HitActor && HitActor->IsA<ABaseEnemy>() && !WaveDamagedActors.Contains(HitActor))
+					{
+						WaveDamagedActors.Add(HitActor);
+						DealDamage(HitActor);
+					}
+				}
+			}
+		}
+	}
+
 	FTimerHandle ParticleTimerHandle;
 	TWeakObjectPtr<ASpell> WeakThis = this;
 	TWeakObjectPtr<UNiagaraComponent> WeakParticleSystem = ParticleSystem;
@@ -108,6 +209,7 @@ void ASpell::BeginPlay()
 			if (WeakThis.IsValid())
 			{
 				WeakThis->OnExpired();
+				WeakThis->Dissipate();
 			}
 			if (WeakParticleSystem.IsValid())
 			{
@@ -131,8 +233,13 @@ void ASpell::BeginPlay()
 void ASpell::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
 }
+
+void ASpell::OnRep_Split() {}
+
+void ASpell::OnRep_Ricochet() {}
+
+void ASpell::OnRep_Knockback() {}
 
 void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -142,6 +249,12 @@ void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLife
 	DOREPLIFETIME(ASpell, DamageAmount);
 	DOREPLIFETIME(ASpell, SpellSpeed);
 	DOREPLIFETIME(ASpell, SpellMaxSpeed);
+	DOREPLIFETIME(ASpell, bSpellSplits);
+	DOREPLIFETIME(ASpell, bSplitsHomes);
+	DOREPLIFETIME(ASpell, TimesRicocheted);
+	DOREPLIFETIME(ASpell, RicochetCollisionDistance);
+	DOREPLIFETIME(ASpell, RicochetSpellSpeed);
+	DOREPLIFETIME(ASpell, BlockAmount);
 }
 
 void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
@@ -162,7 +275,14 @@ void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherAc
 		return;
 	}
 
-	OnPierce(OtherActor, SweepResult);
+	if (GetOwner()->IsA<AMyCharacter>() && Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent()->bCanRicochet)
+	{
+		DoHit(OtherActor, SweepResult);
+	}
+	else
+	{
+		OnPierce(OtherActor, SweepResult);
+	}
 }
 
 void ASpell::OnPierce(AActor* PiercedActor, FHitResult HitInfo)
@@ -235,7 +355,7 @@ void ASpell::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimi
 		{
 			if (const USpellUpgradeComponent* Upgrade = PlayerOwner->GetSpellUpgradeComponent())
 			{
-				if (Upgrade->bCanPierce)
+				if (Upgrade->bCanPierce && !Upgrade->bCanRicochet)
 				{
 					return;
 				}
@@ -246,27 +366,76 @@ void ASpell::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimi
 	DoHit(OtherActor, Hit);
 }
 
+void ASpell::OnProjectileBounce(const FHitResult& HitResult, const FVector& ImpactPoint)
+{
+	BouncedAmount += 1;
+}
+
 void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 {
+	UE_LOG(LogTemp, Warning, TEXT("[%s] HitActor: %s | Comp: %s | Bone: %s"),
+	*GetNameSafe(this),
+	*GetNameSafe(HitActor),
+	*GetNameSafe(HitInfo.GetComponent()),
+	*HitInfo.BoneName.ToString());
+	
 	// Checks that it didn't hit the owner
-	if (GetOwner() == HitActor)
+	if (GetOwner() == HitActor || !GetOwner()->HasAuthority())
 	{
 		return;
+	}
+	
+	if (IsValid(HitActor) && HitActor == ActorSplitFrom) return;
+	
+	bool bSpellCanBounce = false;
+	bool bSpellCanRicochet = false;
+	bool bSpellCreatesPuddles = false;
+	bool bCanShield = false;
+
+	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
+	{
+		if (const USpellUpgradeComponent* PlayerSpellUpgrade = Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent())
+		{
+			bSpellCanBounce = PlayerSpellUpgrade->bCanBounce;
+			
+			bSpellCreatesPuddles = PlayerSpellUpgrade->bWaterPuddle;
+			
+			bCanShield = PlayerSpellUpgrade->bGivesPlayersShield;
+
+			if (PlayerSpellUpgrade->bDamagePerBounce)
+			{
+				DamageAmount = DamageAmount * PlayerSpellUpgrade->DamageBounceModifier;
+			}
+			
+			if (PlayerSpellUpgrade->bCanBounce && PlayerSpellUpgrade->BounceAmount <= BouncedAmount)
+			{
+				bSpellCanBounce = false;
+			}
+			
+			if (PlayerSpellUpgrade->bCanRicochet && PlayerSpellUpgrade->bCanPierce && TimesRicocheted < PlayerSpellUpgrade->RicochetAmount)
+			{
+				bSpellCanRicochet = true;
+			}
+		}
+	}
+	
+	// TODO: Code for shielding player
+	if (IsValid(HitActor) && HitActor->IsA<AMyCharacter>() && GetOwner()->IsA<AMyCharacter>() && bCanShield)
+	{
+		AMyCharacter* ShieldedPlayer = Cast<AMyCharacter>(HitActor);
+		
+		ShieldedPlayer->SetShieldAmount(BlockAmount);
+		ShieldedPlayer->GetCharacterMovement()->GroundFriction /= 100.f;
+		ShieldedPlayer->GetCharacterMovement()->BrakingDecelerationWalking /= 100.f;
 	}
 	
 	const bool bIsEnemy = HitActor && HitActor->IsA<ABaseEnemy>();
 	const bool bIsPlayerSpell = IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>();
 
-	if (bIsPlayerSpell && !bIsEnemy)
+	if (bIsPlayerSpell && !bIsEnemy && !Movement->bShouldBounce)
 	{
-		ConsumeSpell(HitActor, HitInfo, true);
+		ConsumeSpell(HitActor, HitInfo, true, bSpellCreatesPuddles);
 		return;
-	}
-
-	// Create the impact VFX
-	if (SpellImpactSystem)
-	{
-		CreateExplosionParticles(HitInfo);
 	}
 	
 	// Damage hit actor if possible
@@ -282,32 +451,120 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 			//ElementEffekt (eld, vatten, natur, vind) om målet kan ta emot effekter
 			if (UStatusEffectComponent* Status = HitActor->FindComponentByClass<UStatusEffectComponent>())
 			{
+				if (SpellUpgrade->bStrongerKnockback)
+				{
+					Status->SetKnockbackForce(KnockbackForce, KnockbackUp);
+				}
+				
+				if (SpellUpgrade->bGreaterBurn)
+				{
+					Status->SetBurnDamage(SpellUpgrade->BurnDamage);
+					Status->SetBurnTime(SpellUpgrade->BurnDuration);
+					Status->SetCanCombust(SpellUpgrade->bCanCombust);
+				}
+				
+				if (SpellUpgrade->bGreaterStopping)
+				{
+					Status->SetStopDuration(SpellUpgrade->StoppingTime);
+				}
+				
+				if (SpellUpgrade->bCanPoison)
+				{
+					Status->SetPoisonDamage(SpellUpgrade->PoisonDamage);
+					Status->SetCanPoison(SpellUpgrade->bCanPoison);
+					Status->SetPoisonSpreads(SpellUpgrade->bPoisonSpreads);
+				}
+				
 				Status->ApplyElementEffect(SpellType, GetInstigatorController(), this);
 			}
 		}
 	}
 	
+	// Create the impact VFX
+	if (HasAuthority() && SpellImpactSystem && !bSpellCanBounce)
+	{
+		Multicast_SpawnImpactEffects(HitInfo.ImpactPoint, HitInfo.ImpactNormal);
+	}
+	
+	if (bSpellCreatesPuddles)
+	{
+		FActorSpawnParameters SpawnInfo;
+		SpawnInfo.Owner = GetOwner();
+		SpawnInfo.Instigator = GetInstigator();
+		SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		
+		AActor* Puddle = GetWorld()->SpawnActor<AActor>(WaterPuddle, HitInfo.ImpactPoint, HitInfo.ImpactPoint.Rotation(), SpawnInfo);
+		
+		UE_LOG(LogTemp, Warning, TEXT("SpawnPuddle -> Class: %s | Puddle: %s | Loc: %s"),
+		*GetNameSafe(WaterPuddle),
+		*GetNameSafe(Puddle),
+		*HitInfo.ImpactPoint.ToString());
+	}
+	
 	//Creates AOE damage bara om spellen har en AOE komponent :p 
-	if (AOEComponent && HitInfo.bBlockingHit)
+	if (AOEComponent && HitInfo.bBlockingHit && !bSpellCanBounce)
 	{
 		AOEComponent->Explode(HitActor);
 	}
 	
-	bool bSpellCanBounce = false;
-
-	if (IsValid(GetOwner()) && GetOwner()->IsA<AMyCharacter>())
+	if (bSpellCanRicochet && IsValid(SpellToRicochet))
 	{
-		if (const USpellUpgradeComponent* PlayerSpellUpgrade = Cast<AMyCharacter>(GetOwner())->GetSpellUpgradeComponent())
+		AActor* ClosestEnemy = FindClosestRicochetTarget(HitActor);
+		
+		if (IsValid(ClosestEnemy))
 		{
-			bSpellCanBounce = PlayerSpellUpgrade->bCanBounce;
+			FActorSpawnParameters SpawnInfo;
+			SpawnInfo.Owner = GetOwner();
+			SpawnInfo.Instigator = GetInstigator();
+			SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			
+			FRotator SplitRotation = (ClosestEnemy->GetActorLocation() - HitActor->GetActorLocation()).GetSafeNormal().Rotation();
 
-			if (PlayerSpellUpgrade->bDamagePerBounce)
+			const FVector SpawnLocation = HitActor->GetActorLocation() + (SplitRotation.Vector() * 110.f);
+			
+			ASpell* RicochetSpell = GetWorld()->SpawnActor<ASpell>(SpellToRicochet, SpawnLocation, SplitRotation, SpawnInfo);
+			
+			if (RicochetSpell)
 			{
-				DamageAmount = DamageAmount * PlayerSpellUpgrade->DamageBounceModifier;
+				TimesRicocheted++;
+				RicochetSpell->DamagedActors.Append(DamagedActors);
+				RicochetSpell->DamagedActors.Add(HitActor);
+				RicochetSpell->AddRicochetAmount(TimesRicocheted);
+				RicochetSpell->SetSpellSpeed(RicochetSpellSpeed);
+				RicochetSpell->SetRicochetSpeed(RicochetSpellSpeed);
 			}
 		}
 	}
+	
+	if (bSpellSplits && IsValid(HitActor) && HitActor->IsA<ABaseEnemy>() && SpellToSplit != nullptr)
+	{
+		FActorSpawnParameters SpawnInfo;
+		SpawnInfo.Owner = GetOwner();
+		SpawnInfo.Instigator = GetInstigator();
+		SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
+		const float SpreadStep = 30.f;
+		const float StartOffset = -0.5f * SpreadStep * (SplitAmount - 1);
+		const FRotator BaseRotation = GetActorRotation();
+
+		for (int32 i = 0; i < SplitAmount; i++)
+		{
+			FRotator SplitRotation = BaseRotation;
+			SplitRotation.Yaw += StartOffset + (SpreadStep * i);
+
+			const FVector SpawnLocation = HitActor->GetActorLocation() + (SplitRotation.Vector() * 110.f);
+
+			ASpell* SplitSpell = GetWorld()->SpawnActor<ASpell>(SpellToSplit, SpawnLocation, SplitRotation, SpawnInfo);
+			if (SplitSpell)
+			{
+				SplitSpell->SetActorSplitFrom(HitActor);
+				SplitSpell->SetCanSplit(false);
+				SplitSpell->SetSplitsHome(bSplitsHomes);
+				SplitSpell->SetActorScale3D(FVector(0.75f, 0.75f, 0.75f));
+			}
+		}
+	}
+	
 	if (!bSpellCanBounce)
 	{
 		if (ParticleSystem) { ParticleSystem->Deactivate(); }
@@ -317,6 +574,31 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 			Collider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 		if (Movement) { Movement->Deactivate(); }
+	}
+}
+
+void ASpell::Dissipate() const
+{
+	if (!SpellDissipateSystem) return;
+	
+	UNiagaraComponent* SpawnedParticle = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+		GetWorld(),
+		SpellDissipateSystem,
+		GetActorLocation(),
+		FRotator::ZeroRotator,
+		FVector(1.f, 1.f, 1.f),
+		true,
+		false,
+		ENCPoolMethod::None,
+		true
+		);
+	
+	if (SpawnedParticle)
+	{
+		SpawnedParticle->SetRenderCustomDepth(true);
+		SpawnedParticle->SetCustomDepthStencilValue(1);
+		SpawnedParticle->SetNiagaraVariableVec3("User_ProjectileVelocity", GetActorForwardVector() * SpellSpeed);
+		SpawnedParticle->Activate();
 	}
 }
 
@@ -370,9 +652,9 @@ void ASpell::ApplyStatChange()
 	if (!GetOwner()->IsA<AMyCharacter>()) return;
 
 	DamageAmount = FMath::Max(0.f, SpellUpgrade->BaseSpellDamage * SpellUpgrade->SpellDamageModifier);
-	Lifetime = FMath::Max(0.1f, SpellUpgrade->BaseSpellLifetime * SpellUpgrade->SpellLifetimeModifier);
+	Lifetime = FMath::Max(0.1f, SpellUpgrade->SpellLifetimeValue);
 
-	const float NewSpeed = FMath::Max(0.f, SpellUpgrade->BaseSpellSpeed * SpellUpgrade->SpellSpeedModifier);
+	const float NewSpeed = FMath::Max(0.f, SpellUpgrade->SpellSpeedValue);
 	SpellSpeed = NewSpeed;
 	SpellMaxSpeed = NewSpeed;
 
@@ -396,7 +678,7 @@ void ASpell::SaveBaseStats() const
 	SpellUpgrade->BaseSpellLifetime = Lifetime;
 }
 
-void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX)
+void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpawnImpactVFX, bool bSpawnPuddle)
 {
 	if (Movement)
 	{
@@ -410,16 +692,31 @@ void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpa
 		Collider->Deactivate();
 	}
 
-	if (bSpawnImpactVFX && SpellImpactSystem)
+	if (HasAuthority() && bSpawnImpactVFX && SpellImpactSystem)
 	{
-		CreateExplosionParticles(HitInfo);
+		Multicast_SpawnImpactEffects(HitInfo.ImpactPoint, HitInfo.ImpactNormal);
 	}
 
 	if (AOEComponent && IsValid(HitActor))
 	{
 		AOEComponent->Explode(HitActor);
 	}
-
+	
+	if (bSpawnPuddle)
+	{
+		FActorSpawnParameters SpawnInfo;
+		SpawnInfo.Owner = GetOwner();
+		SpawnInfo.Instigator = GetInstigator();
+		SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		
+		AActor* Puddle = GetWorld()->SpawnActor<AActor>(WaterPuddle, HitInfo.ImpactPoint, HitInfo.ImpactPoint.Rotation(), SpawnInfo);
+		
+		UE_LOG(LogTemp, Warning, TEXT("SpawnPuddle -> Class: %s | Puddle: %s | Loc: %s"),
+		*GetNameSafe(WaterPuddle),
+		*GetNameSafe(Puddle),
+		*HitInfo.ImpactPoint.ToString());
+	}
+	
 	if (IsValid(ParticleSystem) && ParticleSystem->IsActive())
 	{
 		ParticleSystem->Deactivate();
@@ -430,4 +727,279 @@ void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpa
 	{
 		Destroy();
 	}
+}
+
+bool ASpell::ConeTraceMulti(const UObject* WorldContextObject, const FVector Start, const FRotator Direction,
+	float ConeHeight, float ConeHalfAngle, ETraceTypeQuery TraceChannel, bool bTraceComplex,
+	const TArray<AActor*>& ActorsToIgnore, EDrawDebugTrace::Type DrawDebugType, TArray<FHitResult>& OutHits,
+	bool bIgnoreSelf, FLinearColor TraceColor, FLinearColor TraceHitColor, float DrawTime)
+{
+	OutHits.Reset();
+	 
+	ECollisionChannel CollisionChannel = UEngineTypes::ConvertToCollisionChannel(TraceChannel);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(ConeTraceMulti), bTraceComplex);
+	Params.bReturnPhysicalMaterial = true;
+	Params.AddIgnoredActors(ActorsToIgnore);
+	 
+	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull);
+	if (!World)
+	{
+		return false;
+	}
+	 
+	TArray<FHitResult> TempHitResults;
+	const FVector End = Start + (Direction.Vector() * ConeHeight);
+	const double ConeHalfAngleRad = FMath::DegreesToRadians(ConeHalfAngle);
+	// r = h * tan(theta / 2)
+	const double ConeBaseRadius = ConeHeight * tan(ConeHalfAngleRad);
+	const FCollisionShape SphereSweep = FCollisionShape::MakeSphere(ConeBaseRadius);
+	 
+	// Perform a sweep encompassing an imaginary cone.
+	World->SweepMultiByChannel(TempHitResults, Start, End, Direction.Quaternion(), CollisionChannel, SphereSweep, Params);
+	 
+	// Filter for hits that would be inside the cone.
+	for (FHitResult& HitResult : TempHitResults)
+	{
+		const FVector HitDirection = (HitResult.ImpactPoint - Start).GetSafeNormal();
+		const double Dot = FVector::DotProduct(Direction.Vector(), HitDirection);
+		// theta = arccos((A • B) / (|A|*|B|)). |A|*|B| = 1 because A and B are unit vectors.
+		const double DeltaAngle = FMath::Acos(Dot);
+	 
+		// Hit is outside the angle of the cone.
+		if (DeltaAngle > ConeHalfAngleRad)
+		{
+			continue;
+		}
+	 
+		const double Distance = (HitResult.ImpactPoint - Start).Length();
+		// Hypotenuse = adjacent / cos(theta)
+		const double LengthAtAngle = ConeHeight / cos(DeltaAngle);
+	 
+		// Hit is beyond the cone. This can happen because we sweep with spheres, which results in a cap at the end of the sweep.
+		if (Distance > LengthAtAngle)
+		{
+			continue;
+		}
+	 
+		OutHits.Add(HitResult);
+	}
+	 
+#if ENABLE_DRAW_DEBUG
+	if (DrawDebugType != EDrawDebugTrace::None)
+	{
+		// Cone trace.
+		const double ConeSlantHeight = FMath::Sqrt((ConeBaseRadius * ConeBaseRadius) + (ConeHeight * ConeHeight)); // s = sqrt(r^2 + h^2)
+		DrawDebugCone(World, Start, Direction.Vector(), ConeSlantHeight, ConeHalfAngleRad, ConeHalfAngleRad, 32, TraceColor.ToFColor(true), (DrawDebugType == EDrawDebugTrace::Persistent), DrawTime);
+	 
+		// Uncomment to see the trace we're actually performing.
+		// DrawDebugSweptSphere(World, Start, End, ConeBaseRadius, TraceColor.ToFColor(true), (DrawDebugType == EDrawDebugTrace::Persistent), DrawTime);
+	 
+		// Successful hits.
+		for (const FHitResult& Hit : OutHits)
+		{
+			DrawDebugLineTraceSingle(World, Hit.TraceStart, Hit.ImpactPoint, DrawDebugType, true, Hit, TraceHitColor, TraceHitColor, DrawTime);
+		}
+	 
+		// Uncomment to see hits from the sphere sweep that were filtered out.
+		// for (const FHitResult& Hit : TempHitResults)
+		// {
+		//     if (!OutHits.ContainsByPredicate([Hit](const FHitResult& Other)
+		//     {
+		//         return (Hit.GetActor() == Other.GetActor()) &&
+		//                (Hit.ImpactPoint == Other.ImpactPoint) &&
+		//                (Hit.ImpactNormal == Other.ImpactNormal);
+		//     }))
+		//     {
+		//         DrawDebugLineTraceSingle(World, Hit.TraceStart, Hit.ImpactPoint, DrawDebugType, false, Hit, FColor::Red, FColor::Red, DrawTime);
+		//     }
+		// }
+	}
+#endif // ENABLE_DRAW_DEBUG
+	 
+	return (OutHits.Num() > 0);
+}
+
+void ASpell::FindClosestHomingTarget()
+{
+	if (!Movement || !Movement->bIsHomingProjectile)
+	{
+		return;
+	}
+
+	TArray<AActor*> ActorsToIgnore;
+	ActorsToIgnore.Add(this);
+	if (GetOwner())
+	{
+		ActorsToIgnore.Add(GetOwner());
+	}
+	if (GetInstigator())
+	{
+		ActorsToIgnore.Add(GetInstigator());
+	}
+
+	TArray<FHitResult> OutHits;
+
+	if (ConeTraceMulti(
+		GetWorld(),
+		GetActorLocation(),
+		GetActorRotation(),
+		ConeDistance,
+		ConeHalfAngle,
+		static_cast<ETraceTypeQuery>(ECC_GameTraceChannel3),
+		true,
+		ActorsToIgnore,
+		EDrawDebugTrace::None,
+		OutHits,
+		true,
+		FLinearColor::Green,
+		FLinearColor::Red,
+		0.1f))
+	{
+		AActor* ActorToFollow = nullptr;
+		float MinDistance = TNumericLimits<float>::Max();
+
+		for (const FHitResult& HitResult : OutHits)
+		{
+			AActor* HitActor = HitResult.GetActor();
+			if (!IsValid(HitActor) || !HitActor->IsA<ABaseEnemy>())
+			{
+				continue;
+			}
+
+			const float Distance = FVector::Distance(GetActorLocation(), HitActor->GetActorLocation());
+			if (Distance < MinDistance)
+			{
+				MinDistance = Distance;
+				ActorToFollow = HitActor;
+			}
+		}
+
+		Movement->HomingTargetComponent = IsValid(ActorToFollow) ? ActorToFollow->GetRootComponent() : nullptr;
+	}
+	else
+	{
+		Movement->HomingTargetComponent = nullptr;
+	}
+}
+
+AActor* ASpell::FindClosestRicochetTarget(AActor* HitActor)
+{
+	TArray<FHitResult> OutHits;
+	
+	GetWorld()->SweepMultiByChannel(
+		OutHits, 
+		HitActor->GetActorLocation(), 
+		HitActor->GetActorLocation(), 
+		HitActor->GetActorRotation().Quaternion(), 
+		ECC_GameTraceChannel3,
+		FCollisionShape::MakeSphere(RicochetCollisionDistance)
+		);
+	
+	TArray<TWeakObjectPtr<AActor>> ActorsToIgnore;
+	ActorsToIgnore.Add(this);
+	if (GetOwner())
+	{
+		ActorsToIgnore.Add(GetOwner());
+	}
+	if (GetInstigator())
+	{
+		ActorsToIgnore.Add(GetInstigator());
+	}
+	if (DamagedActors.Num() > 0)
+	{
+		ActorsToIgnore.Append(DamagedActors.Array());
+	}
+	
+	AActor* ActorToRicochetTo = nullptr;
+	float MinDistance = TNumericLimits<float>::Max();
+	
+	for (const FHitResult& HitResult : OutHits)
+	{
+		AActor* PossibleTarget = HitResult.GetActor();
+		if (!IsValid(PossibleTarget)) continue;
+		if (!PossibleTarget->IsA<ABaseEnemy>()) continue;
+		if (ActorsToIgnore.Contains(PossibleTarget)) continue;
+		
+		const float Distance = FVector::Distance(HitActor->GetActorLocation(), PossibleTarget->GetActorLocation());
+		if (Distance < MinDistance)
+		{
+			MinDistance = Distance;
+			ActorToRicochetTo = PossibleTarget;
+		}
+	}
+	
+	if (IsValid(ActorToRicochetTo) && ActorToRicochetTo->IsA<ABaseEnemy>())
+	{
+		return ActorToRicochetTo;
+	}
+	
+	return nullptr;
+}
+
+void ASpell::SetActorSplitFrom(AActor* NewActorSplitFrom)
+{
+	ActorSplitFrom = NewActorSplitFrom;
+
+	if (Collider && IsValid(ActorSplitFrom))
+	{
+		Collider->IgnoreActorWhenMoving(ActorSplitFrom, true);
+
+		if (UPrimitiveComponent* EnemyPrim = Cast<UPrimitiveComponent>(ActorSplitFrom->GetRootComponent()))
+		{
+			EnemyPrim->IgnoreActorWhenMoving(this, true);
+		}
+	}
+}
+
+void ASpell::SetSplitsHome(bool Homes)
+{
+	bSplitsHomes = Homes;
+
+	if (!bSplitsHomes || !Movement)
+	{
+		return;
+	}
+
+	Movement->bIsHomingProjectile = true;
+
+	float Acceleration = 3000.f;
+	if (const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner()))
+	{
+		if (const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner->GetSpellUpgradeComponent())
+		{
+			if (PlayerUpgrade->HomingMagnitude > 0.f)
+			{
+				Acceleration = PlayerUpgrade->HomingMagnitude;
+			}
+			SetHomingAngle(PlayerUpgrade->SplitHomingAngle);
+			SetHomingDistance(PlayerUpgrade->SplitHomingDistance);
+		}
+	}
+
+	Movement->HomingAccelerationMagnitude = Acceleration;
+
+	if (!GetWorldTimerManager().IsTimerActive(HomingTimer))
+	{
+		GetWorldTimerManager().SetTimer(
+			HomingTimer,
+			this,
+			&ASpell::FindClosestHomingTarget,
+			0.1f,
+			true
+		);
+	}
+}
+
+void ASpell::Multicast_SpawnImpactEffects_Implementation(const FVector_NetQuantize& ImpactPoint,
+	const FVector_NetQuantizeNormal& ImpactNormal)
+{
+	if (!SpellImpactSystem)
+	{
+		return;
+	}
+
+	FHitResult FakeHit;
+	FakeHit.ImpactPoint = ImpactPoint;
+	FakeHit.ImpactNormal = ImpactNormal;
+	CreateExplosionParticles(FakeHit);
 }

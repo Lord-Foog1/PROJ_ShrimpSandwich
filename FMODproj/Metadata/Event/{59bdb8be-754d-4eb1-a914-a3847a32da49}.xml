@@ -65,7 +65,7 @@
 			<value>true</value>
 		</property>
 		<property name="dopplerScale">
-			<value>290</value>
+			<value>190</value>
 		</property>
 		<property name="maximumDistance">
 			<value>30</value>
@@ -131,7 +131,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{615ced55-9047-403d-95d0-8db5ad898eb1}">
 		<property name="volume">
-			<value>-4.5</value>
+			<value>-19</value>
 		</property>
 		<property name="name">
 			<value>OneShot</value>

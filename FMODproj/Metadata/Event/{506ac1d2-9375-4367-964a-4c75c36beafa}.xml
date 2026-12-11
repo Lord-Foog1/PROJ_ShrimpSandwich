@@ -119,6 +119,9 @@
 		<property name="pitch">
 			<value>7.5</value>
 		</property>
+		<relationship name="fadeInCurve">
+			<destination>{ede83fda-952a-48af-9ba0-f979b8e1eade}</destination>
+		</relationship>
 		<relationship name="fadeOutCurve">
 			<destination>{79885560-e9fb-4c86-8950-9e473572a1ba}</destination>
 		</relationship>
@@ -155,6 +158,14 @@
 	</object>
 	<object class="MixerBusPanner" id="{6c764d9d-c71b-474e-aff8-57da536e7eb5}" />
 	<object class="MixerBusFader" id="{95216a72-819e-4157-814d-73c054dbae4b}" />
+	<object class="FadeCurve" id="{ede83fda-952a-48af-9ba0-f979b8e1eade}">
+		<relationship name="startPoint">
+			<destination>{c06c6bf2-8cfa-40dd-a38a-efdf86119e8b}</destination>
+		</relationship>
+		<relationship name="endPoint">
+			<destination>{ebaf98de-2d26-4548-bb51-b9b5f5a36200}</destination>
+		</relationship>
+	</object>
 	<object class="FadeCurve" id="{79885560-e9fb-4c86-8950-9e473572a1ba}">
 		<relationship name="startPoint">
 			<destination>{91f37106-72c3-46de-a1cd-029fa4ad74be}</destination>
@@ -221,6 +232,25 @@
 		<relationship name="mixerReturn">
 			<destination>{9243b131-0f36-4d5a-9ddf-42809ee1b588}</destination>
 		</relationship>
+	</object>
+	<object class="AutomationPoint" id="{c06c6bf2-8cfa-40dd-a38a-efdf86119e8b}">
+		<property name="position">
+			<value>0</value>
+		</property>
+		<property name="value">
+			<value>0</value>
+		</property>
+		<property name="curveShape">
+			<value>-0.369866967</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{ebaf98de-2d26-4548-bb51-b9b5f5a36200}">
+		<property name="position">
+			<value>0.02</value>
+		</property>
+		<property name="value">
+			<value>1</value>
+		</property>
 	</object>
 	<object class="AutomationPoint" id="{91f37106-72c3-46de-a1cd-029fa4ad74be}">
 		<property name="position">

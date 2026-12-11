@@ -92,6 +92,9 @@
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{760534be-7198-436d-86e3-938e553957b2}">
+		<property name="volume">
+			<value>-3.5</value>
+		</property>
 		<relationship name="effectChain">
 			<destination>{0705a65d-2036-4d10-bdb5-10b152f93ee1}</destination>
 		</relationship>
@@ -125,7 +128,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{e2e9459a-2efe-4804-bb38-43b77e05a459}">
 		<property name="volume">
-			<value>-2.5</value>
+			<value>-3</value>
 		</property>
 		<property name="name">
 			<value>Audio 2</value>
@@ -161,7 +164,6 @@
 			<destination>{0842aad7-dd4e-4960-8d2a-f5ca46af7606}</destination>
 			<destination>{3bb92a5a-27d7-44b7-b860-de6c66014662}</destination>
 			<destination>{b631c118-344f-4abd-b9e0-d733b2c517a8}</destination>
-			<destination>{d3a40c9c-45e1-4dc9-96b3-a13e074b5b75}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{4e7cb2bd-deb6-4fc0-8278-18d743a281e2}" />
@@ -237,14 +239,6 @@
 		</relationship>
 		<relationship name="mixerReturn">
 			<destination>{9243b131-0f36-4d5a-9ddf-42809ee1b588}</destination>
-		</relationship>
-	</object>
-	<object class="ProxyEffect" id="{d3a40c9c-45e1-4dc9-96b3-a13e074b5b75}">
-		<property name="inputFormat">
-			<value>2</value>
-		</property>
-		<relationship name="preset">
-			<destination>{d9f1d388-1ca8-4b46-8998-6d3e9973daf8}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusFader" id="{08ab3873-2457-4d0a-9908-b2d191710339}" />

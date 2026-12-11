@@ -138,6 +138,7 @@
 		<relationship name="effects">
 			<destination>{5c21d6b4-6f8b-42c9-b472-fffb009ced89}</destination>
 			<destination>{932340fd-c947-41bb-9ce1-2c4351a29ad8}</destination>
+			<destination>{ba24d148-28fa-46c9-a6d5-2fa152e352a5}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{a404aa93-41f7-4dc0-96e8-001dce1de82c}" />
@@ -165,6 +166,26 @@
 	<object class="PitchShifterEffect" id="{932340fd-c947-41bb-9ce1-2c4351a29ad8}">
 		<property name="pitch">
 			<value>1.69999993</value>
+		</property>
+	</object>
+	<object class="SFXReverbEffect" id="{ba24d148-28fa-46c9-a6d5-2fa152e352a5}">
+		<property name="earlyDelay">
+			<value>61</value>
+		</property>
+		<property name="lateDelay">
+			<value>25</value>
+		</property>
+		<property name="HFDecayRatio">
+			<value>83</value>
+		</property>
+		<property name="highCut">
+			<value>3400</value>
+		</property>
+		<property name="earlyLateMix">
+			<value>100</value>
+		</property>
+		<property name="wetLevel">
+			<value>-5</value>
 		</property>
 	</object>
 </objects>

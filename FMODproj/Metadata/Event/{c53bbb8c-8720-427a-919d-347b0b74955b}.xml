@@ -2,13 +2,13 @@
 <objects serializationModel="Studio.02.04.00">
 	<object class="Event" id="{c53bbb8c-8720-427a-919d-347b0b74955b}">
 		<property name="name">
-			<value>Amb_RoomSwapping</value>
+			<value>RoomSwapping</value>
 		</property>
 		<property name="outputFormat">
-			<value>2</value>
+			<value>1</value>
 		</property>
 		<relationship name="folder">
-			<destination>{32f919ac-4cbc-4650-ab35-70804ed7653f}</destination>
+			<destination>{1e5e55d2-5ae1-4016-90ca-93999c72b78b}</destination>
 		</relationship>
 		<relationship name="mixer">
 			<destination>{3857b75a-431f-472b-a942-2f375772409f}</destination>
@@ -83,7 +83,7 @@
 	</object>
 	<object class="EventMixerMaster" id="{6a45f10c-20a9-4019-9dae-124a2d663462}">
 		<relationship name="modulators">
-			<destination>{c4a05388-7c75-445f-8374-db39891f7178}</destination>
+			<destination>{175c2359-b1dc-41cc-a8c9-107d4b1204ea}</destination>
 		</relationship>
 		<relationship name="effectChain">
 			<destination>{6bf5ece5-2136-41bd-a88c-e9185a559425}</destination>
@@ -114,7 +114,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{3f3e33e9-741d-4ea1-9d4a-3be5c99358c0}">
 		<property name="volume">
-			<value>-6</value>
+			<value>-12</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>
@@ -145,7 +145,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{a8669081-44f9-44bb-8a77-e06de2ef04dc}">
 		<property name="volume">
-			<value>-16</value>
+			<value>-23</value>
 		</property>
 		<property name="name">
 			<value>Audio 2</value>
@@ -160,7 +160,7 @@
 			<destination>{6a45f10c-20a9-4019-9dae-124a2d663462}</destination>
 		</relationship>
 	</object>
-	<object class="ADSRModulator" id="{c4a05388-7c75-445f-8374-db39891f7178}">
+	<object class="ADSRModulator" id="{175c2359-b1dc-41cc-a8c9-107d4b1204ea}">
 		<property name="nameOfPropertyBeingModulated">
 			<value>volume</value>
 		</property>
@@ -168,22 +168,13 @@
 			<value>-80</value>
 		</property>
 		<property name="attackTime">
-			<value>955.128601</value>
+			<value>371.794891</value>
 		</property>
 		<property name="peakValue">
-			<value>-4.6222229</value>
-		</property>
-		<property name="holdTime">
-			<value>2211.53882</value>
-		</property>
-		<property name="decayTime">
-			<value>1403.84619</value>
-		</property>
-		<property name="sustainValue">
-			<value>-2.31111145</value>
+			<value>-0.577777863</value>
 		</property>
 		<property name="releaseTime">
-			<value>4634.61523</value>
+			<value>955.128357</value>
 		</property>
 		<property name="finalValue">
 			<value>-80</value>
@@ -193,7 +184,6 @@
 		<relationship name="effects">
 			<destination>{3aae384a-a1c2-4f25-8dff-6059002ff1ce}</destination>
 			<destination>{883ba53c-5cbb-420e-8ac2-f565f0a592ff}</destination>
-			<destination>{68f596fc-760e-4458-b485-e095a3494204}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{04a106b9-d9f8-4dee-b118-52214db29e9b}" />
@@ -214,21 +204,10 @@
 	<object class="MixerBusFader" id="{3aae384a-a1c2-4f25-8dff-6059002ff1ce}" />
 	<object class="MultibandEqEffect" id="{883ba53c-5cbb-420e-8ac2-f565f0a592ff}">
 		<property name="frequencyA">
-			<value>2030.62256</value>
+			<value>11816.1611</value>
 		</property>
 		<property name="qualityA">
-			<value>0.393034458</value>
-		</property>
-	</object>
-	<object class="SpatialiserEffect" id="{68f596fc-760e-4458-b485-e095a3494204}">
-		<property name="extentMode">
-			<value>1</value>
-		</property>
-		<property name="soundSize">
-			<value>12.5</value>
-		</property>
-		<property name="minimumExtent">
-			<value>104</value>
+			<value>0.581413805</value>
 		</property>
 	</object>
 	<object class="MixerBusFader" id="{280f1292-c2d8-470c-8877-a1654c7fae02}" />

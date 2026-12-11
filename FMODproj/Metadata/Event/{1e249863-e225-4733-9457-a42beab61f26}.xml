@@ -90,10 +90,10 @@
 	<object class="MixerBusPanner" id="{dce80c52-e500-49bb-9c97-99b052db18b6}" />
 	<object class="SingleSound" id="{955ea982-e616-4225-8621-3d9a57d7838a}">
 		<property name="length">
-			<value>4.2842252291805893</value>
+			<value>2.8759415179714507</value>
 		</property>
 		<property name="pitch">
-			<value>3.60000014</value>
+			<value>10.5</value>
 		</property>
 		<relationship name="fadeInCurve">
 			<destination>{4a7117d0-f7e7-4ec2-9741-8442380f4924}</destination>
@@ -162,7 +162,7 @@
 			<value>0</value>
 		</property>
 		<property name="curveShape">
-			<value>-0.2547189</value>
+			<value>-0.519575059</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{fe7b8d2f-e23e-47b3-86b0-16ff864a0755}">
@@ -181,12 +181,12 @@
 			<value>1</value>
 		</property>
 		<property name="curveShape">
-			<value>0.0221813172</value>
+			<value>-0.139732033</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{dedda277-8459-4696-afc6-a250beaef3d1}">
 		<property name="position">
-			<value>4.2842252291805893</value>
+			<value>2.8759415179714507</value>
 		</property>
 		<property name="value">
 			<value>0</value>
@@ -200,7 +200,7 @@
 	</object>
 	<object class="SFXReverbEffect" id="{f2aeac46-e241-4827-876c-58c496e66044}">
 		<property name="decayTime">
-			<value>2300</value>
+			<value>4700</value>
 		</property>
 	</object>
 </objects>

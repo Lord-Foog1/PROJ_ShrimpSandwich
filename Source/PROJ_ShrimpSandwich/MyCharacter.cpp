@@ -60,6 +60,13 @@ AMyCharacter::AMyCharacter()
 	WalkSpeed = GetCharacterMovement()->MaxWalkSpeed;
 	
 	SpellUpgradeComponent = CreateDefaultSubobject<USpellUpgradeComponent>(TEXT("Spell Upgrade Component"));
+	
+	if (SpellUpgradeComponent)
+	{
+		SpellSpeed = SpellUpgradeComponent->SpellSpeedValue;
+		SpellLifetime = SpellUpgradeComponent->SpellLifetimeValue;
+	}
+	
 }
 
 
@@ -150,6 +157,7 @@ void AMyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	
 	DOREPLIFETIME(AMyCharacter, Health);
 	DOREPLIFETIME(AMyCharacter, MaxHealth);
+	DOREPLIFETIME(AMyCharacter, ShieldBlocks);
 	
 	DOREPLIFETIME(AMyCharacter, MagicType);
 	
@@ -201,6 +209,10 @@ void AMyCharacter::DrainMana(float Amount)
 void AMyCharacter::OnRep_Element()
 {
 	OnElementPicked.Broadcast();
+}
+
+void AMyCharacter::OnRep_Shield()
+{
 }
 
 void AMyCharacter::SelectMagicType(EMagicType ChosenMagicType)
@@ -264,6 +276,12 @@ void AMyCharacter::Server_UpgradeStat_Implementation(EUpgradeModifierType StatTo
 
 void AMyCharacter::ApplyUpgradeStat(EUpgradeModifierType StatToUpgrade, float DeltaValue)
 {
+	if (!UpgradeComponent)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ApplyUpgradeStat: UpgradeComponent is null on '%s'."), *GetNameSafe(this));
+		return;
+	}
+
 	if (!HasAuthority())
 	{
 		Server_UpgradeStat(StatToUpgrade, DeltaValue);
@@ -299,8 +317,8 @@ void AMyCharacter::UpgradeSpellBehaviour(ESpellBehaviourUpgrade BehaviourToUpgra
 
 void AMyCharacter::ApplyStatChange()
 {
-	if (!HasAuthority() || !UpgradeComponent) return;
-
+	if (!HasAuthority() || !UpgradeComponent ) return;
+	
 	const float PreviousMaxHealth = MaxHealth;
 	MaxHealth = UpgradeComponent->BaseMaxHealth * UpgradeComponent->MaxHealthModifier;
 
@@ -332,8 +350,8 @@ void AMyCharacter::ApplyStatChange()
 	SpellCost = FMath::Max(0.f, UpgradeComponent->BaseSpellCost * UpgradeComponent->SpellCostModifier);
 	SpellCooldown = FMath::Max(0.05f, UpgradeComponent->BaseSpellCooldown * UpgradeComponent->SpellCooldownModifier);
 	SpellDamage = FMath::Max(1.f, UpgradeComponent->BaseSpellDamage * UpgradeComponent->SpellDamageModifier);
-	SpellLifetime = FMath::Max(0.05f, UpgradeComponent->BaseSpellLifetime * UpgradeComponent->SpellLifetimeModifier);
-	SpellSpeed = FMath::Max(500.0f, UpgradeComponent->BaseSpellSpeed * UpgradeComponent->SpellSpeedModifier);
+	SpellLifetime = FMath::Max(0.05f, SpellUpgradeComponent->SpellLifetimeValue);
+	SpellSpeed = FMath::Max(500.0f, SpellUpgradeComponent->SpellSpeedValue);
 
 	ChargedSpellCost = FMath::Max(0.f, UpgradeComponent->BaseChargedCost * UpgradeComponent->ChargedCostModifier);
 	ChargeUpTime = FMath::Max(0.05f, UpgradeComponent->BaseChargeTime * UpgradeComponent->ChargeTimeModifier);
@@ -380,6 +398,21 @@ float AMyCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEve
 {
 	if (!HasAuthority() || Health <= 0.f)
 	{
+		return 0.f;
+	}
+	
+	if (ShieldBlocks > 0)
+	{
+		ShieldBlocks--;
+		
+		UE_LOG(LogTemp, Warning, TEXT("ShieldBlocks: %d"), ShieldBlocks);
+		
+		if (ShieldBlocks == 0)
+		{
+			GetCharacterMovement()->GroundFriction = BaseFriction;
+			GetCharacterMovement()->BrakingDecelerationWalking = BaseBraking;
+		}
+		
 		return 0.f;
 	}
 	

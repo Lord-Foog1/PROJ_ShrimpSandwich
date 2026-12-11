@@ -6,6 +6,7 @@
 #include "MyCharacter.h"
 #include "Components/SphereComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Net/UnrealNetwork.h"
 
 // Sets default values for this component's properties
 UAoeEffectComponent::UAoeEffectComponent()
@@ -16,7 +17,12 @@ UAoeEffectComponent::UAoeEffectComponent()
 
 	ExplosionCollider = CreateDefaultSubobject<USphereComponent>(TEXT("Explosion Collider"));
 	ExplosionCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	ExplosionCollider->SetSphereRadius(48);
+	ExplosionCollider->SetSphereRadius(ExplosionRadius);
+}
+
+void UAoeEffectComponent::UpdateExplosionRadius()
+{
+	ExplosionCollider->SetSphereRadius(ExplosionRadius);
 }
 
 // Called when the game starts
@@ -44,6 +50,13 @@ void UAoeEffectComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 }
 
+void UAoeEffectComponent::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	
+	DOREPLIFETIME(UAoeEffectComponent, ExplosionRadius);
+}
+
 /**
  * Enables the collision so that the explosion can damage people
  * 
@@ -54,6 +67,19 @@ void UAoeEffectComponent::Explode(AActor* HitActor)
 	ShotActor = HitActor;
 	
 	ExplosionCollider->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+
+	// Show size of explosion
+// #if WITH_EDITOR	
+// 	DrawDebugSphere(
+// 		GetWorld(),
+// 		GetOwner()->GetActorLocation(),
+// 		ExplosionRadius,
+// 		16,
+// 		FColor::Red,
+// 		false,
+// 		2
+// 		);
+// #endif	
 }
 
 /**

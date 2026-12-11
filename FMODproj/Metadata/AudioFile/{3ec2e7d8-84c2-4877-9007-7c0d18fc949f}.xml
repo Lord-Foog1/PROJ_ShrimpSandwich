@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{3ec2e7d8-84c2-4877-9007-7c0d18fc949f}">
+		<property name="assetPath">
+			<value>Magic, Elemental, Water Magic Spell, Hydromancy, Water Blast SND117367 2.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>1.7903958333333334</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3554553776</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{aeb88492-df6c-4930-8a25-e515eaa9e375}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{aeb88492-df6c-4930-8a25-e515eaa9e375}">
+		<relationship name="assetMarkers">
+			<destination>{4ecc3ad2-c64c-49a9-bcf9-53d723dea406}</destination>
+			<destination>{b7c32372-99bf-428c-bb99-b6a2e8128778}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{4ecc3ad2-c64c-49a9-bcf9-53d723dea406}">
+		<property name="positionSec">
+			<value>0.096562499999999996</value>
+		</property>
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{b7c32372-99bf-428c-bb99-b6a2e8128778}">
+		<property name="positionSec">
+			<value>1.18559375</value>
+		</property>
+		<property name="name" />
+	</object>
+</objects>

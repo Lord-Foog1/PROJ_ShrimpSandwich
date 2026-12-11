@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{d0998684-127f-4501-b2e3-556eda5da0fb}">
+		<property name="assetPath">
+			<value>Scifi, Misc, Designed, Anime, Ricochet, Wobbling 08 SND77228.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>0.99038541666666668</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3815178179</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{b2ab1021-2873-4ae5-b88b-d82ca16a6e36}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{b2ab1021-2873-4ae5-b88b-d82ca16a6e36}">
+		<relationship name="assetMarkers">
+			<destination>{44502f44-bf7c-451c-9ce1-0654775848a9}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{44502f44-bf7c-451c-9ce1-0654775848a9}">
+		<property name="name" />
+	</object>
+</objects>

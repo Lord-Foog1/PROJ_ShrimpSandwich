@@ -141,7 +141,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{c262dbfe-c931-47bd-9dd4-90d74929e078}">
 		<property name="volume">
-			<value>-10</value>
+			<value>-21</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>
@@ -172,7 +172,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{842159e3-cffa-4a9f-b57f-1440cd41f390}">
 		<property name="volume">
-			<value>-18.5</value>
+			<value>-20.5</value>
 		</property>
 		<property name="name">
 			<value>Audio 2</value>
@@ -201,7 +201,7 @@
 			<value>0.577777863</value>
 		</property>
 		<property name="releaseTime">
-			<value>3423.07764</value>
+			<value>551.282166</value>
 		</property>
 		<property name="finalValue">
 			<value>-80</value>

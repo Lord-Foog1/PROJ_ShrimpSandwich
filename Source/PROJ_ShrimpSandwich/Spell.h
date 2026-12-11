@@ -116,6 +116,9 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Audio")
 	void OnExpired();
 	
+	UFUNCTION(Blueprintable, Category = "Spell")
+	void Dissipate() const;
+	
 	UFUNCTION()
 	void DealDamage(AActor* DamagedActor);
 	
@@ -257,8 +260,11 @@ private:
 	UPROPERTY()
 	UNiagaraComponent* ParticleSystem;
 	
-	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	UPROPERTY(EditAnywhere, Category = "Spell|VFX", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	class UNiagaraSystem* SpellImpactSystem;
+	
+	UPROPERTY(EditAnywhere, Category = "Spell|VFX", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	UNiagaraSystem* SpellDissipateSystem;
 	
 	UPROPERTY(EditAnywhere, Category = "Spell", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	bool bOnlyDamagePlayers = false;

@@ -62,7 +62,7 @@
 	</object>
 	<object class="EventAutomatableProperties" id="{b79e2a69-7eb1-4b2c-91e6-4fd503078eaf}">
 		<property name="maximumDistance">
-			<value>8.60000038</value>
+			<value>8.19999981</value>
 		</property>
 	</object>
 	<object class="MarkerTrack" id="{bfb5b316-d88c-4f6d-8707-713f40e9311b}" />
@@ -128,7 +128,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{6cdeb433-711c-4644-8fd2-5bad8f20191d}">
 		<property name="volume">
-			<value>-4</value>
+			<value>-9</value>
 		</property>
 		<property name="name">
 			<value>Audio 2</value>
@@ -164,7 +164,6 @@
 		<relationship name="effects">
 			<destination>{ec5d4dd7-4010-4e56-954b-88c21dfb7280}</destination>
 			<destination>{99929ace-8cf8-4c6c-aba9-18eb0727df99}</destination>
-			<destination>{38b1b48c-c9b9-4ab8-a60e-5a6639b55076}</destination>
 			<destination>{6b2abff9-a1c6-4e28-b165-5840d3fbf61e}</destination>
 			<destination>{93107b87-2849-4cdb-bd80-65e957ac2fc4}</destination>
 		</relationship>
@@ -193,14 +192,6 @@
 			<destination>{50523a02-f6ed-43c3-a957-0a0659ba1606}</destination>
 		</relationship>
 	</object>
-	<object class="ProxyEffect" id="{38b1b48c-c9b9-4ab8-a60e-5a6639b55076}">
-		<property name="inputFormat">
-			<value>1</value>
-		</property>
-		<relationship name="preset">
-			<destination>{d9f1d388-1ca8-4b46-8998-6d3e9973daf8}</destination>
-		</relationship>
-	</object>
 	<object class="ProxyEffect" id="{6b2abff9-a1c6-4e28-b165-5840d3fbf61e}">
 		<property name="inputFormat">
 			<value>1</value>
@@ -226,7 +217,10 @@
 	<object class="MixerBusFader" id="{2840a9a3-8ce9-4255-83f7-82b734d4c3fb}" />
 	<object class="ThreeEQEffect" id="{2b7d0fd7-e2ad-45dc-b83c-446f49cc5262}">
 		<property name="lowGain">
-			<value>-4</value>
+			<value>-8</value>
+		</property>
+		<property name="midGain">
+			<value>-5</value>
 		</property>
 	</object>
 	<object class="Automator" id="{a141fe9e-afe3-40f0-97e7-04ee8718c21f}">

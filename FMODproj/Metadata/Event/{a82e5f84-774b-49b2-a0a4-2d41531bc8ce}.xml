@@ -224,7 +224,7 @@
 	<object class="MixerBusPanner" id="{9638335c-352b-497d-b9ef-7eb3ddbafddc}" />
 	<object class="MultiSound" id="{846afaad-7f34-47d8-ae83-5ee096f85b2f}">
 		<property name="volume">
-			<value>-17.5</value>
+			<value>-19.5</value>
 		</property>
 		<relationship name="modulators">
 			<destination>{951ff2ae-2642-41c1-b85f-b5e35fe15b65}</destination>

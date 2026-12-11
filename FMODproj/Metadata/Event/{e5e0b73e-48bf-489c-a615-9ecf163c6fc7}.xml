@@ -145,7 +145,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{f8d40407-2788-4d5b-a72a-1e55f9e721bc}">
 		<property name="volume">
-			<value>-11.5</value>
+			<value>-9</value>
 		</property>
 		<property name="name">
 			<value>OneShot</value>
@@ -346,7 +346,7 @@
 			<value>1</value>
 		</property>
 		<property name="curveShape">
-			<value>0.0793047473</value>
+			<value>0.272592783</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{921b3ae3-18a9-4a3e-9ad3-fda094eb25e2}">
@@ -366,12 +366,12 @@
 			<value>0</value>
 		</property>
 		<property name="curveShape">
-			<value>-0.465901017</value>
+			<value>-1.00000048</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{e8cda985-bcbb-4f5b-afd8-83c2f0b6ba5b}">
 		<property name="position">
-			<value>0.049999999999999989</value>
+			<value>0.077018726239355212</value>
 		</property>
 		<property name="value">
 			<value>1</value>

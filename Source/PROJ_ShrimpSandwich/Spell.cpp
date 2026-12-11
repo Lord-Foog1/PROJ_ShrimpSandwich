@@ -209,6 +209,7 @@ void ASpell::BeginPlay()
 			if (WeakThis.IsValid())
 			{
 				WeakThis->OnExpired();
+				WeakThis->Dissipate();
 			}
 			if (WeakParticleSystem.IsValid())
 			{
@@ -573,6 +574,31 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 			Collider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 		if (Movement) { Movement->Deactivate(); }
+	}
+}
+
+void ASpell::Dissipate() const
+{
+	if (!SpellDissipateSystem) return;
+	
+	UNiagaraComponent* SpawnedParticle = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+		GetWorld(),
+		SpellDissipateSystem,
+		GetActorLocation(),
+		FRotator::ZeroRotator,
+		FVector(1.f, 1.f, 1.f),
+		true,
+		false,
+		ENCPoolMethod::None,
+		true
+		);
+	
+	if (SpawnedParticle)
+	{
+		SpawnedParticle->SetRenderCustomDepth(true);
+		SpawnedParticle->SetCustomDepthStencilValue(1);
+		SpawnedParticle->SetNiagaraVariableVec3("User_ProjectileVelocity", GetActorForwardVector() * SpellSpeed);
+		SpawnedParticle->Activate();
 	}
 }
 

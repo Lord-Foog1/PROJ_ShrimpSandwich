@@ -62,7 +62,7 @@
 	</object>
 	<object class="EventAutomatableProperties" id="{e047e6e6-f6e2-4ba2-8173-752301b1dae4}">
 		<property name="maxVoices">
-			<value>2</value>
+			<value>1</value>
 		</property>
 		<property name="maximumDistance">
 			<value>15</value>

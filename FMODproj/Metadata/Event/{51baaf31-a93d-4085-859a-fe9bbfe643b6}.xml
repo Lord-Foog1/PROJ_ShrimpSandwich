@@ -123,7 +123,7 @@
 	</object>
 	<object class="EventMixerMaster" id="{9b24cb73-29e5-42a1-b9a6-19ab075498ab}">
 		<property name="volume">
-			<value>-1.5</value>
+			<value>-6</value>
 		</property>
 		<relationship name="effectChain">
 			<destination>{4108aa3e-16c3-4799-99ce-f62effaf24bd}</destination>
@@ -320,8 +320,6 @@
 		<relationship name="effects">
 			<destination>{9dbeb20e-2159-43fc-9d4c-50036017b01d}</destination>
 			<destination>{be457bf2-aa38-4bb0-bde0-ff7a200bbd69}</destination>
-			<destination>{74f0d2d3-0bf7-4d7a-b2c1-47a2a48d3176}</destination>
-			<destination>{53f8cefa-bb1a-43d1-8983-502a0cff3ce8}</destination>
 			<destination>{f87644d9-2a07-4b0e-8961-11733cacfa02}</destination>
 			<destination>{45dbe209-89ef-4785-9643-35b96345d4ae}</destination>
 		</relationship>
@@ -464,22 +462,6 @@
 		</relationship>
 		<relationship name="modulators">
 			<destination>{5f3c8ce3-929f-4b50-a32e-b88466e620d8}</destination>
-		</relationship>
-	</object>
-	<object class="ProxyEffect" id="{74f0d2d3-0bf7-4d7a-b2c1-47a2a48d3176}">
-		<property name="inputFormat">
-			<value>1</value>
-		</property>
-		<relationship name="preset">
-			<destination>{af1ca5ac-f819-449a-9b3d-c35fe9f850f5}</destination>
-		</relationship>
-	</object>
-	<object class="ProxyEffect" id="{53f8cefa-bb1a-43d1-8983-502a0cff3ce8}">
-		<property name="inputFormat">
-			<value>1</value>
-		</property>
-		<relationship name="preset">
-			<destination>{d9f1d388-1ca8-4b46-8998-6d3e9973daf8}</destination>
 		</relationship>
 	</object>
 	<object class="ProxyEffect" id="{f87644d9-2a07-4b0e-8961-11733cacfa02}">

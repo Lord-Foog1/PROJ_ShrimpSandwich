@@ -61,6 +61,12 @@
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{e762f83b-5120-424e-9356-1096334ade17}">
+		<property name="maxVoices">
+			<value>5</value>
+		</property>
+		<property name="voiceStealing">
+			<value>4</value>
+		</property>
 		<property name="dopplerEnabled">
 			<value>true</value>
 		</property>
@@ -131,7 +137,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{267c7308-bfac-48d6-89e3-a59ad0fb61cf}">
 		<property name="volume">
-			<value>-19</value>
+			<value>-17</value>
 		</property>
 		<property name="name">
 			<value>OneShot</value>
@@ -168,10 +174,10 @@
 			<value>-80</value>
 		</property>
 		<property name="attackTime">
-			<value>0</value>
+			<value>89.7435837</value>
 		</property>
 		<property name="releaseTime">
-			<value>192.307816</value>
+			<value>416.666809</value>
 		</property>
 		<property name="finalValue">
 			<value>-80</value>

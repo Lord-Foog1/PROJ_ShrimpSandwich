@@ -3,8 +3,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "MagicType.h"
 #include "GameFramework/Actor.h"
 #include "MagicTurret.generated.h"
+
+class ASpell;
+class AMyCharacter;
+enum class EMagicType : uint8;
 
 UCLASS()
 class PROJ_SHRIMPSANDWICH_API AMagicTurret : public AActor
@@ -32,11 +37,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MagicTurret|Aiming")
 	void Aim();
 	
+	UFUNCTION(BlueprintCallable, Category = "MagicTurret|Mesh")
+	void ChangeMaterial();
+	
 	UFUNCTION(Reliable, Server, BlueprintCallable, Category = "MagicTurret|Aiming")
 	void Server_Aim();
 	
 	UPROPERTY(ReplicatedUsing = OnRep_TargetTowerRotation)
-	FRotator TargetTowerRotation = FRotator(90.f, 0.f, 0.f);
+	FRotator TargetTowerRotation = FRotator(0.f, 0.f, 0.f);
 
 	UFUNCTION()
 	void OnRep_TargetTowerRotation();
@@ -67,14 +75,41 @@ public:
 	
 	/** What spell the turret shoots */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MagicTurret|Magic")
-	TSubclassOf<class ASpell> SpellType = nullptr;
+	EMagicType MagicType = EMagicType::None;
+	
+	UPROPERTY(BlueprintReadWrite, Category = "MagicTurret|Magic")
+	TSubclassOf<ASpell> SelectedSpell = nullptr;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic")
+	TSubclassOf<ASpell> FireSpell = nullptr;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic")
+	TSubclassOf<ASpell> WaterSpell = nullptr;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic")
+	TSubclassOf<ASpell> WindSpell = nullptr;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic")
+	TSubclassOf<ASpell> NatureSpell = nullptr;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh")
+	UMaterialInterface* FireMaterial = nullptr;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh")
+	UMaterialInterface* WaterMaterial = nullptr;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh")
+	UMaterialInterface* WindMaterial = nullptr;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh")
+	UMaterialInterface* NatureMaterial = nullptr;
 	
 	/** How much damage the turret does */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MagicTurret|Magic")
 	float Damage = 15.0f;
 	
 	UPROPERTY(BlueprintReadWrite, Category = "MagicTurret|Aiming")
-	TSubclassOf<class AMyCharacter> PlayerClass = nullptr;
+	TSubclassOf<AMyCharacter> PlayerClass = nullptr;
 	
 	UPROPERTY(BlueprintReadWrite, Category = "MagicTurret|Aiming")
 	TObjectPtr<AMyCharacter> ClosestPlayer = nullptr;
@@ -90,11 +125,11 @@ public:
 	UPROPERTY()
 	class USphereComponent* DetectionSphere = nullptr;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret")
-	UStaticMeshComponent* TurretBaseMesh = nullptr;
+	UPROPERTY(EditDefaultsOnly, Category = "MagicTurret|Mesh", BlueprintReadWrite)
+	UStaticMeshComponent* Mesh = nullptr;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret")
-	UStaticMeshComponent* TurretTowerMesh = nullptr;
+	USceneComponent* SpellSpawnPivot = nullptr;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret")
 	USceneComponent* SpellSpawnPoint = nullptr;

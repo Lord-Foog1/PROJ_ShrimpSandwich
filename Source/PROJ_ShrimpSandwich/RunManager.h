@@ -48,6 +48,8 @@ private:
 	UFUNCTION()
 	void AttachToRoot();
 	
+	TMap<AActor*, EComponentMobility::Type> StaticActorsInLayout;
+	
 	void StartMove(bool InShouldRise);
 	void MoveLayout();
 	

@@ -23,7 +23,7 @@ void AMagicTurret::BeginPlay()
 	Super::BeginPlay();
 	
 	DetectionSphere = GetComponentByClass<USphereComponent>();
-	if (!DetectionSphere) UE_LOG(LogTemp, Error, TEXT("SphereComponent Not Found On '%s'"), *GetOwner()->GetName());
+	if (!DetectionSphere) UE_LOG(LogTemp, Error, TEXT("SphereComponent Not Found On '%s'"), *GetName());
 	
 	if (DetectionSphere)
 	{
@@ -31,6 +31,39 @@ void AMagicTurret::BeginPlay()
 	}
 	
 	ApplyTowerRotation(TargetTowerRotation);
+	
+	if (!Mesh)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Mesh Not Found On '%s'"), *GetName());
+	}
+
+	switch (MagicType)
+	{
+		case EMagicType::Fire:
+			SelectedSpell = FireSpell;
+			Mesh->SetMaterial(1, FireMaterial);
+			break;
+		case EMagicType::Wind:
+			SelectedSpell = WindSpell;
+			Mesh->SetMaterial(1, WindMaterial);
+			break;
+		case EMagicType::Water:
+			SelectedSpell = WaterSpell;
+			Mesh->SetMaterial(1, WaterMaterial);
+			break;
+		case EMagicType::Nature:
+			SelectedSpell = NatureSpell;
+			Mesh->SetMaterial(1, NatureMaterial);
+			break;
+		default:
+			UE_LOG(LogTemp, Error, TEXT("No Magic Type Chosen On '%s'"), *GetName());
+			break;
+	}
+	
+	// if (SelectedSpell)
+	// {
+	// 	Cast<ASpell>(SelectedSpell)->SetDamageAmount(Damage);
+	// }
 	
 	GetWorldTimerManager().SetTimer(DistanceCheckTimer, this, &AMagicTurret::GetClosestPlayer, DistanceCheckInterval, true);
 	GetWorldTimerManager().SetTimer(ShotDelayTimer, this, &AMagicTurret::ShootMagic, (ShotDelay + ShotChargeTime), true);
@@ -53,7 +86,7 @@ void AMagicTurret::Tick(float DeltaTime)
 
 void AMagicTurret::ShootMagic()
 {
-	if (!IsValid(ClosestPlayer) || !IsValid(SpellSpawnPoint) || !SpellType || !GetWorld() || !bCanShot)
+	if (!IsValid(ClosestPlayer) || !IsValid(SpellSpawnPoint) || !SelectedSpell || !GetWorld() || !bCanShot)
 	{
 		return;
 	}
@@ -65,7 +98,7 @@ void AMagicTurret::ShootMagic()
 	SpawnParams.Instigator = GetInstigator();
 
 	TWeakObjectPtr<AMagicTurret> WeakThis(this);
-	TSubclassOf<ASpell> SpellClassToSpawn = SpellType;
+	TSubclassOf<ASpell> SpellClassToSpawn = SelectedSpell;
 
 	GetWorldTimerManager().SetTimer(
 		ShotTimerHandle,
@@ -121,19 +154,23 @@ void AMagicTurret::Aim()
 		return;
 	}
 
-	if (!IsValid(ClosestPlayer) || !IsValid(TurretTowerMesh))
+	if (!IsValid(ClosestPlayer) || !IsValid(SpellSpawnPivot))
 	{
 		return;
 	}
 
-	const FVector StartLocation = TurretTowerMesh->GetComponentLocation();
+	const FVector StartLocation = SpellSpawnPivot->GetComponentLocation();
 	const FVector TargetLocation = ClosestPlayer->GetActorLocation();
 
 	FRotator LookAtRotation = (TargetLocation - StartLocation).Rotation();
-	LookAtRotation.Pitch += 90.0f;
 
 	TargetTowerRotation = LookAtRotation;
 	ApplyTowerRotation(TargetTowerRotation);
+}
+
+void AMagicTurret::ChangeMaterial()
+{
+	
 }
 
 void AMagicTurret::OnRep_TargetTowerRotation()
@@ -143,9 +180,9 @@ void AMagicTurret::OnRep_TargetTowerRotation()
 
 void AMagicTurret::ApplyTowerRotation(const FRotator& NewRotation)
 {
-	if (IsValid(TurretTowerMesh))
+	if (IsValid(SpellSpawnPivot))
 	{
-		TurretTowerMesh->SetWorldRotation(NewRotation);
+		SpellSpawnPivot->SetWorldRotation(NewRotation);
 	}
 }
 

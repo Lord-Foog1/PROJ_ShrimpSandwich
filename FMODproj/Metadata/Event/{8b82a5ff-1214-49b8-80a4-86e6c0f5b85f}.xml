@@ -137,7 +137,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{48d6ffe2-e1f0-4663-a9ac-1a031d7d4fb1}">
 		<property name="volume">
-			<value>-7</value>
+			<value>-8.5</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>
@@ -253,7 +253,7 @@
 			<value>1</value>
 		</property>
 		<property name="curveShape">
-			<value>0.255829215</value>
+			<value>0.330744654</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{bb053277-6d2e-458f-95b2-df5a25e3d9cb}">

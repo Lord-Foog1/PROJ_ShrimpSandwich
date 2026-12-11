@@ -262,7 +262,7 @@
 	<object class="MixerBusPanner" id="{eac32875-798b-4d8a-a9f1-995004c782a9}" />
 	<object class="MultiSound" id="{5e640a36-5482-47cc-9920-2bf991396c4f}">
 		<property name="volume">
-			<value>-17.5</value>
+			<value>-19</value>
 		</property>
 		<property name="pitch">
 			<value>0.699999988</value>

@@ -61,11 +61,7 @@
 			<destination>{a29cb16f-6bfc-4695-ba19-5ee73e354c37}</destination>
 		</relationship>
 	</object>
-	<object class="EventAutomatableProperties" id="{e2ccd062-cc9f-4ace-9ad5-b6253659a3aa}">
-		<property name="maximumDistance">
-			<value>25</value>
-		</property>
-	</object>
+	<object class="EventAutomatableProperties" id="{e2ccd062-cc9f-4ace-9ad5-b6253659a3aa}" />
 	<object class="MarkerTrack" id="{20d974f3-329c-41f2-ba9b-cbde1ce1b21c}" />
 	<object class="GroupTrack" id="{2573ba6e-cd21-4386-9d85-ebda3173cc83}">
 		<relationship name="modules">
@@ -141,7 +137,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{c262dbfe-c931-47bd-9dd4-90d74929e078}">
 		<property name="volume">
-			<value>-10</value>
+			<value>-21</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>
@@ -172,7 +168,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{842159e3-cffa-4a9f-b57f-1440cd41f390}">
 		<property name="volume">
-			<value>-18.5</value>
+			<value>-20.5</value>
 		</property>
 		<property name="name">
 			<value>Audio 2</value>
@@ -201,7 +197,7 @@
 			<value>0.577777863</value>
 		</property>
 		<property name="releaseTime">
-			<value>3423.07764</value>
+			<value>551.282166</value>
 		</property>
 		<property name="finalValue">
 			<value>-80</value>

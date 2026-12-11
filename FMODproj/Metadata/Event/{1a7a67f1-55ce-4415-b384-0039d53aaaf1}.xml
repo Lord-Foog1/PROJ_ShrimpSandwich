@@ -64,6 +64,9 @@
 		<property name="maxVoices">
 			<value>5</value>
 		</property>
+		<property name="maximumDistance">
+			<value>9</value>
+		</property>
 	</object>
 	<object class="MarkerTrack" id="{8df7f744-c38a-4cd5-a30b-1413cfb1736b}" />
 	<object class="GroupTrack" id="{10f033b9-4060-42f6-bb1d-2eac803887a5}">

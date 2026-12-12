@@ -8,6 +8,7 @@
 #include "Engine/LevelStreamingDynamic.h"
 #include "GameFramework/GameState.h"
 #include "Kismet/GameplayStatics.h"
+#include "LevelInstance/LevelInstanceTypes.h"
 #include "Net/UnrealNetwork.h"
 
 void URunManager::Initialize(FSubsystemCollectionBase& Collection)
@@ -23,6 +24,7 @@ void URunManager::Initialize(FSubsystemCollectionBase& Collection)
 
 void URunManager::SetupRun()
 {
+	MoveAlpha = 0;
 	AvailableLayoutsWeighted = *AllLayoutsWeighted;
 	ChooseLayout();
 }
@@ -61,7 +63,6 @@ TSoftObjectPtr<UWorld> URunManager::DecideNewLayout()
 		{
 			TSoftObjectPtr<UWorld> SelectedLayout = Pair.Key;
 			AvailableLayoutsWeighted.Remove(Pair.Key);
-			UE_LOG(LogTemp, Error, TEXT("%s"), *SelectedLayout.ToString());
 			return SelectedLayout;
 		}
 		
@@ -73,9 +74,6 @@ TSoftObjectPtr<UWorld> URunManager::DecideNewLayout()
 
 void URunManager::LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad)
 {
-	checkf(LevelActorsRoot != nullptr, TEXT("CRASH CAUSE: LevelActorsRoot is NULL when LoadLayout ran on client!"));
-	checkf(ArenaConfig != nullptr, TEXT("CRASH CAUSE: ArenaConfig is NULL when LoadLayout ran on client!"));
-	
 	if (LayoutToLoad.IsNull())
 	{
 		UE_LOG(LogTemp, Warning, TEXT("NO LEVEL"));
@@ -83,8 +81,6 @@ void URunManager::LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad)
 	}
 	
 	NewLayoutToLoad = LayoutToLoad;
-	
-	UE_LOG(LogTemp, Error, TEXT("JHGSJGSJGSJGSJGSJGSJGSJJSSSGJSGJSJS Loading the layout to load %s"), *NewLayoutToLoad.ToString());
 	
 	if (CurrentStreamingLevel)
 	{
@@ -104,16 +100,8 @@ void URunManager::LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad)
 		LevelActorsRoot->GetActorLocation() - MovingDistance,
 		LevelActorsRoot->GetActorRotation(),
 		IsSuccessful,
-		UniqueLevelName // <-- Forces Server & Client to use the EXACT same package name!
+		UniqueLevelName // Forces server and clients to use the same package name
 	);
-	
-	/*CurrentStreamingLevel = ULevelStreamingDynamic::LoadLevelInstanceBySoftObjectPtr(
-		GetWorld(),
-		NewLayoutToLoad,
-		LevelActorsRoot->GetActorLocation() - MovingDistance,
-		LevelActorsRoot->GetActorRotation(),
-		IsSuccessful
-	);*/
 	
 	CurrentStreamingLevel->OnLevelShown.AddDynamic(this, &URunManager::AttachToRoot);
 }
@@ -121,6 +109,7 @@ void URunManager::LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad)
 void URunManager::AttachToRoot()
 {
 	ULevel* LoadedLevel = CurrentStreamingLevel->GetLoadedLevel();
+	StaticActorsInLayout.Empty();
 	
 	if (LoadedLevel)
 	{
@@ -137,6 +126,7 @@ void URunManager::AttachToRoot()
 				
 				if (Actor && Actor->GetRootComponent())
 				{
+					StaticActorsInLayout.Add(Actor, Actor->GetRootComponent()->GetMobility());
 					Actor->GetRootComponent()->SetMobility(EComponentMobility::Movable);
 				}
 				
@@ -178,26 +168,23 @@ void URunManager::MoveLayout()
 	
 	FVector NewLocation = FMath::Lerp(StartLocation, EndLocation, MoveAlpha);
 	LevelActorsRoot->SetActorLocation(NewLocation);
-	
-	if (CurrentStreamingLevel == nullptr)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("No CurrentStreamingLevel"));
-		return;
-	}
-	if (LevelActorsRoot == nullptr)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("No LevelActorsRoot"));
-		return;
-	}
 
 	if (ShouldRise && MoveAlpha >= 1 || !ShouldRise && MoveAlpha <= 0)
 	{
 		GetWorld()->GetTimerManager().ClearTimer(MoveLayoutTimerHandle);
 		
+		if (MoveAlpha >= 1)
+		{
+			for (const auto& Pair : StaticActorsInLayout)
+			{
+				// Resets their mobility how it should be
+				Pair.Key->GetRootComponent()->SetMobility(Pair.Value);
+			}
+		}
+		
 		if (MoveAlpha <= 0)
 		{
 			DeloadLayout();
-	
 			ChooseLayout();
 		}
 	}
@@ -210,18 +197,21 @@ void URunManager::StartSwitchLayout()
 
 void URunManager::DeloadLayout()
 {
-	CurrentStreamingLevel->SetShouldBeLoaded(false);
-	CurrentStreamingLevel->SetShouldBeVisible(false);
-	CurrentStreamingLevel->SetIsRequestingUnloadAndRemoval(true);
-	
-	CurrentStreamingLevel = nullptr;
+	if (CurrentStreamingLevel)
+	{
+		CurrentStreamingLevel->SetShouldBeLoaded(false);
+		CurrentStreamingLevel->SetShouldBeVisible(false);
+		CurrentStreamingLevel->SetIsRequestingUnloadAndRemoval(true);
+		CurrentStreamingLevel = nullptr;
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Couldn't find current streaming level"));
+	}
 }
 
 void URunManager::SetLevelActorsRoot(AActor* Root)
 {
-	checkf(Root != nullptr, TEXT("CRASH CAUSE: Root passed into SetLevelActorsRoot is NULL!"));
-	checkf(ArenaConfig != nullptr, TEXT("CRASH CAUSE: ArenaConfig in URunManager is NULL!"));
-	
 	LevelActorsRoot = Root;
 	StartLocation = LevelActorsRoot->GetActorLocation();
 	

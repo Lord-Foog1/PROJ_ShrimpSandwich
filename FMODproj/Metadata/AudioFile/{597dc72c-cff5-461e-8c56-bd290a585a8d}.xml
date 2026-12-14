@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{597dc72c-cff5-461e-8c56-bd290a585a8d}">
+		<property name="assetPath">
+			<value>Scifi, Alarm, Alarms 04 SND54515.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>8.189927083333334</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>2457115130</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{92fccc28-a4d5-4788-b95f-9f3d807b21e9}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{92fccc28-a4d5-4788-b95f-9f3d807b21e9}">
+		<relationship name="assetMarkers">
+			<destination>{65457eb2-a9b6-4aa1-8225-6556c77fe928}</destination>
+			<destination>{6a64e189-32fb-41ea-9759-67b2947a2d39}</destination>
+			<destination>{3a5bff52-ae44-4546-a0fc-44f0d2b553b2}</destination>
+			<destination>{e2c01fe5-0d43-4c3e-b5d8-62026ea87388}</destination>
+			<destination>{e117e9a9-278f-4c52-800a-2d8ad802eb06}</destination>
+			<destination>{a362d86f-40dd-4f91-b411-84077315130a}</destination>
+			<destination>{ea0bad15-fe24-4bea-8019-08e04184f650}</destination>
+			<destination>{b7d61082-ed3e-4d53-b46f-ccdebf18ba30}</destination>
+			<destination>{60e73e41-adf3-44f4-a271-578a58eef324}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{65457eb2-a9b6-4aa1-8225-6556c77fe928}">
+		<property name="positionSec">
+			<value>0.05566666666666667</value>
+		</property>
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{6a64e189-32fb-41ea-9759-67b2947a2d39}">
+		<property name="positionSec">
+			<value>0.95679166666666671</value>
+		</property>
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{3a5bff52-ae44-4546-a0fc-44f0d2b553b2}">
+		<property name="positionSec">
+			<value>1.8579583333333334</value>
+		</property>
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{e2c01fe5-0d43-4c3e-b5d8-62026ea87388}">
+		<property name="positionSec">
+			<value>2.7590833333333333</value>
+		</property>
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{e117e9a9-278f-4c52-800a-2d8ad802eb06}">
+		<property name="positionSec">
+			<value>3.66025</value>
+		</property>
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{a362d86f-40dd-4f91-b411-84077315130a}">
+		<property name="positionSec">
+			<value>4.561385416666667</value>
+		</property>
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{ea0bad15-fe24-4bea-8019-08e04184f650}">
+		<property name="positionSec">
+			<value>5.4625312499999996</value>
+		</property>
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{b7d61082-ed3e-4d53-b46f-ccdebf18ba30}">
+		<property name="positionSec">
+			<value>6.3636875000000002</value>
+		</property>
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{60e73e41-adf3-44f4-a271-578a58eef324}">
+		<property name="positionSec">
+			<value>7.2648229166666667</value>
+		</property>
+		<property name="name" />
+	</object>
+</objects>

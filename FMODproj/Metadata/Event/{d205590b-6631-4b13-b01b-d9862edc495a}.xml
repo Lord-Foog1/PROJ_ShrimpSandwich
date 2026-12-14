@@ -109,8 +109,11 @@
 		<property name="length">
 			<value>25.118135416666668</value>
 		</property>
+		<property name="volume">
+			<value>-2.5</value>
+		</property>
 		<property name="pitch">
-			<value>2</value>
+			<value>-3.60000014</value>
 		</property>
 		<relationship name="audioFile">
 			<destination>{2abcae82-7545-4329-b0eb-2dda7e4e33f4}</destination>
@@ -135,10 +138,10 @@
 	</object>
 	<object class="LoopRegion" id="{062552f7-2864-4fc6-af99-9c8177101774}">
 		<property name="position">
-			<value>2</value>
+			<value>3</value>
 		</property>
 		<property name="length">
-			<value>18</value>
+			<value>20.930982666134426</value>
 		</property>
 		<relationship name="timeline">
 			<destination>{2510cca7-d0cb-44c0-8a1c-f0ceb9c512b8}</destination>

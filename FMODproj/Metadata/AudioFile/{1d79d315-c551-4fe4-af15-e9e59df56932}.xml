@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{1d79d315-c551-4fe4-af15-e9e59df56932}">
+		<property name="assetPath">
+			<value>Designed, Impact, Trap, Rising, Warped SND169821 - Pitch 98_0.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>9.5959583333333338</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>4287776717</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{3cd0fb2a-05da-4497-8b8d-11fb3028297d}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{3cd0fb2a-05da-4497-8b8d-11fb3028297d}">
+		<relationship name="assetMarkers">
+			<destination>{855ab5b3-92f9-4efb-b0d5-5e2d9fb5710c}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{855ab5b3-92f9-4efb-b0d5-5e2d9fb5710c}">
+		<property name="positionSec">
+			<value>2.0833333333333333e-05</value>
+		</property>
+		<property name="name" />
+	</object>
+</objects>

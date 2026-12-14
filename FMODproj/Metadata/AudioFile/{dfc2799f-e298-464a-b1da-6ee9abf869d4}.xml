@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{dfc2799f-e298-464a-b1da-6ee9abf869d4}">
+		<property name="assetPath">
+			<value>Clocks, Misc, Designed, Mechanical Clock, Time Machine, Speeding Up, Warping Effect, Riser, Climax, Dramatic 01 SND134614.wav</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>14.750791666666666</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>673520326</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{e588de7e-b1ff-4584-a500-3aae4afe1683}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{e588de7e-b1ff-4584-a500-3aae4afe1683}">
+		<relationship name="assetMarkers">
+			<destination>{e8cfaa6f-47ec-4798-82a9-ca4b26a7052d}</destination>
+			<destination>{eec0bd6a-3dab-457a-8a1a-a4aa5c73e916}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{e8cfaa6f-47ec-4798-82a9-ca4b26a7052d}">
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{eec0bd6a-3dab-457a-8a1a-a4aa5c73e916}">
+		<property name="positionSec">
+			<value>1.2060833333333334</value>
+		</property>
+		<property name="name" />
+	</object>
+</objects>

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "RoundStructs.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "EnemySpawner.generated.h"
 
@@ -88,7 +89,7 @@ struct FModifierCounter
 };
 
 USTRUCT(BlueprintType)
-struct FEnemySpawnSettings
+struct FEnemySpawnSettings : FRoundModifierBase
 {
 	GENERATED_BODY()
 

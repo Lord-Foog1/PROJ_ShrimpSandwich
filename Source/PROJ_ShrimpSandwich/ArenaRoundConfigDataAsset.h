@@ -20,6 +20,6 @@ class PROJ_SHRIMPSANDWICH_API UArenaRoundConfigDataAsset : public UPrimaryDataAs
 	GENERATED_BODY()
 	
 	//UPROPERTY(BlueprintReadOnly, EditAnywhere, Category="Default", EditFixedSize, meta=(UIMin = "0.0", UIMax = "100.0"), meta=(ReadOnlyKeys), meta=(ShowOnlyInnerProperties))
-	//behöver UPROPERTY
-	//TArray<FInstancedStruct> RoundModifiers{FEnemySpawnSettings};
+	UPROPERTY(BlueprintReadOnly, meta = (BaseStruct = ))
+	TArray<FInstancedStruct> RoundModifiers{FEnemySpawnSettings};
 };

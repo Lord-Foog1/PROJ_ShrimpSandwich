@@ -101,7 +101,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
 	void SetShieldAmount(float Amount) { ShieldBlocks = Amount; }
 	
-#pragma endregion	
+	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
+	bool CanBeRevived() const { return bCanBeRevived; }
+	
+#pragma endregion GETTERS_SETTERS
 	
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 	
@@ -145,6 +148,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
 	void OnRep_Shield();
+	
+	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
+	void OnRep_Interact();
 
 #pragma region STATS/UPGRADES	
 	
@@ -327,7 +333,7 @@ private:
 
 	/** Total distance the dash should cover (same on ground and in air) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Player|Dash", meta=(AllowPrivateAccess="true", ClampMin="50.0"))
-	float DashDistance = 700.0f;
+	float DashDistance = 500.0f;
 
 	/** Duration of the dash burst in seconds */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Player|Dash", meta=(AllowPrivateAccess="true", ClampMin="0.05"))
@@ -366,28 +372,42 @@ private:
 	UPROPERTY(EditAnywhere, Category="Input|Interaction")
 	int InteractionRange = 200;
 	
-	UPROPERTY(BlueprintReadWrite, Category="Input|Interaction", meta = (AllowPrivateAccess = "true"), Replicated)
+	UPROPERTY(BlueprintReadWrite, Category="Input|Interaction", meta = (AllowPrivateAccess = "true"), ReplicatedUsing = OnRep_Interact)
 	bool bIsHoldingInteract = false;
 	
-	UPROPERTY(BlueprintReadWrite, Category="Input|Interaction", meta = (AllowPrivateAccess = "true"), Replicated)
+	UPROPERTY(BlueprintReadWrite, Category = "Input|Interaction", meta = (AllowPrivateAccess = "true"), ReplicatedUsing = OnRep_Interact)
+	AActor* InteractingActor = nullptr;
+	
+#pragma region REVIVE
+	
+	UPROPERTY(BlueprintReadWrite, Category = "Input|Interaction|Revive", meta = (AllowPrivateAccess = "true"), ReplicatedUsing = OnRep_Interact)
+	bool bCanBeRevived = false;
+	
+#pragma endregion REVIVE	
+	
+#pragma region MANA_DRAIN
+	
+	UPROPERTY(BlueprintReadWrite, Category="Input|Interaction|Mana Drain", meta = (AllowPrivateAccess = "true"), Replicated)
 	TObjectPtr<class AActor> ManaDrainActor;
 	
-	UPROPERTY(EditAnywhere, Category = "Input|Interaction")
+	UPROPERTY(EditAnywhere, Category = "Input|Interaction|Mana Drain")
 	TSubclassOf<class AActor> ManaDrainActorClass;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input|Interaction", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input|Interaction|Mana Drain", meta = (AllowPrivateAccess = "true"))
 	float ManaDrainAmount = 10.f;
 	
-	UPROPERTY(EditAnywhere, Category = "Input|Interaction", BlueprintReadWrite, meta = (AllowPrivateAccess = "true", ClampMin = "0.05"))
+	UPROPERTY(EditAnywhere, Category = "Input|Interaction|Mana Drain", BlueprintReadWrite, meta = (AllowPrivateAccess = "true", ClampMin = "0.05"))
 	float ManaDrainInterval = 0.5f;
 
 	FTimerHandle ManaDrainTimerHandle;
 
-	UFUNCTION(BlueprintCallable, Category = "Input|Interaction")
+	UFUNCTION(BlueprintCallable, Category = "Input|Interaction|Mana Drain")
 	void DrainManaStep();
 
 	void StartManaDrainTimer();
 	void StopManaDrainTimer();
+	
+#pragma endregion MANA_DRAIN
 	
 #pragma endregion INTERACTION	
 	

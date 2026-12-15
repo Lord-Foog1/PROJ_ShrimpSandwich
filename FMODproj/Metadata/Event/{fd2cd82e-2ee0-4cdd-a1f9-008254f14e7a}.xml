@@ -61,11 +61,7 @@
 			<destination>{6155f074-826d-463f-b1a5-fd2f19966b3d}</destination>
 		</relationship>
 	</object>
-	<object class="EventAutomatableProperties" id="{6c77f36b-77d6-4338-9965-4badb84b38ef}">
-		<property name="maximumDistance">
-			<value>25</value>
-		</property>
-	</object>
+	<object class="EventAutomatableProperties" id="{6c77f36b-77d6-4338-9965-4badb84b38ef}" />
 	<object class="MarkerTrack" id="{fc18a644-728c-497e-9000-fadd292a04ef}" />
 	<object class="GroupTrack" id="{0a007e05-6418-4097-bc08-a4079ba8b703}">
 		<relationship name="modules">
@@ -131,7 +127,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{0bd3e7b1-9dbe-45e7-896d-c05503118c0b}">
 		<property name="volume">
-			<value>-20</value>
+			<value>-23</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>

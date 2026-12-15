@@ -17,8 +17,8 @@ void UCurrencyComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	
 	DOREPLIFETIME(UCurrencyComponent, Gold);
-	DOREPLIFETIME(UCurrencyComponent, Diamonds);
-	DOREPLIFETIME(UCurrencyComponent, Essence);
+	DOREPLIFETIME(UCurrencyComponent, SoulGems);
+	DOREPLIFETIME(UCurrencyComponent, LightCrystals);
 	
 }
 
@@ -27,14 +27,14 @@ void UCurrencyComponent::OnRep_Gold()
 	OnCurrencyChanged.Broadcast(ECurrencyType::Gold, Gold);
 }
 
-void UCurrencyComponent::OnRep_Diamonds()
+void UCurrencyComponent::OnRep_SoulGems()
 {
-	OnCurrencyChanged.Broadcast(ECurrencyType::Diamonds, Diamonds);
+	OnCurrencyChanged.Broadcast(ECurrencyType::SoulGems, SoulGems);
 }
 
-void UCurrencyComponent::OnRep_Essence()
+void UCurrencyComponent::OnRep_LightCrystals()
 {
-	OnCurrencyChanged.Broadcast(ECurrencyType::Essence, Essence);
+	OnCurrencyChanged.Broadcast(ECurrencyType::LightCrystals, LightCrystals);
 }
 
 int32 UCurrencyComponent::GetAmount(ECurrencyType Type) const
@@ -43,10 +43,10 @@ int32 UCurrencyComponent::GetAmount(ECurrencyType Type) const
 	{
 	case ECurrencyType::Gold:
 		return Gold;
-	case ECurrencyType::Diamonds:
-		return Diamonds;
-	case ECurrencyType::Essence:
-		return Essence;
+	case ECurrencyType::SoulGems:
+		return SoulGems;
+	case ECurrencyType::LightCrystals:
+		return LightCrystals;
 	default:
 		return 0;
 	}
@@ -72,8 +72,7 @@ bool UCurrencyComponent::TrySpend(ECurrencyType Type, int32 Amount)
 {
 	if (!GetOwner() || !GetOwner()->HasAuthority()) return false;
 	if (Amount < 0) return false;
-
-	//har inte råd -> inget händer
+	
 	if (!CanAfford(Type, Amount)) return false;
 
 	SetAmount(Type, GetAmount(Type) - Amount);
@@ -82,27 +81,26 @@ bool UCurrencyComponent::TrySpend(ECurrencyType Type, int32 Amount)
 
 void UCurrencyComponent::SetAmount(ECurrencyType Type, int32 NewAmount)
 {
-	NewAmount = FMath::Max(NewAmount, 0); //aldrig minus
+	NewAmount = FMath::Max(NewAmount, 0); 
 
-	//servern kör inte OnRep själv -> anropa manuellt
+	//servern kör inte OnRep själv => anropa manuellt
 	switch (Type)
 	{
 	case ECurrencyType::Gold:
 		Gold = NewAmount;
 		OnRep_Gold();
 		break;
-	case ECurrencyType::Diamonds:
-		Diamonds = NewAmount;
-		OnRep_Diamonds();
+	case ECurrencyType::SoulGems:
+		SoulGems = NewAmount;
+		OnRep_SoulGems();
 		break;
-	case ECurrencyType::Essence:
-		Essence = NewAmount;
-		OnRep_Essence();
+	case ECurrencyType::LightCrystals:
+		LightCrystals = NewAmount;
+		OnRep_LightCrystals();
 		break;
 	default:
 		break;
 	}
 	
-	//skicka direkt 
 	GetOwner()->ForceNetUpdate();
 }

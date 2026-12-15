@@ -188,6 +188,8 @@ void AMyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	
 	DOREPLIFETIME(AMyCharacter, bIsHoldingInteract);
 	DOREPLIFETIME(AMyCharacter, ManaDrainActor);
+	DOREPLIFETIME(AMyCharacter, InteractingActor);
+	DOREPLIFETIME(AMyCharacter, bCanBeRevived);
 }
 
 void AMyCharacter::OnRep_Mana()
@@ -212,6 +214,10 @@ void AMyCharacter::OnRep_Element()
 }
 
 void AMyCharacter::OnRep_Shield()
+{
+}
+
+void AMyCharacter::OnRep_Interact()
 {
 }
 
@@ -747,15 +753,19 @@ FHitResult AMyCharacter::DoInteractionSweep()
 	
 	FHitResult Hit;
 	
+	
 	// if box trace
 	FVector TraceSize = FVector(100.0f, 100.0f, 100.0f);
 	
 	// if sphere trace
 	float TraceRadius = 20.f;
+	
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
 
 	GetWorld()->SweepSingleByChannel(Hit, GetFirstPersonCameraComponent()->GetComponentLocation(), GetFirstPersonCameraComponent()->GetComponentLocation() + GetFirstPersonCameraComponent()->GetForwardVector() * InteractionRange,
 									 GetActorRotation().Quaternion(), ECC_GameTraceChannel1,
-									 FCollisionShape::MakeSphere(TraceRadius));
+									 FCollisionShape::MakeSphere(TraceRadius), Params);
 	
 	return Hit;
 }
@@ -783,6 +793,18 @@ void AMyCharacter::DoHoldInteract()
 				return;
 			}
 			
+			if (HitActor->IsA<AMyCharacter>())
+			{
+				if (AMyCharacter* HitChar = Cast<AMyCharacter>(HitActor))
+				{
+					if (HitChar->CanBeRevived())
+					{
+						bIsHoldingInteract = true;
+						IInteractable::Execute_Client_OnInteract(HitActor, this);
+					}
+				}
+			}
+			
 			if (ManaDrainActorClass && HitActor->GetClass()->IsChildOf(ManaDrainActorClass))
 			{
 				bIsHoldingInteract = true;
@@ -802,6 +824,19 @@ void AMyCharacter::Server_DoHoldInteract_Implementation(FHitResult Hit)
 	{
 		if (HitActor->Implements<UInteractable>())
 		{
+			if (HitActor->IsA<AMyCharacter>())
+			{
+				if (AMyCharacter* HitChar = Cast<AMyCharacter>(HitActor))
+				{
+					if (HitChar->CanBeRevived())
+					{
+						InteractingActor = HitActor;
+						bIsHoldingInteract = true;
+						IInteractable::Execute_Server_OnInteract(HitActor, this);
+					}
+				}
+			}
+			
 			if (ManaDrainActorClass && HitActor->GetClass()->IsChildOf(ManaDrainActorClass))
 			{
 				bIsHoldingInteract = true;
@@ -815,25 +850,51 @@ void AMyCharacter::Server_DoHoldInteract_Implementation(FHitResult Hit)
 
 void AMyCharacter::StopHoldingInteract()
 {
-	AActor* TargetActor = ManaDrainActor.Get();
-	if (!TargetActor)
+	AActor* TargetActor = nullptr;
+	
+	if (ManaDrainActor)
 	{
-		TargetActor = DoInteractionSweep().GetActor();
+		TargetActor = ManaDrainActor.Get();
+		if (!TargetActor)
+		{
+			TargetActor = DoInteractionSweep().GetActor();
+		}
+	
+		StopManaDrainTimer();
+		ManaDrainActor = nullptr;
+	
+		if (!HasAuthority())
+		{
+			Server_StopHoldingInteract(TargetActor);
+			bIsHoldingInteract = false;
+			return;
+		}
+	
+		if (TargetActor && TargetActor->Implements<UInteractable>())
+		{
+			IInteractable::Execute_Server_OnEndInteract(TargetActor, this);
+		}
 	}
 	
-	StopManaDrainTimer();
-	ManaDrainActor = nullptr;
-	
-	if (!HasAuthority())
+	if (InteractingActor)
 	{
-		Server_StopHoldingInteract(TargetActor);
-		bIsHoldingInteract = false;
-		return;
-	}
-	
-	if (TargetActor && TargetActor->Implements<UInteractable>())
-	{
-		IInteractable::Execute_Server_OnEndInteract(TargetActor, this);
+		TargetActor = InteractingActor;
+		
+		if (!TargetActor)
+		{
+			TargetActor = DoInteractionSweep().GetActor();
+		}
+		
+		if (!HasAuthority())
+		{
+			Server_StopHoldingInteract(InteractingActor);
+			return;
+		}
+		
+		if (TargetActor && TargetActor->Implements<UInteractable>())
+		{
+			IInteractable::Execute_Server_OnEndInteract(TargetActor, this);
+		}
 	}
 	
 	bIsHoldingInteract = false;
@@ -841,11 +902,20 @@ void AMyCharacter::StopHoldingInteract()
 
 void AMyCharacter::Server_StopHoldingInteract_Implementation(AActor* TargetActor)
 {
-	StopManaDrainTimer();
-	ManaDrainActor = nullptr;
-	
-	if (TargetActor && TargetActor->Implements<UInteractable>())
+	if (ManaDrainActor)
 	{
+		StopManaDrainTimer();
+		ManaDrainActor = nullptr;
+	
+		if (TargetActor && TargetActor->Implements<UInteractable>())
+		{
+			IInteractable::Execute_Server_OnEndInteract(TargetActor, this);
+		}
+	}
+	
+	if (TargetActor->IsA<AMyCharacter>() && TargetActor->Implements<UInteractable>())
+	{
+		InteractingActor = nullptr;
 		IInteractable::Execute_Server_OnEndInteract(TargetActor, this);
 	}
 	

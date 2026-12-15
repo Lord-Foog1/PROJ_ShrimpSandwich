@@ -153,6 +153,9 @@ public:
 	UFUNCTION(NetMulticast, Unreliable)
 	void Multicast_SpawnImpactEffects(const FVector_NetQuantize& ImpactPoint, const FVector_NetQuantizeNormal& ImpactNormal);
 	
+	UFUNCTION()
+	bool IsShooter(const AActor* Actor) const;
+	
 private:
 	
 #pragma region STATS	

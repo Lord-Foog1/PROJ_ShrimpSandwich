@@ -10,6 +10,10 @@
 
 class ULevelStreamingDynamic;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRoundCompleted, int, RoundNumber, bool, WonRound);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLayoutCompleted);
+
+
 UCLASS(Blueprintable)
 class PROJ_SHRIMPSANDWICH_API URunManager : public UActorComponent
 {
@@ -30,6 +34,16 @@ public:
 	void Multicast_DeloadLayout();
 	
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_RoundCompleted(bool WonRound);
+	
+
+	UPROPERTY(BLueprintAssignable)
+	FOnRoundCompleted OnRoundCompleted;
+	
+	UPROPERTY(BLueprintAssignable)
+	FOnLayoutCompleted OnLayoutCompleted;
 
 private:
 	TMap<TSoftObjectPtr<UWorld>, FLayoutData> AvailableLayouts;
@@ -65,6 +79,8 @@ private:
 	
 	FRoundData DecideRound();
 	
+	void StartRound();
+	
 	UPROPERTY()
 	AActor* LevelActorsRoot; // easiest if in persistent level
 	
@@ -80,6 +96,13 @@ private:
 	
 	int LayoutInstanceCounter = 0;
 	
+	int RoundCounter = 0;
+	int TotalRounds = 0;
+	
 	void RefillRoundsForLayout(const TSoftObjectPtr<UWorld>& Layout);
+	
+	TArray<FRoundData> GetAllRoundDataForLayout(const TSoftObjectPtr<UWorld>& Layout) const;
+	
+
 	
 };

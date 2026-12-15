@@ -333,7 +333,7 @@ private:
 
 	/** Total distance the dash should cover (same on ground and in air) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Player|Dash", meta=(AllowPrivateAccess="true", ClampMin="50.0"))
-	float DashDistance = 700.0f;
+	float DashDistance = 500.0f;
 
 	/** Duration of the dash burst in seconds */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Player|Dash", meta=(AllowPrivateAccess="true", ClampMin="0.05"))

@@ -71,6 +71,9 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, FireExplosionRadius);
 	DOREPLIFETIME(USpellUpgradeComponent, bHeatWave);
 	DOREPLIFETIME(USpellUpgradeComponent, bCanCombust);
+	DOREPLIFETIME(USpellUpgradeComponent, BigFire);
+	DOREPLIFETIME(USpellUpgradeComponent, BiggerFire);
+	DOREPLIFETIME(USpellUpgradeComponent, BiggestFire);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bGreaterStopping);
 	DOREPLIFETIME(USpellUpgradeComponent, StoppingTime);
@@ -160,6 +163,20 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 				TargetActivator = &bFireExplosion;
 			}
 			FireExplosionRadius += 16.f;
+			switch (SelectedSystem)
+			{
+			case SelectedSystem == nullptr:
+				SelectedSystem = BigFire;
+				break;
+			case SelectedSystem == BigFire:
+				SelectedSystem = BiggerFire;
+				break;
+			case SelectedSystem == BiggerFire:
+				SelectedSystem = BiggestFire;
+				break;
+			default:
+				break;
+			}
 			break;
 		case ESpellBehaviourUpgrade::Burn:
 			if (!bGreaterBurn)
@@ -317,6 +334,7 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 		if (bFireExplosion)
 		{
 			Spell->GetAOE()->SetExplosionRadius(FireExplosionRadius);
+			Spell->SetExplosionParticles(SelectedSystem);
 		}
 	}
 

@@ -9,6 +9,7 @@
 #include "MyCharacter.h"
 #include "Spell.generated.h"
 
+class UNiagaraSystem;
 class UProjectileMovementComponent;
 class UAoeEffectComponent;
 
@@ -95,6 +96,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	void SetBlockAmount(float NewBlockAmount) { BlockAmount = NewBlockAmount; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	void SetExplosionParticles(UNiagaraSystem* NewSystem) { SpellImpactSystem = NewSystem; }
 
 #pragma endregion GETTER_SETTER	
 
@@ -211,7 +215,7 @@ private:
 	UPROPERTY()
 	FRotator Rotation = FRotator(0.0f, 0.0f, 0.0f);
 	
-#pragma endregion SPLIT	
+#pragma endregion SPLIT
 	
 #pragma region RICOCHET
 	
@@ -261,7 +265,7 @@ private:
 	UNiagaraComponent* ParticleSystem;
 	
 	UPROPERTY(EditAnywhere, Category = "Spell|VFX", meta = (AllowPrivateAccess), BlueprintReadWrite)
-	class UNiagaraSystem* SpellImpactSystem;
+	UNiagaraSystem* SpellImpactSystem;
 	
 	UPROPERTY(EditAnywhere, Category = "Spell|VFX", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	UNiagaraSystem* SpellDissipateSystem;

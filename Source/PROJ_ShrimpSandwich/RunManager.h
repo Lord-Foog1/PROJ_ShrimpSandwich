@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "ArenaConfigDataAsset.h"
+#include "RoundManager.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "RunManager.generated.h"
 
@@ -29,14 +30,15 @@ public:
 	void LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad);
 
 private:
-	TMap<TSoftObjectPtr<UWorld>, int>* AllLayoutsWeighted;
-	TMap<TSoftObjectPtr<UWorld>, int> AvailableLayoutsWeighted;
+	TMap<TSoftObjectPtr<UWorld>, FLayoutData> AvailableLayouts;
+	
+	TMap<TSoftObjectPtr<UWorld>, TArray<FRoundData>> AvailableRoundsForLayouts;
 	
 	UPROPERTY()
 	ULevelStreamingDynamic* CurrentStreamingLevel = nullptr;
 	
 	UPROPERTY()
-	TSoftObjectPtr<UWorld> NewLayoutToLoad;
+	TSoftObjectPtr<UWorld> CurrentLayout;
 	
 	UFUNCTION()
 	void SetupRun();
@@ -48,10 +50,13 @@ private:
 	UFUNCTION()
 	void AttachToRoot();
 	
-	TMap<AActor*, EComponentMobility::Type> StaticActorsInLayout;
+	UPROPERTY()
+	TMap<AActor*, TEnumAsByte<EComponentMobility::Type>> StaticActorsInLayout;
 	
 	void StartMove(bool InShouldRise);
 	void MoveLayout();
+	
+	FRoundData DecideRound();
 	
 	UPROPERTY()
 	AActor* LevelActorsRoot; // easiest if in persistent level
@@ -67,4 +72,7 @@ private:
 	float MoveAlpha;
 	
 	int LayoutInstanceCounter = 0;
+	
+	UPROPERTY()
+	URoundManager* RoundManager;
 };

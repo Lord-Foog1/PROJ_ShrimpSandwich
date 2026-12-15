@@ -3,10 +3,3 @@
 
 #include "RoundStructs.h"
 
-RoundStructs::RoundStructs()
-{
-}
-
-RoundStructs::~RoundStructs()
-{
-}

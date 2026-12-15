@@ -18,14 +18,28 @@ void URunManager::Initialize(FSubsystemCollectionBase& Collection)
 	UGameManager* GameManager = Cast<UGameManager>(GetGameInstance());
 	GameManager->OnArenaLoaded.AddUniqueDynamic(this, &URunManager::SetupRun);
 	
+	RoundManager = GameManager->GetSubsystem<URoundManager>();
+	
 	ArenaConfig = GameManager->ArenaConfig;
-	AllLayoutsWeighted = &ArenaConfig->AllLayoutsWeighted;
+	
 }
 
 void URunManager::SetupRun()
 {
 	MoveAlpha = 0;
-	AvailableLayoutsWeighted = *AllLayoutsWeighted;
+	AvailableLayouts = ArenaConfig->AllLayouts;
+	
+	//Fill map that keeps track of available rounds for each layout
+	for (const auto& Pair : ArenaConfig->AllLayouts)
+	{
+		TArray<FRoundData> AllRoundData = Pair.Value.LocalRounds;
+	
+		for (UArenaRoundConfigDataAsset* RoundDataAsset : Pair.Value.PreExistingRounds)
+		{
+			AllRoundData.Add(RoundDataAsset->RoundData);
+		}
+		AvailableRoundsForLayouts.Add(Pair.Key, AllRoundData);
+	}
 	ChooseLayout();
 }
 
@@ -42,34 +56,34 @@ void URunManager::ChooseLayout()
 
 TSoftObjectPtr<UWorld> URunManager::DecideNewLayout()
 {
-	double TotalWeight = 0.0f;
-	
-	if (AvailableLayoutsWeighted.IsEmpty())
+	if (AvailableLayouts.IsEmpty())
 	{
-		AvailableLayoutsWeighted = *AllLayoutsWeighted;
+		AvailableLayouts = ArenaConfig->AllLayouts;
 	}
 	
-	for (const auto& Pair : AvailableLayoutsWeighted)
+	double TotalWeight = 0.0f;
+	
+	for (const auto& Pair : AvailableLayouts)
 	{
-		TotalWeight += Pair.Value;
+		TotalWeight += Pair.Value.LayoutWeight;
 	}
 	
 	double Selected = FMath::RandRange(0.0, TotalWeight);
 	double Current = 0.0f;
 		
-	for (const auto& Pair : AvailableLayoutsWeighted)
+	for (const auto& Pair : AvailableLayouts)
 	{
-		if (Selected >= Current && Selected <= Pair.Value + Current)
+		if (Selected >= Current && Selected <= Pair.Value.LayoutWeight + Current)
 		{
 			TSoftObjectPtr<UWorld> SelectedLayout = Pair.Key;
-			AvailableLayoutsWeighted.Remove(Pair.Key);
+			AvailableLayouts.Remove(Pair.Key);
 			return SelectedLayout;
 		}
 		
-		Current += Pair.Value;
+		Current += Pair.Value.LayoutWeight;
 	}
 	
-	return *AvailableLayoutsWeighted.FindKey(1);
+	return nullptr;
 }
 
 void URunManager::LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad)
@@ -80,7 +94,7 @@ void URunManager::LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad)
 		return;
 	}
 	
-	NewLayoutToLoad = LayoutToLoad;
+	CurrentLayout = LayoutToLoad;
 	
 	if (CurrentStreamingLevel)
 	{
@@ -92,11 +106,11 @@ void URunManager::LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad)
 	FVector MovingDistance = FVector(0, 0, ArenaConfig->LayoutMovingDistance);
 	
 	LayoutInstanceCounter++;
-	FString UniqueLevelName = FString::Printf(TEXT("%s_Instance_%d"), *NewLayoutToLoad.GetAssetName(), LayoutInstanceCounter);
+	FString UniqueLevelName = FString::Printf(TEXT("%s_Instance_%d"), *CurrentLayout.GetAssetName(), LayoutInstanceCounter);
 
 	CurrentStreamingLevel = ULevelStreamingDynamic::LoadLevelInstanceBySoftObjectPtr(
 		GetWorld(),
-		NewLayoutToLoad,
+		CurrentLayout,
 		LevelActorsRoot->GetActorLocation() - MovingDistance,
 		LevelActorsRoot->GetActorRotation(),
 		IsSuccessful,
@@ -180,6 +194,9 @@ void URunManager::MoveLayout()
 				// Resets their mobility how it should be
 				Pair.Key->GetRootComponent()->SetMobility(Pair.Value);
 			}
+			
+			FRoundData RoundData = DecideRound();
+			RoundManager->BeginRound(RoundData);
 		}
 		
 		if (MoveAlpha <= 0)
@@ -189,6 +206,41 @@ void URunManager::MoveLayout()
 		}
 	}
 }
+
+FRoundData URunManager::DecideRound()
+{
+	TArray<FRoundData>* Rounds = AvailableRoundsForLayouts.Find(CurrentLayout);
+	
+	if (Rounds->IsEmpty())
+	{
+		//Slumpa med tags
+	}
+	
+	double TotalWeight = 0.0f;
+	
+	for (const FRoundData& RoundData : *Rounds)
+	{
+		TotalWeight += RoundData.RoundWeight;
+	}
+	
+	double Selected = FMath::RandRange(0.0, TotalWeight);
+	double Current = 0.0f;
+		
+	for (int i = 0; i < Rounds->Num(); i++)
+	{
+		if (Selected >= Current && Selected <= (*Rounds)[i].RoundWeight + Current)
+		{
+			FRoundData SelectedRound = (*Rounds)[i];
+			Rounds->RemoveAt(i);
+			//Refill if empty
+			return SelectedRound;
+		}
+		
+		Current += (*Rounds)[i].RoundWeight;
+	}
+	
+	return Rounds->Last();
+}	
 
 void URunManager::StartSwitchLayout()
 {

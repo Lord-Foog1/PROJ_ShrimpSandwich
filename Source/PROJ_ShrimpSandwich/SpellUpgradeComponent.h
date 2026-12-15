@@ -203,7 +203,7 @@ public:
 #pragma region FIRE_EXPLOSION
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
-	bool bFireExplosion = true;
+	bool bFireExplosion = false;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
 	bool bHeatWave = false;

@@ -277,11 +277,13 @@ void URunManager::Multicast_DeloadLayout_Implementation()
 void URunManager::SetLevelActorsRoot()
 {
 	LevelActorsRoot = UGameplayStatics::GetActorOfClass(GetWorld(), ALevelActorRoot::StaticClass());
-
-	StartLocation = LevelActorsRoot->GetActorLocation();
-	
-	FVector MovingDistance = FVector(0, 0, ArenaConfig->LayoutMovingDistance);
-	EndLocation = LevelActorsRoot->GetActorLocation() + MovingDistance;
+    
+	if (LevelActorsRoot)
+	{
+		StartLocation = LevelActorsRoot->GetActorLocation();
+		FVector MovingDistance = FVector(0, 0, ArenaConfig->LayoutMovingDistance);
+		EndLocation = StartLocation + MovingDistance;
+	}
 }
 
 void URunManager::RefillRoundsForLayout(const TSoftObjectPtr<UWorld>& Layout)

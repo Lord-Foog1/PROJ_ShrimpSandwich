@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "RunManager.h"
 #include "GameFramework/GameStateBase.h"
 #include "MyGameState.generated.h"
 
@@ -15,8 +16,11 @@ class PROJ_SHRIMPSANDWICH_API AMyGameState : public AGameStateBase
 	GENERATED_BODY()
 	
 public:
-	TSoftObjectPtr<UWorld> NewLayoutToLoad;
+	AMyGameState();
 	
-	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_SetLayout(const TSoftObjectPtr<UWorld>& Layout);
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Managers")
+	URunManager* RunManager;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Managers")
+	URoundManager* RoundManager;
 };

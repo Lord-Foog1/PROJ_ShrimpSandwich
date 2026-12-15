@@ -8,24 +8,37 @@
 #include "RoundManager.generated.h"
 
 
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnTimerBegin, float SecondsToSurvive)
 /**
- * 
+ *  
  */
 UCLASS()
-class PROJ_SHRIMPSANDWICH_API URoundManager : public UGameInstanceSubsystem
+class PROJ_SHRIMPSANDWICH_API URoundManager : public UActorComponent
 {
 	GENERATED_BODY()
 	
 public:
+	URoundManager();
 	
+	//Only happens for host
 	void BeginRound(FRoundData RoundData);
 	
+	UFUNCTION(BlueprintCallable)
+	void RoundWon();
+	
+private:
 	void HandleWinCondition();
 	
 	void AddModifiers();
 	
 	FRoundData RoundData;
 	
-	FOnTimerBegin OnTimerBegin;
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_AddTimerWidget(float SecondsToSurvive);
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_RemoveWidget(const FString& WidgetName);
+	
+	UPROPERTY()
+	TMap<FString, UUserWidget*> ActiveWidgets;
+	
 };

@@ -6,6 +6,7 @@
 #include "AdvancedFriendsGameInstance.h"
 #include "GameManager.generated.h"
 
+class UWidgetDictionary;
 class UArenaConfigDataAsset;
 class UWidget;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnHUBLoaded);
@@ -25,6 +26,9 @@ public:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arena Layout")
 	UArenaConfigDataAsset* ArenaConfig;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	UWidgetDictionary* WidgetDictionaryDataAsset;
 	
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
 	void PauseGame();

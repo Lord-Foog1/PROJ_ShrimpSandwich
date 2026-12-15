@@ -2,55 +2,58 @@
 
 
 #include "RunManager.h"
-
 #include "GameManager.h"
+#include "LevelActorRoot.h"
 #include "MyGameState.h"
 #include "Engine/LevelStreamingDynamic.h"
-#include "GameFramework/GameState.h"
 #include "Kismet/GameplayStatics.h"
-#include "LevelInstance/LevelInstanceTypes.h"
-#include "Net/UnrealNetwork.h"
 
-void URunManager::Initialize(FSubsystemCollectionBase& Collection)
+URunManager::URunManager()
 {
-	Super::Initialize(Collection);
-	
-	UGameManager* GameManager = Cast<UGameManager>(GetGameInstance());
+	SetIsReplicatedByDefault(true);
+}
+
+void URunManager::BeginPlay()
+{
+	Super::BeginPlay();
+	UGameManager* GameManager = Cast<UGameManager>(GetWorld()->GetGameInstance());
 	GameManager->OnArenaLoaded.AddUniqueDynamic(this, &URunManager::SetupRun);
-	
-	RoundManager = GameManager->GetSubsystem<URoundManager>();
-	
 	ArenaConfig = GameManager->ArenaConfig;
 	
+	SetLevelActorsRoot();
+	
+}
+
+void URunManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UGameInstance* GI = GetWorld() ? GetWorld()->GetGameInstance() : nullptr)
+	{
+		if (UGameManager* GameManager = Cast<UGameManager>(GI))
+		{
+			GameManager->OnArenaLoaded.RemoveDynamic(this, &URunManager::SetupRun);
+		}
+	}
+	Super::EndPlay(EndPlayReason);
 }
 
 void URunManager::SetupRun()
 {
-	MoveAlpha = 0;
 	AvailableLayouts = ArenaConfig->AllLayouts;
 	
 	//Fill map that keeps track of available rounds for each layout
 	for (const auto& Pair : ArenaConfig->AllLayouts)
 	{
-		TArray<FRoundData> AllRoundData = Pair.Value.LocalRounds;
-	
-		for (UArenaRoundConfigDataAsset* RoundDataAsset : Pair.Value.PreExistingRounds)
-		{
-			AllRoundData.Add(RoundDataAsset->RoundData);
-		}
-		AvailableRoundsForLayouts.Add(Pair.Key, AllRoundData);
+		RefillRoundsForLayout(Pair.Key);
 	}
 	ChooseLayout();
 }
 
 void URunManager::ChooseLayout()
 {
-	if (UGameplayStatics::GetPlayerController(GetWorld(), 0)->HasAuthority())
+	if (GetOwner()->HasAuthority())
 	{
 		TSoftObjectPtr<UWorld> Layout = DecideNewLayout();
-		
-		AMyGameState* GameState = Cast<AMyGameState>(GetWorld()->GetGameState());
-		GameState->Multicast_SetLayout(Layout);
+		Multicast_LoadLayout(Layout);
 	}
 }
 
@@ -84,9 +87,10 @@ TSoftObjectPtr<UWorld> URunManager::DecideNewLayout()
 	}
 	
 	return nullptr;
+	
 }
 
-void URunManager::LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad)
+void URunManager::Multicast_LoadLayout_Implementation(const TSoftObjectPtr<UWorld>& LayoutToLoad)
 {
 	if (LayoutToLoad.IsNull())
 	{
@@ -95,6 +99,8 @@ void URunManager::LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad)
 	}
 	
 	CurrentLayout = LayoutToLoad;
+	MoveAlpha = 0.0f;
+	LevelActorsRoot->SetActorLocation(StartLocation);
 	
 	if (CurrentStreamingLevel)
 	{
@@ -195,13 +201,16 @@ void URunManager::MoveLayout()
 				Pair.Key->GetRootComponent()->SetMobility(Pair.Value);
 			}
 			
-			FRoundData RoundData = DecideRound();
-			RoundManager->BeginRound(RoundData);
+			if (GetOwner()->HasAuthority())
+			{
+				FRoundData RoundData = DecideRound();
+				Cast<AMyGameState>(GetOwner())->RoundManager->BeginRound(RoundData);
+			}
 		}
 		
-		if (MoveAlpha <= 0)
+		if (MoveAlpha <= 0 && GetOwner()->HasAuthority())
 		{
-			DeloadLayout();
+			Multicast_DeloadLayout();
 			ChooseLayout();
 		}
 	}
@@ -232,7 +241,10 @@ FRoundData URunManager::DecideRound()
 		{
 			FRoundData SelectedRound = (*Rounds)[i];
 			Rounds->RemoveAt(i);
-			//Refill if empty
+			if (Rounds->IsEmpty())
+			{
+				RefillRoundsForLayout(CurrentLayout);
+			}
 			return SelectedRound;
 		}
 		
@@ -240,14 +252,14 @@ FRoundData URunManager::DecideRound()
 	}
 	
 	return Rounds->Last();
-}	
+}
 
-void URunManager::StartSwitchLayout()
+void URunManager::StartSwitchLayout_Implementation()
 {
 	StartMove(false);
 }
 
-void URunManager::DeloadLayout()
+void URunManager::Multicast_DeloadLayout_Implementation()
 {
 	if (CurrentStreamingLevel)
 	{
@@ -262,11 +274,30 @@ void URunManager::DeloadLayout()
 	}
 }
 
-void URunManager::SetLevelActorsRoot(AActor* Root)
+void URunManager::SetLevelActorsRoot()
 {
-	LevelActorsRoot = Root;
+	LevelActorsRoot = UGameplayStatics::GetActorOfClass(GetWorld(), ALevelActorRoot::StaticClass());
+
 	StartLocation = LevelActorsRoot->GetActorLocation();
 	
 	FVector MovingDistance = FVector(0, 0, ArenaConfig->LayoutMovingDistance);
 	EndLocation = LevelActorsRoot->GetActorLocation() + MovingDistance;
+}
+
+void URunManager::RefillRoundsForLayout(const TSoftObjectPtr<UWorld>& Layout)
+{
+	if (const FLayoutData* LayoutData = ArenaConfig->AllLayouts.Find(Layout))
+	{
+		TArray<FRoundData> AllRoundData = LayoutData->LocalRounds;
+
+		for (UArenaRoundConfigDataAsset* RoundDataAsset : LayoutData->PreExistingRounds)
+		{
+			if (RoundDataAsset)
+			{
+				AllRoundData.Add(RoundDataAsset->RoundData);
+			}
+		}
+
+		AvailableRoundsForLayouts.Add(Layout, AllRoundData);
+	}
 }

@@ -11,23 +11,25 @@
 class ULevelStreamingDynamic;
 
 UCLASS(Blueprintable)
-class PROJ_SHRIMPSANDWICH_API URunManager : public UGameInstanceSubsystem
+class PROJ_SHRIMPSANDWICH_API URunManager : public UActorComponent
 {
 	GENERATED_BODY()
 	
 public:
-	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	
-	UFUNCTION(BlueprintCallable)
-	void SetLevelActorsRoot(AActor* Root);
+	URunManager();
 	
-	UFUNCTION(BlueprintCallable)
+	virtual void BeginPlay() override;
+	
+	
+	
+	UFUNCTION(BlueprintCallable, NetMulticast, Reliable)
 	void StartSwitchLayout();
 	
-	UFUNCTION(BlueprintCallable)
-	void DeloadLayout();
+	UFUNCTION(BlueprintCallable, NetMulticast, Reliable)
+	void Multicast_DeloadLayout();
 	
-	void LoadLayout(TSoftObjectPtr<UWorld> LayoutToLoad);
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	TMap<TSoftObjectPtr<UWorld>, FLayoutData> AvailableLayouts;
@@ -40,12 +42,17 @@ private:
 	UPROPERTY()
 	TSoftObjectPtr<UWorld> CurrentLayout;
 	
+	void SetLevelActorsRoot();
+	
 	UFUNCTION()
 	void SetupRun();
 	
 	void ChooseLayout();
 	
 	TSoftObjectPtr<UWorld> DecideNewLayout();
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_LoadLayout(const TSoftObjectPtr<UWorld>& LayoutToLoad);
 	
 	UFUNCTION()
 	void AttachToRoot();
@@ -73,6 +80,6 @@ private:
 	
 	int LayoutInstanceCounter = 0;
 	
-	UPROPERTY()
-	URoundManager* RoundManager;
+	void RefillRoundsForLayout(const TSoftObjectPtr<UWorld>& Layout);
+	
 };

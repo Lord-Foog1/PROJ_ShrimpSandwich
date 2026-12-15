@@ -4,7 +4,16 @@
 #include "RoundManager.h"
 
 #include "EnemySpawner.h"
+#include "GameManager.h"
+#include "MyGameState.h"
+#include "TimerWidget.h"
+#include "WidgetDictionary.h"
 
+
+URoundManager::URoundManager()
+{
+	SetIsReplicatedByDefault(true);
+}
 
 void URoundManager::BeginRound(FRoundData InRoundData)
 {
@@ -14,11 +23,21 @@ void URoundManager::BeginRound(FRoundData InRoundData)
 	AddModifiers();
 }
 
+void URoundManager::RoundWon()
+{
+	if (const FSurviveTimeLimit* TimeLimit = RoundData.WinCondition.GetPtr<FSurviveTimeLimit>())
+	{
+		Multicast_RemoveWidget("Timer");
+	}
+	Cast<AMyGameState>(GetOwner())->RunManager->StartSwitchLayout();
+
+}
+
 void URoundManager::HandleWinCondition()
 {
 	if (const FSurviveTimeLimit* TimeLimit = RoundData.WinCondition.GetPtr<FSurviveTimeLimit>())
 	{
-		OnTimerBegin.Broadcast(TimeLimit->SecondsToSurvive);
+		Multicast_AddTimerWidget(TimeLimit->SecondsToSurvive);
 	}
 }
 
@@ -33,5 +52,22 @@ void URoundManager::AddModifiers()
 				Spawner->StartRound(*EnemySpawnSettings, GetWorld()->GetCurrentLevel());
 			}
 		}
+	}
+}
+
+void URoundManager::Multicast_RemoveWidget_Implementation(const FString& WidgetName)
+{
+	(*ActiveWidgets.Find(WidgetName))->RemoveFromParent();
+	ActiveWidgets.Remove(WidgetName);
+}
+
+void URoundManager::Multicast_AddTimerWidget_Implementation(float SecondsToSurvive)
+{
+	UTimerWidget* TimerWidget = CreateWidget<UTimerWidget>(GetWorld(), *Cast<UGameManager>(GetWorld()->GetGameInstance())->WidgetDictionaryDataAsset->WidgetDictionary.Find("Timer"));
+	if (TimerWidget)
+	{
+		ActiveWidgets.Add("Timer", TimerWidget);
+		TimerWidget->AddToViewport();
+		TimerWidget->StartTimer(SecondsToSurvive);
 	}
 }

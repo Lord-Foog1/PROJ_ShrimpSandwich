@@ -13,44 +13,33 @@
 
 
 class ABaseEnemy;
-//Modifiers en enemy kan få
+
 UENUM(BlueprintType)
-enum class EEnemyModifier : uint8
+enum class EEnemySpawnMode : uint8
 {
-	Crystal,
-	Big
+	FixedCount,	//exakt antal / klart när alla är döda
+	Infinite	//spawnar tills RM säger stopp
 };
 
-//En fiende och hur stor weight den har 
+//en enemy: weight + vilka modifiers den kan få
 USTRUCT(BlueprintType)
-struct FEnemyWeight
+struct FEnemySpawnEntry
 {
 	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")
-	TSubclassOf<ABaseEnemy> EnemyClass;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy", meta = (ClampMin = "0.0"))
 	float Weight = 1.f;
+
+	//komponent => chans 0-1 (0.25 av 4 slimes = exakt 1 i FixedCount)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")
+	TMap<TSubclassOf<UActorComponent>, float> Modifiers;
 };
 
-//Settings för en modifier: komponent, chans och vilka enemies som får den
-USTRUCT(BlueprintType)
-struct FEnemyModifierSettings
+struct FModifierCounter
 {
-	GENERATED_BODY()
-
-	//Komponenten som läggs på enemyn (BPC_CrystalShield, BPC_BigSlime)
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Modifier")
-	TSubclassOf<UActorComponent> ComponentClass;
-
-	//Andel av fienderna som får den (0.25 av 8 = exakt 2)
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Modifier", meta = (ClampMin = "0.0", ClampMax = "1.0"))
-	float Chance = 0.f;
-
-	//Bara den här klassen (och barn) kan få den, tom = alla
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Modifier")
-	TSubclassOf<ABaseEnemy> AllowedClass;
+	int32 Remaining = 0;
+	
+	int32 EligibleLeft = 0;
 };
 
 USTRUCT()
@@ -67,6 +56,9 @@ struct FEnemySpawnInfo
 	//Hur många spawns sedan typen valdes senast
 	int32 CountSinceLastSpawn = 0;
 
+	//modifiers för just den här typen
+	TMap<TSubclassOf<UActorComponent>, FModifierCounter> ModifierCounters;
+
 	void DecrementCount()
 	{
 		RemainingCount--;
@@ -77,16 +69,6 @@ struct FEnemySpawnInfo
 	{
 		CountSinceLastSpawn++;
 	}
-};
-
-
-struct FModifierCounter
-{
-	//Hur många som ska få modifiern
-	int32 Remaining = 0;
-	
-	//Hur många kvar att spawna som kan få den
-	int32 EligibleLeft = 0;
 };
 
 USTRUCT(BlueprintType)
@@ -100,33 +82,30 @@ struct FEnemySpawnSettings : public FRoundModifierBase
 {
 	GENERATED_BODY()
 
-	//Fiender i rundan och deras weight
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemies")
-	TArray<FEnemyWeight> EnemyWeights;
-
-	//Hur många fiender rundan har
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemies", meta = (ClampMin = "0"))
-	int32 EnemyCount = 8;
-
-	//Max antal levande samtidigt
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemies", meta = (ClampMin = "1"))
+	//FixedCount = exakt antal / Infinite = tills RM stoppar
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn")
+	EEnemySpawnMode SpawnMode = EEnemySpawnMode::FixedCount;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn", meta = (ClampMin = "0", EditCondition = "SpawnMode == EEnemySpawnMode::FixedCount", EditConditionHides))
+	int32 TotalEnemyCount = 8;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn", meta = (ClampMin = "1"))
 	int32 MaxAlive = 4;
 
 	//Tid mellan två spawns slumpas mellan Min och Max 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Timing", meta = (ClampMin = "0.0"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn", meta = (ClampMin = "0.0"))
 	float MinSpawnInterval = 0.f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Timing", meta = (ClampMin = "0.0"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn", meta = (ClampMin = "0.0"))
 	float MaxSpawnInterval = 4.f;
 
-	//Modifier -> komponent, chans och vem som får den
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Modifiers")
-	TMap<EEnemyModifier, FEnemyModifierSettings> Modifiers;
-
 	//Spawn points som spawnern letar efter i leveln (BP_EnemySpawnPoint)
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Classes")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn")
 	TSubclassOf<AActor> SpawnPointClass;
-	
+
+	//Fiender i rundan och deras weight
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemies")
+	TMap<TSubclassOf<ABaseEnemy>, FEnemySpawnEntry> Enemies;
 };
 
 USTRUCT(BlueprintType)

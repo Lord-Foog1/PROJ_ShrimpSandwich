@@ -58,7 +58,7 @@
 			<value>decayTime</value>
 		</property>
 		<property name="value">
-			<value>4300</value>
+			<value>2500</value>
 		</property>
 		<relationship name="automatableObject">
 			<destination>{b938459c-c707-416a-afa8-be7d8be17f99}</destination>

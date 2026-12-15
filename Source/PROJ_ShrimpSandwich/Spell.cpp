@@ -587,6 +587,7 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	
 	if (!bSpellCanBounce)
 	{
+		OnExpired();
 		if (ParticleSystem) { ParticleSystem->Deactivate(); }
 		if (Collider)
 		{
@@ -736,6 +737,8 @@ void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpa
 		*GetNameSafe(Puddle),
 		*HitInfo.ImpactPoint.ToString());
 	}
+	
+	OnExpired();
 	
 	if (IsValid(ParticleSystem) && ParticleSystem->IsActive())
 	{

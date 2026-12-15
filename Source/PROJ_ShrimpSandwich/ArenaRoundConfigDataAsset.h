@@ -128,6 +128,14 @@ struct FEnemySpawnSettings : public FRoundModifierBase
 	TSubclassOf<AActor> SpawnPointClass;
 	
 };
+USTRUCT(BlueprintType)
+struct FTimeLimit : public FRoundModifierBase
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(BlueprintReadOnly, EditAnywhere)
+	float SecondsUntilFail = 60.f;
+};
 
 USTRUCT(BlueprintType)
 struct FWinConditionBase
@@ -136,12 +144,21 @@ struct FWinConditionBase
 };
 
 USTRUCT(BlueprintType)
-struct FSurviveTimeLimit : public FWinConditionBase
+struct FSurviveTimer : public FWinConditionBase
 {
 	GENERATED_BODY()
 	
 	UPROPERTY(BlueprintReadOnly, EditAnywhere)
 	float SecondsToSurvive = 60.f;
+};
+
+USTRUCT(BlueprintType)
+struct FKillEnemies : public FWinConditionBase
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(BlueprintReadOnly, EditAnywhere)
+	int Count;
 };
 
 

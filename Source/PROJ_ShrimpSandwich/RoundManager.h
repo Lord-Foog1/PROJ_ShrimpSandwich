@@ -3,10 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "ArenaHUD.h"
 #include "ArenaRoundConfigDataAsset.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "RoundManager.generated.h"
-
 
 /**
  *  
@@ -19,11 +19,14 @@ class PROJ_SHRIMPSANDWICH_API URoundManager : public UActorComponent
 public:
 	URoundManager();
 	
-	//Only happens for host
-	void BeginRound(FRoundData RoundData);
+	UFUNCTION(NetMulticast, Reliable)
+	void BeginRound(const FRoundData& InRoundData);
 	
 	UFUNCTION(BlueprintCallable)
 	void RoundWon();
+	
+	UFUNCTION(BlueprintCallable)
+	void RoundLost();
 	
 private:
 	void HandleWinCondition();
@@ -33,12 +36,9 @@ private:
 	FRoundData RoundData;
 	
 	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_AddTimerWidget(float SecondsToSurvive);
-	
-	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_RemoveWidget(const FString& WidgetName);
+	void Multicast_EndRound(bool WonRound);
 	
 	UPROPERTY()
-	TMap<FString, UUserWidget*> ActiveWidgets;
+	UArenaHUD* ArenaHUD;
 	
 };

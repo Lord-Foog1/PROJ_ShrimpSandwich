@@ -40,6 +40,12 @@ public:
 	UPROPERTY(EditAnywhere)
 	float MovementSpeed = 1.f;
 	
+	UPROPERTY(EditAnywhere)
+	int MaxRoundsPerLayout = 3;
+	
+	UPROPERTY(EditAnywhere)
+	float PauseBetweenRounds = 3.f;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TMap<TSoftObjectPtr<UWorld>, FLayoutData> AllLayouts;
 };

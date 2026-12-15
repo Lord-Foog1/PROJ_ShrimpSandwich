@@ -203,13 +203,25 @@ public:
 #pragma region FIRE_EXPLOSION
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
-	bool bFireExplosion = true;
+	bool bFireExplosion = false;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
 	bool bHeatWave = false;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
 	float FireExplosionRadius = 48.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Fire, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
+	class UNiagaraSystem* BigFire;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Fire, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
+	UNiagaraSystem* BiggerFire;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Fire, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
+	UNiagaraSystem* BiggestFire;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
+	UNiagaraSystem* SelectedSystem = nullptr;
 	
 #pragma endregion FIRE_EXPLOSION
 	

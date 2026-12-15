@@ -106,7 +106,7 @@
 			<value>15.879615811186939</value>
 		</property>
 		<property name="pitch">
-			<value>15.5</value>
+			<value>10.5</value>
 		</property>
 		<relationship name="audioFile">
 			<destination>{8f392d34-2840-4b45-87d9-e0f936d247a7}</destination>
@@ -137,7 +137,7 @@
 			<value>1</value>
 		</property>
 		<property name="pitch">
-			<value>1.80000007</value>
+			<value>6.5</value>
 		</property>
 		<relationship name="audioFile">
 			<destination>{0c42237b-95b2-44cf-8c5a-32f673370e1a}</destination>

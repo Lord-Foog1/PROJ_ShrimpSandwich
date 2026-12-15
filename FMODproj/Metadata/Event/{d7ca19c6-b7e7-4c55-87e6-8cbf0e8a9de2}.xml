@@ -8,7 +8,7 @@
 			<value>1</value>
 		</property>
 		<relationship name="folder">
-			<destination>{b46aa3f3-846d-48f9-ab89-084d8ef28cb1}</destination>
+			<destination>{9c3c8318-c493-463e-931b-f6a501eae702}</destination>
 		</relationship>
 		<relationship name="mixer">
 			<destination>{3b313eef-1e84-4689-a0c1-c8da4b246e27}</destination>
@@ -90,18 +90,21 @@
 	<object class="MixerBusPanner" id="{00c25390-9a1c-4093-b8cf-e0e21a36d0aa}" />
 	<object class="SingleSound" id="{c48a5973-f13c-4e7c-9faa-211a24e4f5c5}">
 		<property name="length">
-			<value>6.3797291666666673</value>
+			<value>7.8000000000000016</value>
 		</property>
 		<property name="timelockedOffset">
-			<value>0.59999999999999987</value>
+			<value>2.1999999999999997</value>
 		</property>
+		<relationship name="fadeInCurve">
+			<destination>{a9f99d9f-3623-4ab3-a888-2fdd35b28c06}</destination>
+		</relationship>
 		<relationship name="audioFile">
 			<destination>{3044a6ac-f2f2-40a1-9a0b-1228176b9821}</destination>
 		</relationship>
 	</object>
 	<object class="EventMixerGroup" id="{d673b9dc-ecb0-4932-bf29-e9020cc5a5a1}">
 		<property name="volume">
-			<value>-12.5</value>
+			<value>-23</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>
@@ -123,6 +126,14 @@
 	</object>
 	<object class="MixerBusPanner" id="{e523c05b-2ad4-48c6-982d-d7f4d1f75d7c}" />
 	<object class="MixerBusFader" id="{aa9f5408-e0b4-4dc0-abc0-7f5b39ce829e}" />
+	<object class="FadeCurve" id="{a9f99d9f-3623-4ab3-a888-2fdd35b28c06}">
+		<relationship name="startPoint">
+			<destination>{5e4922f9-18be-4974-baf9-21dca3b8c446}</destination>
+		</relationship>
+		<relationship name="endPoint">
+			<destination>{d6324c2c-beeb-457c-a6cd-94813e4f0d2c}</destination>
+		</relationship>
+	</object>
 	<object class="MixerBusEffectChain" id="{8dfe2823-4807-46d7-bfef-cfd606e6bdbf}">
 		<relationship name="effects">
 			<destination>{cd1e25bd-aff0-480e-82af-486556bc6514}</destination>
@@ -131,10 +142,29 @@
 	</object>
 	<object class="MixerBusPanner" id="{0f6212cb-e21b-4d19-96c6-69c68beda248}" />
 	<object class="MixerBusFader" id="{f434d244-6574-4a11-b704-433320141995}" />
+	<object class="AutomationPoint" id="{5e4922f9-18be-4974-baf9-21dca3b8c446}">
+		<property name="position">
+			<value>0</value>
+		</property>
+		<property name="value">
+			<value>0</value>
+		</property>
+		<property name="curveShape">
+			<value>-0.2547189</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{d6324c2c-beeb-457c-a6cd-94813e4f0d2c}">
+		<property name="position">
+			<value>1</value>
+		</property>
+		<property name="value">
+			<value>1</value>
+		</property>
+	</object>
 	<object class="MixerBusFader" id="{cd1e25bd-aff0-480e-82af-486556bc6514}" />
 	<object class="SFXReverbEffect" id="{c1f32bfe-6e53-435e-b8cf-bb6a9ecee820}">
 		<property name="decayTime">
-			<value>2800</value>
+			<value>3100</value>
 		</property>
 		<property name="earlyDelay">
 			<value>7</value>

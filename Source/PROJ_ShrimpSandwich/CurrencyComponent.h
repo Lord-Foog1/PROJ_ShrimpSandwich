@@ -9,9 +9,9 @@
 UENUM(BlueprintType)
 enum class ECurrencyType : uint8
 {
-	Gold,		//per spelare -> PlayerState
-	Diamonds,	//delad -> GameState
-	Essence		//delad -> GameState
+	Gold,		//per spelare => PlayerState
+	SoulGems,	//delad => GameState
+	LightCrystals,	//delad => GameState
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCurrencyChanged, ECurrencyType, Type, int32, NewAmount);
@@ -49,20 +49,20 @@ private:
 	UPROPERTY(ReplicatedUsing=OnRep_Gold, VisibleAnywhere, Category="Currency")
 	int32 Gold = 0;
 
-	UPROPERTY(ReplicatedUsing=OnRep_Diamonds, VisibleAnywhere, Category="Currency")
-	int32 Diamonds = 0;
+	UPROPERTY(ReplicatedUsing=OnRep_SoulGems, VisibleAnywhere, Category="Currency")
+	int32 SoulGems = 0;
 
-	UPROPERTY(ReplicatedUsing=OnRep_Essence, VisibleAnywhere, Category="Currency")
-	int32 Essence = 0;
+	UPROPERTY(ReplicatedUsing=OnRep_LightCrystals, VisibleAnywhere, Category="Currency")
+	int32 LightCrystals = 0;
 
 	UFUNCTION()
 	void OnRep_Gold();
 
 	UFUNCTION()
-	void OnRep_Diamonds();
+	void OnRep_SoulGems();
 
 	UFUNCTION()
-	void OnRep_Essence();
+	void OnRep_LightCrystals();
 	
 	void SetAmount(ECurrencyType Type, int32 NewAmount);
 };

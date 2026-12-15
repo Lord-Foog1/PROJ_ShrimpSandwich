@@ -139,10 +139,10 @@
 	</object>
 	<object class="LoopRegion" id="{d6fe9e11-17ea-4483-add5-68305dd9db9e}">
 		<property name="position">
-			<value>0.10000000000000001</value>
+			<value>0.050000000000000003</value>
 		</property>
 		<property name="length">
-			<value>1.05</value>
+			<value>1.1500000000000001</value>
 		</property>
 		<relationship name="timeline">
 			<destination>{b518faa0-a7c6-4885-821a-88f638857a08}</destination>
@@ -208,10 +208,10 @@
 	<object class="MixerBusFader" id="{7822e6f1-0a52-4108-a2d2-7284f5e1dfb7}" />
 	<object class="FlangerEffect" id="{ae8cc584-7a36-4ee3-a005-5cd7511e6e58}">
 		<property name="rate">
-			<value>0.0649999976</value>
+			<value>0.159999996</value>
 		</property>
 		<property name="delay">
-			<value>0.129999995</value>
+			<value>0.144999996</value>
 		</property>
 	</object>
 	<object class="Automator" id="{8a128cfc-e5a6-4736-b941-fcc73b39dd96}">

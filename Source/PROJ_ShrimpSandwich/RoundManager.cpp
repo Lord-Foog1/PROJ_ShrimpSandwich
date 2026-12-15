@@ -6,7 +6,6 @@
 #include "EnemySpawner.h"
 #include "GameManager.h"
 #include "MyGameState.h"
-#include "TimerWidget.h"
 #include "WidgetDictionary.h"
 
 
@@ -15,29 +14,50 @@ URoundManager::URoundManager()
 	SetIsReplicatedByDefault(true);
 }
 
-void URoundManager::BeginRound(FRoundData InRoundData)
+void URoundManager::BeginRound_Implementation(const FRoundData& InRoundData)
 {
+	
+	if (!ArenaHUD)
+	{
+		ArenaHUD = CreateWidget<UArenaHUD>(GetWorld(), *Cast<UGameManager>(GetWorld()->GetGameInstance())->WidgetDictionaryDataAsset->WidgetDictionary.Find("ArenaHUD"));
+	}
+	ArenaHUD->AddToViewport();
 	RoundData = InRoundData;
 
 	HandleWinCondition();
 	AddModifiers();
+	
+	
 }
 
 void URoundManager::RoundWon()
 {
-	if (const FSurviveTimeLimit* TimeLimit = RoundData.WinCondition.GetPtr<FSurviveTimeLimit>())
+	if (GetOwner()->HasAuthority())
 	{
-		Multicast_RemoveWidget("Timer");
+		Multicast_EndRound(true);
+		Cast<AMyGameState>(GetOwner())->RunManager->Multicast_RoundCompleted(true);
 	}
-	Cast<AMyGameState>(GetOwner())->RunManager->StartSwitchLayout();
 
+}
+
+void URoundManager::RoundLost()
+{
+	if (GetOwner()->HasAuthority())
+	{
+		Multicast_EndRound(false);
+		Cast<AMyGameState>(GetOwner())->RunManager->Multicast_RoundCompleted(false);
+	}
 }
 
 void URoundManager::HandleWinCondition()
 {
-	if (const FSurviveTimeLimit* TimeLimit = RoundData.WinCondition.GetPtr<FSurviveTimeLimit>())
+	if (const FSurviveTimer* SurviveTimer = RoundData.WinCondition.GetPtr<FSurviveTimer>())
 	{
-		Multicast_AddTimerWidget(TimeLimit->SecondsToSurvive);
+		ArenaHUD->StartSurviveTimer(SurviveTimer->SecondsToSurvive);
+	}
+	else if (const FKillEnemies* KillEnemies = RoundData.WinCondition.GetPtr<FKillEnemies>())
+	{
+		ArenaHUD->StartKillEnemies(KillEnemies->Count);
 	}
 }
 
@@ -52,22 +72,15 @@ void URoundManager::AddModifiers()
 				Spawner->StartRound(*EnemySpawnSettings, GetWorld()->GetCurrentLevel());
 			}
 		}
+		if (const FTimeLimit* TimeLimit = Modifier.GetPtr<FTimeLimit>())
+		{
+			ArenaHUD->StartTimeLimit(TimeLimit->SecondsUntilFail);
+		}
 	}
 }
 
-void URoundManager::Multicast_RemoveWidget_Implementation(const FString& WidgetName)
+void URoundManager::Multicast_EndRound_Implementation(bool WonRound)
 {
-	(*ActiveWidgets.Find(WidgetName))->RemoveFromParent();
-	ActiveWidgets.Remove(WidgetName);
-}
-
-void URoundManager::Multicast_AddTimerWidget_Implementation(float SecondsToSurvive)
-{
-	UTimerWidget* TimerWidget = CreateWidget<UTimerWidget>(GetWorld(), *Cast<UGameManager>(GetWorld()->GetGameInstance())->WidgetDictionaryDataAsset->WidgetDictionary.Find("Timer"));
-	if (TimerWidget)
-	{
-		ActiveWidgets.Add("Timer", TimerWidget);
-		TimerWidget->AddToViewport();
-		TimerWidget->StartTimer(SecondsToSurvive);
-	}
+	ArenaHUD->PlayRoundEndAnim(WonRound);
+	ArenaHUD->ClearHUD();
 }

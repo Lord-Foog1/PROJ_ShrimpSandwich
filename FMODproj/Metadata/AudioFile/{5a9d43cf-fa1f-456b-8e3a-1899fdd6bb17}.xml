@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{5a9d43cf-fa1f-456b-8e3a-1899fdd6bb17}">
+		<property name="assetPath">
+			<value>Paper, Rip, Paper, Toilet, Tears, Medium SND69027.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>0.57434375000000004</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3815178179</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{bb8a36ad-3f62-401a-8ae1-e4cca715d86f}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{bb8a36ad-3f62-401a-8ae1-e4cca715d86f}">
+		<relationship name="assetMarkers">
+			<destination>{e2baebf1-5037-420c-805d-52f4bed3d1a3}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{e2baebf1-5037-420c-805d-52f4bed3d1a3}">
+		<property name="name" />
+	</object>
+</objects>

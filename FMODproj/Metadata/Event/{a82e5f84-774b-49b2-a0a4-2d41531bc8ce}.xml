@@ -199,7 +199,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{c3e9a9ad-00c2-4890-bffa-2d6eacae11c9}">
 		<property name="volume">
-			<value>-7.5</value>
+			<value>-12.5</value>
 		</property>
 		<property name="name">
 			<value>Step</value>
@@ -260,6 +260,9 @@
 		</property>
 	</object>
 	<object class="SingleSound" id="{f0babf14-fa3c-40ef-92d7-a49083ebb8fc}">
+		<property name="startOffset">
+			<value>14</value>
+		</property>
 		<relationship name="audioFile">
 			<destination>{3b626629-3019-4ae4-91a1-0e5adf9c695f}</destination>
 		</relationship>
@@ -273,6 +276,9 @@
 		</relationship>
 	</object>
 	<object class="SingleSound" id="{045ac1e1-2213-4aaa-a414-880fdfa1d7be}">
+		<property name="startOffset">
+			<value>6</value>
+		</property>
 		<relationship name="audioFile">
 			<destination>{3fa3957d-9cd3-42ca-9cbc-84120513c74f}</destination>
 		</relationship>
@@ -299,6 +305,9 @@
 		</relationship>
 	</object>
 	<object class="SingleSound" id="{c1588343-c8b8-440b-8de0-302ccb1fb990}">
+		<property name="startOffset">
+			<value>10.5</value>
+		</property>
 		<property name="volume">
 			<value>7.5</value>
 		</property>

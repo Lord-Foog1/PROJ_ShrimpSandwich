@@ -104,7 +104,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{53c45ab0-e1a1-4c53-b5b2-30867268cacb}">
 		<property name="volume">
-			<value>-5</value>
+			<value>-12</value>
 		</property>
 		<property name="name">
 			<value>G#</value>

@@ -114,7 +114,7 @@
 	</object>
 	<object class="EventMixerMaster" id="{ac19eaea-69be-4f57-8412-35c0d991ca17}">
 		<property name="volume">
-			<value>-19</value>
+			<value>-16.5</value>
 		</property>
 		<relationship name="modulators">
 			<destination>{294a69cb-a86d-49b1-8626-a7c29a12722c}</destination>
@@ -144,9 +144,6 @@
 		</relationship>
 	</object>
 	<object class="EventMixerGroup" id="{49f895bc-b688-4e08-9d4a-c96624e4dc65}">
-		<property name="volume">
-			<value>-2</value>
-		</property>
 		<property name="name">
 			<value>Bass</value>
 		</property>
@@ -191,6 +188,9 @@
 		</relationship>
 	</object>
 	<object class="EventMixerGroup" id="{01f457c4-4ee5-4c9f-9db3-1ef6ad9a1f02}">
+		<property name="volume">
+			<value>-2</value>
+		</property>
 		<property name="name">
 			<value>High end</value>
 		</property>

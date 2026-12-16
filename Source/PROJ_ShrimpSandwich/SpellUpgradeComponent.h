@@ -11,6 +11,7 @@ class ASpell;
 enum class EUpgradeTier : uint8;
 enum class ESpellBehaviourUpgrade : uint8;
 enum class EUpgradeModifierType : uint8;
+class UNiagaraSystem;
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class PROJ_SHRIMPSANDWICH_API USpellUpgradeComponent : public UActorComponent
@@ -125,6 +126,15 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Water, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
 	bool bWaterPuddle = false;
 	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	UNiagaraSystem* BigWater = nullptr;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	UNiagaraSystem* BiggerWater = nullptr;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	UNiagaraSystem* BiggestWater = nullptr;
+	
 #pragma endregion WATER_EXPLOSION
 	
 #pragma region SHIELD
@@ -203,13 +213,25 @@ public:
 #pragma region FIRE_EXPLOSION
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
-	bool bFireExplosion = true;
+	bool bFireExplosion = false;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
 	bool bHeatWave = false;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
 	float FireExplosionRadius = 48.f;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Fire, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
+	UNiagaraSystem* BigFire;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Fire, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
+	UNiagaraSystem* BiggerFire;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Fire, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
+	UNiagaraSystem* BiggestFire;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Fire, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
+	UNiagaraSystem* SelectedSystem = nullptr;
 	
 #pragma endregion FIRE_EXPLOSION
 	

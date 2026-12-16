@@ -9,6 +9,7 @@
 #include "MyCharacter.h"
 #include "Spell.generated.h"
 
+class UNiagaraSystem;
 class UProjectileMovementComponent;
 class UAoeEffectComponent;
 
@@ -39,6 +40,9 @@ public:
 	
 	UFUNCTION()
 	void OnRep_Knockback();
+	
+	UFUNCTION()
+	void OnRep_VFX();
 
 #pragma region GETTER_SETTER
 	
@@ -95,6 +99,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Spell")
 	void SetBlockAmount(float NewBlockAmount) { BlockAmount = NewBlockAmount; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Spell")
+	void SetExplosionParticles(UNiagaraSystem* NewSystem) { SpellImpactSystem = NewSystem; }
 
 #pragma endregion GETTER_SETTER	
 
@@ -148,6 +155,9 @@ public:
 	
 	UFUNCTION(NetMulticast, Unreliable)
 	void Multicast_SpawnImpactEffects(const FVector_NetQuantize& ImpactPoint, const FVector_NetQuantizeNormal& ImpactNormal);
+	
+	UFUNCTION()
+	bool IsShooter(const AActor* Actor) const;
 	
 private:
 	
@@ -211,7 +221,7 @@ private:
 	UPROPERTY()
 	FRotator Rotation = FRotator(0.0f, 0.0f, 0.0f);
 	
-#pragma endregion SPLIT	
+#pragma endregion SPLIT
 	
 #pragma region RICOCHET
 	
@@ -260,8 +270,8 @@ private:
 	UPROPERTY()
 	UNiagaraComponent* ParticleSystem;
 	
-	UPROPERTY(EditAnywhere, Category = "Spell|VFX", meta = (AllowPrivateAccess), BlueprintReadWrite)
-	class UNiagaraSystem* SpellImpactSystem;
+	UPROPERTY(EditAnywhere, Category = "Spell|VFX", meta = (AllowPrivateAccess), BlueprintReadWrite, ReplicatedUsing = OnRep_VFX)
+	UNiagaraSystem* SpellImpactSystem;
 	
 	UPROPERTY(EditAnywhere, Category = "Spell|VFX", meta = (AllowPrivateAccess), BlueprintReadWrite)
 	UNiagaraSystem* SpellDissipateSystem;

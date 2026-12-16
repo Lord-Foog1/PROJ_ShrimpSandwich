@@ -10,6 +10,7 @@
 #include "Net/UnrealNetwork.h"
 #include "CrystalShieldComponent.h"
 #include "MyCharacter.h"
+#include "MyGameState.h"
 #include "StatusEffectComponent.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -118,6 +119,8 @@ void ABaseEnemy::Die()
 	
 	bIsDead = true;
 	OnRep_IsDead(); 
+	
+	Cast<AMyGameState>(GetWorld()->GetGameState())->RoundManager->RegisterEnemyDeath();
 	
 	//Säg till alla som lyssnar att enemyn dog (spawner, bigslime)
 	OnEnemyDied.Broadcast(this);

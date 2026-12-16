@@ -10,7 +10,7 @@ class UWidgetDictionary;
 class UArenaConfigDataAsset;
 class UWidget;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnHUBLoaded);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnArenaLoaded);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnArenaLoaded, int, TotalRounds);
 
 UCLASS()
 class PROJ_SHRIMPSANDWICH_API UGameManager : public UAdvancedFriendsGameInstance
@@ -29,6 +29,11 @@ public:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	UWidgetDictionary* WidgetDictionaryDataAsset;
+	
+	//FLYTTA TILL EN DATA ASSET SEN?
+	//Spawn points som spawnern letar efter i leveln (BP_EnemySpawnPoint)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn")
+	TSubclassOf<AActor> SpawnPointClass;
 	
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
 	void PauseGame();

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{f012f7fe-1aa2-4415-af2b-c12378efb0c9}">
+		<property name="assetPath">
+			<value>Water, Splash, Throwing Thin Cut Splashes On Water, Sanken SND114415.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>192</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>1.5119270833333334</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3279903489</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{b5dcab1f-b671-41a3-82a5-36d6994e0a36}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{b5dcab1f-b671-41a3-82a5-36d6994e0a36}">
+		<relationship name="assetMarkers">
+			<destination>{f872080f-8dfd-41ad-8855-5831f4314fdb}</destination>
+			<destination>{16950ac0-6cb2-4870-9ca5-1cb825fe070c}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{f872080f-8dfd-41ad-8855-5831f4314fdb}">
+		<property name="positionSec">
+			<value>0.01175</value>
+		</property>
+		<property name="name" />
+	</object>
+	<object class="AssetMarker" id="{16950ac0-6cb2-4870-9ca5-1cb825fe070c}">
+		<property name="positionSec">
+			<value>0.46766666666666667</value>
+		</property>
+		<property name="name" />
+	</object>
+</objects>

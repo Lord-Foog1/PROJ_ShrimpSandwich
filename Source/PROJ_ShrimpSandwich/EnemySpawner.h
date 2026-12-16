@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "ArenaRoundConfigDataAsset.h"
-#include "RoundStructs.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "EnemySpawner.generated.h"
 
@@ -24,12 +23,15 @@ class PROJ_SHRIMPSANDWICH_API UEnemySpawner : public UGameInstanceSubsystem
 	GENERATED_BODY()
 
 public:
-	
 	UFUNCTION(BlueprintCallable, Category = "Enemy Spawn")
-	void StartRound(const FEnemySpawnSettings& InSettings, ULevel* InRoundLevel);
+	void StartRound(const FEnemySpawnSettings& InSettings);
 	
 	UFUNCTION(BlueprintCallable, Category = "Enemy Spawn")
 	void StopRound();
+	
+	//RM kallar denna: sluta spawna + döda alla som lever
+	UFUNCTION(BlueprintCallable, Category = "Enemy Spawn")
+	void EndRound(int RoundNumber, bool WonRound);
 
 	//+1 levande och lyssna på dead. Används av spawnern och av Big slimes små
 	UFUNCTION(BlueprintCallable, Category = "Enemy Spawn")
@@ -49,17 +51,20 @@ private:
 	void ConvertWeightsToCounts();
 	void EnsureCountsMatchTotal();
 	void SetupModifiers();
-	TSubclassOf<ABaseEnemy> ConstructEnemy(TArray<EEnemyModifier>& OutModifiers);
 	TSubclassOf<ABaseEnemy> PickEnemyClass();
 	bool RollForModifier(int32& Remaining, int32 EnemiesLeft);
-	bool IsAllowed(const FEnemyModifierSettings& Modifier, TSubclassOf<ABaseEnemy> EnemyClass) const;
+	TSubclassOf<ABaseEnemy> PickEnemyClassInfinite() const;
+	TSubclassOf<ABaseEnemy> ConstructEnemy(TArray<TSubclassOf<UActorComponent>>& OutModifiers);
 
 	//Spawning
 	void FindSpawnPoints();
 	void ScheduleNextSpawn();
 	void SpawnTick();
-	ABaseEnemy* SpawnEnemy(TSubclassOf<ABaseEnemy> EnemyClass, const TArray<EEnemyModifier>& InModifiers);
+	
+	ABaseEnemy* SpawnEnemy(TSubclassOf<ABaseEnemy> EnemyClass, const TArray<TSubclassOf<UActorComponent>>& InModifiers);
+	
 	void CheckAllCleared();
+	void KillAllEnemies();
 	bool IsServer() const;
 
 	UFUNCTION()
@@ -76,8 +81,9 @@ private:
 
 	UPROPERTY()
 	TArray<FEnemySpawnInfo> SpawnInfos;
-
-	TMap<EEnemyModifier, FModifierCounter> ModifierCounters;
+	
+	UPROPERTY()
+	TArray<TWeakObjectPtr<ABaseEnemy>> AliveEnemies;
 
 	FTimerHandle SpawnTimer;
 
@@ -87,4 +93,5 @@ private:
 
 	bool bRoundActive = false;
 	bool bCleared = false;
+	bool bRoundEnded = false;
 };

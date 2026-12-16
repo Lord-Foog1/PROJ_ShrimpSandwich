@@ -21,7 +21,6 @@ void URunManager::BeginPlay()
 	ArenaConfig = GameManager->ArenaConfig;
 	
 	SetLevelActorsRoot();
-	
 }
 
 void URunManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -36,15 +35,18 @@ void URunManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
-void URunManager::SetupRun()
+void URunManager::SetupRun(int InTotalRounds)
 {
 	AvailableLayouts = ArenaConfig->AllLayouts;
+	CompletedRounds = 0;
+	TotalRounds = InTotalRounds;
 	
 	//Fill map that keeps track of available rounds for each layout
 	for (const auto& Pair : ArenaConfig->AllLayouts)
 	{
 		RefillRoundsForLayout(Pair.Key);
 	}
+	
 	ChooseLayout();
 }
 
@@ -52,6 +54,7 @@ void URunManager::ChooseLayout()
 {
 	if (GetOwner()->HasAuthority())
 	{
+		LayoutRoundCounter = 0;
 		TSoftObjectPtr<UWorld> Layout = DecideNewLayout();
 		Multicast_LoadLayout(Layout);
 	}
@@ -198,14 +201,18 @@ void URunManager::MoveLayout()
 			for (const auto& Pair : StaticActorsInLayout)
 			{
 				// Resets their mobility how it should be
-				Pair.Key->GetRootComponent()->SetMobility(Pair.Value);
+				AActor* Actor = Pair.Key;
+				
+				if (IsValid(Actor))
+				{
+					if (USceneComponent* RootComp = Actor->GetRootComponent())
+					{
+						RootComp->SetMobility(Pair.Value);
+					}
+				}
 			}
 			
-			if (GetOwner()->HasAuthority())
-			{
-				FRoundData RoundData = DecideRound();
-				Cast<AMyGameState>(GetOwner())->RoundManager->BeginRound(RoundData);
-			}
+			StartRound();
 		}
 		
 		if (MoveAlpha <= 0 && GetOwner()->HasAuthority())
@@ -213,6 +220,14 @@ void URunManager::MoveLayout()
 			Multicast_DeloadLayout();
 			ChooseLayout();
 		}
+	}
+}
+void URunManager::StartRound()
+{
+	if (GetOwner()->HasAuthority())
+	{
+		FRoundData RoundData = DecideRound();
+		Cast<AMyGameState>(GetOwner())->RoundManager->BeginRound(RoundData);
 	}
 }
 
@@ -241,10 +256,12 @@ FRoundData URunManager::DecideRound()
 		{
 			FRoundData SelectedRound = (*Rounds)[i];
 			Rounds->RemoveAt(i);
+			
 			if (Rounds->IsEmpty())
 			{
 				RefillRoundsForLayout(CurrentLayout);
 			}
+			
 			return SelectedRound;
 		}
 		
@@ -288,18 +305,53 @@ void URunManager::SetLevelActorsRoot()
 
 void URunManager::RefillRoundsForLayout(const TSoftObjectPtr<UWorld>& Layout)
 {
-	if (const FLayoutData* LayoutData = ArenaConfig->AllLayouts.Find(Layout))
+		AvailableRoundsForLayouts.Add(Layout, GetAllRoundDataForLayout(Layout));
+}
+
+TArray<FRoundData> URunManager::GetAllRoundDataForLayout(const TSoftObjectPtr<UWorld>& Layout) const
+{
+	const FLayoutData* LayoutData = ArenaConfig->AllLayouts.Find(Layout);
+	
+	TArray<FRoundData> AllRoundData = LayoutData->LocalRounds;
+
+	for (UArenaRoundConfigDataAsset* RoundDataAsset : LayoutData->PreExistingRounds)
 	{
-		TArray<FRoundData> AllRoundData = LayoutData->LocalRounds;
-
-		for (UArenaRoundConfigDataAsset* RoundDataAsset : LayoutData->PreExistingRounds)
+		if (RoundDataAsset)
 		{
-			if (RoundDataAsset)
-			{
-				AllRoundData.Add(RoundDataAsset->RoundData);
-			}
+			AllRoundData.Add(RoundDataAsset->RoundData);
 		}
+	}
 
-		AvailableRoundsForLayouts.Add(Layout, AllRoundData);
+	return AllRoundData;
+}
+
+void URunManager::Multicast_RoundCompleted_Implementation(bool WonRound)
+{
+	OnRoundCompleted.Broadcast(CompletedRounds, WonRound);
+	
+	CompletedRounds++;
+	LayoutRoundCounter++;
+	
+	if (!GetOwner()->HasAuthority())
+		return;
+	
+	if (CompletedRounds >= TotalRounds)
+	{
+		OnRunCompleted.Broadcast();
+	}
+	else if (LayoutRoundCounter >= ArenaConfig->MaxRoundsPerLayout || LayoutRoundCounter >= GetAllRoundDataForLayout(CurrentLayout).Num())
+	{
+		OnLayoutCompleted.Broadcast();
+	}
+	else
+	{
+		FTimerHandle StartNextRoundHandle;
+		
+		GetWorld()->GetTimerManager().SetTimer(
+			StartNextRoundHandle,
+			this,
+			&URunManager::StartRound,
+			ArenaConfig->PauseBetweenRounds,
+			false);
 	}
 }

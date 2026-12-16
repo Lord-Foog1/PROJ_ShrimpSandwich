@@ -13,7 +13,7 @@ class AMyCharacter;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyDied, ABaseEnemy*, DeadEnemy);
 
-UCLASS()
+UCLASS(Abstract)
 class PROJ_SHRIMPSANDWICH_API ABaseEnemy : public ACharacter
 {
 	GENERATED_BODY()

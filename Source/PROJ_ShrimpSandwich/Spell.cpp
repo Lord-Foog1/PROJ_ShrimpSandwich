@@ -82,6 +82,24 @@ void ASpell::BeginPlay()
 	{
 		Collider->SetNotifyRigidBodyCollision(true);
 		Collider->IgnoreActorWhenMoving(GetInstigator(), true);
+		
+		Collider->SetNotifyRigidBodyCollision(true);
+
+		Collider->SetNotifyRigidBodyCollision(true);
+
+		TArray<AActor*> IgnoredActors;
+		if (IsValid(GetOwner())) { IgnoredActors.AddUnique(GetOwner()); }
+		if (IsValid(GetInstigator())) { IgnoredActors.AddUnique(GetInstigator()); }
+
+		for (AActor* Ignored : IgnoredActors)
+		{
+			Collider->IgnoreActorWhenMoving(Ignored, true);
+
+			if (UPrimitiveComponent* IgnoredPrim = Cast<UPrimitiveComponent>(Ignored->GetRootComponent()))
+			{
+				IgnoredPrim->IgnoreActorWhenMoving(this, true);
+			}
+		}
 
 		Collider->OnComponentHit.AddDynamic(this, &ASpell::OnHit);
 
@@ -241,6 +259,8 @@ void ASpell::OnRep_Ricochet() {}
 
 void ASpell::OnRep_Knockback() {}
 
+void ASpell::OnRep_VFX() {}
+
 void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -255,12 +275,13 @@ void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLife
 	DOREPLIFETIME(ASpell, RicochetCollisionDistance);
 	DOREPLIFETIME(ASpell, RicochetSpellSpeed);
 	DOREPLIFETIME(ASpell, BlockAmount);
+	DOREPLIFETIME(ASpell, SpellImpactSystem);
 }
 
 void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (!IsValid(OtherActor) || GetOwner() == OtherActor || OtherActor == GetInstigator())
+	if (!IsValid(OtherActor) || IsShooter(OtherActor))
 	{
 		return;
 	}
@@ -287,7 +308,7 @@ void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherAc
 
 void ASpell::OnPierce(AActor* PiercedActor, FHitResult HitInfo)
 {
-	if (!IsValid(PiercedActor) || GetOwner() == PiercedActor)
+	if (!IsValid(PiercedActor) || IsShooter(PiercedActor))
 	{
 		return;
 	}
@@ -349,6 +370,8 @@ void ASpell::OnPierce(AActor* PiercedActor, FHitResult HitInfo)
 void ASpell::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
                    FVector NormalImpulse, const FHitResult& Hit)
 {
+	if (IsShooter(OtherActor)) return;
+	
 	if (IsValid(OtherActor) && OtherActor->IsA<ABaseEnemy>())
 	{
 		if (const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner()))
@@ -380,7 +403,7 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	*HitInfo.BoneName.ToString());
 	
 	// Checks that it didn't hit the owner
-	if (GetOwner() == HitActor || !GetOwner()->HasAuthority())
+	if (IsShooter(HitActor) || !IsValid(GetOwner()) || !GetOwner()->HasAuthority())
 	{
 		return;
 	}
@@ -567,6 +590,7 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 	
 	if (!bSpellCanBounce)
 	{
+		OnExpired();
 		if (ParticleSystem) { ParticleSystem->Deactivate(); }
 		if (Collider)
 		{
@@ -716,6 +740,8 @@ void ASpell::ConsumeSpell(AActor* HitActor, const FHitResult& HitInfo, bool bSpa
 		*GetNameSafe(Puddle),
 		*HitInfo.ImpactPoint.ToString());
 	}
+	
+	OnExpired();
 	
 	if (IsValid(ParticleSystem) && ParticleSystem->IsActive())
 	{
@@ -934,6 +960,15 @@ AActor* ASpell::FindClosestRicochetTarget(AActor* HitActor)
 	}
 	
 	return nullptr;
+}
+
+bool ASpell::IsShooter(const AActor* Actor) const
+{
+	if (!IsValid(Actor))
+	{
+		return false;
+	}
+	return Actor == GetOwner() || Actor == GetInstigator();
 }
 
 void ASpell::SetActorSplitFrom(AActor* NewActorSplitFrom)

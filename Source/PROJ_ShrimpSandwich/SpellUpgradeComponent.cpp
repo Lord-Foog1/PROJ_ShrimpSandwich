@@ -63,6 +63,9 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, bGreaterWaterExplosion);
 	DOREPLIFETIME(USpellUpgradeComponent, bWaterPuddle);
 	DOREPLIFETIME(USpellUpgradeComponent, WaterExplosionRadius);
+	DOREPLIFETIME(USpellUpgradeComponent, BigWater);
+	DOREPLIFETIME(USpellUpgradeComponent, BiggerWater);
+	DOREPLIFETIME(USpellUpgradeComponent, BiggestWater);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bGivesPlayersShield);
 	DOREPLIFETIME(USpellUpgradeComponent, ShieldHealth);
@@ -71,6 +74,10 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	DOREPLIFETIME(USpellUpgradeComponent, FireExplosionRadius);
 	DOREPLIFETIME(USpellUpgradeComponent, bHeatWave);
 	DOREPLIFETIME(USpellUpgradeComponent, bCanCombust);
+	DOREPLIFETIME(USpellUpgradeComponent, BigFire);
+	DOREPLIFETIME(USpellUpgradeComponent, BiggerFire);
+	DOREPLIFETIME(USpellUpgradeComponent, BiggestFire);
+	DOREPLIFETIME(USpellUpgradeComponent, SelectedSystem);
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bGreaterStopping);
 	DOREPLIFETIME(USpellUpgradeComponent, StoppingTime);
@@ -146,6 +153,18 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 				TargetActivator = &bGreaterWaterExplosion;
 			}
 			WaterExplosionRadius += 16.f;
+			if (SelectedSystem == nullptr)
+			{
+				SelectedSystem = BigWater;
+			}
+			else if (SelectedSystem == BigWater)
+			{
+				SelectedSystem = BiggerWater;
+			}
+			else if (SelectedSystem == BiggerWater)
+			{
+				SelectedSystem = BiggestWater;
+			}
 			break;
 		case ESpellBehaviourUpgrade::Shield:
 			if (!bGivesPlayersShield)
@@ -160,6 +179,18 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 				TargetActivator = &bFireExplosion;
 			}
 			FireExplosionRadius += 16.f;
+			if (SelectedSystem == nullptr)
+			{
+				SelectedSystem = BigFire;
+			}
+			else if (SelectedSystem == BigFire)
+			{
+				SelectedSystem = BiggerFire;
+			}
+			else if (SelectedSystem == BiggerFire)
+			{
+				SelectedSystem = BiggestFire;
+			}
 			break;
 		case ESpellBehaviourUpgrade::Burn:
 			if (!bGreaterBurn)
@@ -307,6 +338,7 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 		if (bGreaterWaterExplosion)
 		{
 			Spell->GetAOE()->SetExplosionRadius(WaterExplosionRadius);
+			Spell->SetExplosionParticles(SelectedSystem);
 		}
 		
 		if (bGivesPlayersShield)
@@ -317,6 +349,7 @@ void USpellUpgradeComponent::ApplyStatChange(ASpell* Spell)
 		if (bFireExplosion)
 		{
 			Spell->GetAOE()->SetExplosionRadius(FireExplosionRadius);
+			Spell->SetExplosionParticles(SelectedSystem);
 		}
 	}
 

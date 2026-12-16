@@ -30,6 +30,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	UWidgetDictionary* WidgetDictionaryDataAsset;
 	
+	//FLYTTA TILL EN DATA ASSET SEN?
+	//Spawn points som spawnern letar efter i leveln (BP_EnemySpawnPoint)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn")
+	TSubclassOf<AActor> SpawnPointClass;
+	
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
 	void PauseGame();
 };

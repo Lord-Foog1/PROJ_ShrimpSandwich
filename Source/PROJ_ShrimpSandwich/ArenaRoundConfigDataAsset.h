@@ -77,7 +77,7 @@ struct FRoundModifierBase
 	GENERATED_BODY()
 };
 
-USTRUCT(BlueprintType)
+USTRUCT(BlueprintType, meta = (DisplayName = "Enemy Spawner"))
 struct FEnemySpawnSettings : public FRoundModifierBase
 {
 	GENERATED_BODY()
@@ -99,20 +99,17 @@ struct FEnemySpawnSettings : public FRoundModifierBase
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn", meta = (ClampMin = "0.0"))
 	float MaxSpawnInterval = 4.f;
 
-	//Spawn points som spawnern letar efter i leveln (BP_EnemySpawnPoint)
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn")
-	TSubclassOf<AActor> SpawnPointClass;
-
 	//Fiender i rundan och deras weight
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemies")
 	TMap<TSubclassOf<ABaseEnemy>, FEnemySpawnEntry> Enemies;
 };
+
 USTRUCT(BlueprintType)
 struct FTimeLimit : public FRoundModifierBase
 {
 	GENERATED_BODY()
 	
-	UPROPERTY(BlueprintReadOnly, EditAnywhere)
+	UPROPERTY(BlueprintReadOnly, EditAnywhere, meta = (ClampMin = "0.0"))
 	float SecondsUntilFail = 60.f;
 };
 
@@ -127,7 +124,7 @@ struct FSurviveTimer : public FWinConditionBase
 {
 	GENERATED_BODY()
 	
-	UPROPERTY(BlueprintReadOnly, EditAnywhere)
+	UPROPERTY(BlueprintReadOnly, EditAnywhere, meta = (ClampMin = "0.0"))
 	float SecondsToSurvive = 60.f;
 };
 
@@ -136,8 +133,8 @@ struct FKillEnemies : public FWinConditionBase
 {
 	GENERATED_BODY()
 	
-	UPROPERTY(BlueprintReadOnly, EditAnywhere)
-	int Count;
+	UPROPERTY(BlueprintReadOnly, EditAnywhere , meta = (ClampMin = "0"))
+	int Count = 10;
 };
 
 

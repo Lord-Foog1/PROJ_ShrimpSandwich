@@ -16,18 +16,16 @@ URoundManager::URoundManager()
 
 void URoundManager::BeginRound_Implementation(const FRoundData& InRoundData)
 {
-	
 	if (!ArenaHUD)
 	{
 		ArenaHUD = CreateWidget<UArenaHUD>(GetWorld(), *Cast<UGameManager>(GetWorld()->GetGameInstance())->WidgetDictionaryDataAsset->WidgetDictionary.Find("ArenaHUD"));
 	}
+	
 	ArenaHUD->AddToViewport();
 	RoundData = InRoundData;
 
 	HandleWinCondition();
 	AddModifiers();
-	
-	
 }
 
 void URoundManager::RoundWon()
@@ -37,7 +35,6 @@ void URoundManager::RoundWon()
 		Multicast_EndRound(true);
 		Cast<AMyGameState>(GetOwner())->RunManager->Multicast_RoundCompleted(true);
 	}
-
 }
 
 void URoundManager::RoundLost()
@@ -47,6 +44,11 @@ void URoundManager::RoundLost()
 		Multicast_EndRound(false);
 		Cast<AMyGameState>(GetOwner())->RunManager->Multicast_RoundCompleted(false);
 	}
+}
+
+void URoundManager::RegisterEnemyDeath_Implementation()
+{
+	EnemyDiedInRound.Broadcast();
 }
 
 void URoundManager::HandleWinCondition()
@@ -69,9 +71,10 @@ void URoundManager::AddModifiers()
 		{
 			if (UEnemySpawner* Spawner = GetWorld()->GetGameInstance()->GetSubsystem<UEnemySpawner>())
 			{
-				Spawner->StartRound(*EnemySpawnSettings, GetWorld()->GetCurrentLevel());
+				Spawner->StartRound(*EnemySpawnSettings);
 			}
 		}
+		
 		if (const FTimeLimit* TimeLimit = Modifier.GetPtr<FTimeLimit>())
 		{
 			ArenaHUD->StartTimeLimit(TimeLimit->SecondsUntilFail);

@@ -230,6 +230,9 @@
 		<property name="length">
 			<value>69.189206349206344</value>
 		</property>
+		<relationship name="fadeInCurve">
+			<destination>{d44acdbd-ce6a-4dcf-99f1-e72f4b224890}</destination>
+		</relationship>
 		<relationship name="fadeOutCurve">
 			<destination>{93df3882-3ca5-4217-8730-482912ee31f9}</destination>
 		</relationship>
@@ -285,9 +288,6 @@
 		</property>
 		<relationship name="fadeInCurve">
 			<destination>{89698a3c-f048-415d-b13e-43e49bdd228e}</destination>
-		</relationship>
-		<relationship name="fadeOutCurve">
-			<destination>{a1c216f6-57eb-4e36-9f24-7cdbff523e2f}</destination>
 		</relationship>
 		<relationship name="audioFile">
 			<destination>{256fd0d1-853d-4a61-8a42-0a8705dd2a3d}</destination>
@@ -345,7 +345,6 @@
 		<property name="length">
 			<value>69.189206349206344</value>
 		</property>
-		<property name="name" />
 		<relationship name="audioFile">
 			<destination>{18fa50d1-d20e-4a42-aadb-923ccfb0a655}</destination>
 		</relationship>
@@ -369,10 +368,10 @@
 	</object>
 	<object class="LoopRegion" id="{52d6841d-f16c-4914-bf3c-e3883a05a237}">
 		<property name="position">
-			<value>0</value>
+			<value>17.260000000000002</value>
 		</property>
 		<property name="length">
-			<value>69.189206349206344</value>
+			<value>51.929206349206325</value>
 		</property>
 		<relationship name="timeline">
 			<destination>{5fcafeed-31ba-4daa-ad40-dd0e367cea23}</destination>
@@ -416,6 +415,14 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{3d2b27e2-ba82-4689-84b1-b63e6435cb9c}" />
+	<object class="FadeCurve" id="{d44acdbd-ce6a-4dcf-99f1-e72f4b224890}">
+		<relationship name="startPoint">
+			<destination>{e9418a92-4e7e-4010-8818-6f4af2429ec8}</destination>
+		</relationship>
+		<relationship name="endPoint">
+			<destination>{fd7dc4c3-c288-40b3-b4f0-a504552dd5cd}</destination>
+		</relationship>
+	</object>
 	<object class="FadeCurve" id="{93df3882-3ca5-4217-8730-482912ee31f9}">
 		<relationship name="startPoint">
 			<destination>{e8a6e122-2cba-4d00-bc0f-9f68facab1d2}</destination>
@@ -443,14 +450,6 @@
 		</relationship>
 		<relationship name="endPoint">
 			<destination>{8e6dea50-3cfc-424b-bc36-03c17b58f41f}</destination>
-		</relationship>
-	</object>
-	<object class="FadeCurve" id="{a1c216f6-57eb-4e36-9f24-7cdbff523e2f}">
-		<relationship name="startPoint">
-			<destination>{fe450e3e-3622-4667-b5d1-06032ad3c9c9}</destination>
-		</relationship>
-		<relationship name="endPoint">
-			<destination>{3334e698-9a1b-404e-acde-5178f80b295b}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusEffectChain" id="{826654f2-444b-4dd9-b35e-ca980e7ce8f1}">
@@ -528,6 +527,25 @@
 		</property>
 	</object>
 	<object class="MixerBusFader" id="{aeb4c50a-5f1a-4bcd-8627-013d21cc1f74}" />
+	<object class="AutomationPoint" id="{e9418a92-4e7e-4010-8818-6f4af2429ec8}">
+		<property name="position">
+			<value>0</value>
+		</property>
+		<property name="value">
+			<value>0</value>
+		</property>
+		<property name="curveShape">
+			<value>-0.171222582</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{fd7dc4c3-c288-40b3-b4f0-a504552dd5cd}">
+		<property name="position">
+			<value>20</value>
+		</property>
+		<property name="value">
+			<value>1</value>
+		</property>
+	</object>
 	<object class="AutomationPoint" id="{e8a6e122-2cba-4d00-bc0f-9f68facab1d2}">
 		<property name="position">
 			<value>50</value>
@@ -579,25 +597,6 @@
 			<value>1</value>
 		</property>
 	</object>
-	<object class="AutomationPoint" id="{fe450e3e-3622-4667-b5d1-06032ad3c9c9}">
-		<property name="position">
-			<value>56</value>
-		</property>
-		<property name="value">
-			<value>1</value>
-		</property>
-		<property name="curveShape">
-			<value>0.25471893</value>
-		</property>
-	</object>
-	<object class="AutomationPoint" id="{3334e698-9a1b-404e-acde-5178f80b295b}">
-		<property name="position">
-			<value>69.189206349206344</value>
-		</property>
-		<property name="value">
-			<value>0</value>
-		</property>
-	</object>
 	<object class="MixerBusFader" id="{ae4805d5-dc00-46f4-82ed-d1f64c4c99f2}" />
 	<object class="AutomationPoint" id="{d3cd22b1-8935-48c6-9aaa-7c949ce75d1b}">
 		<property name="position">
@@ -607,7 +606,7 @@
 			<value>0</value>
 		</property>
 		<property name="curveShape">
-			<value>0.276163399</value>
+			<value>0.223590434</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{85148945-caf8-4008-8786-e0f3fb096115}">

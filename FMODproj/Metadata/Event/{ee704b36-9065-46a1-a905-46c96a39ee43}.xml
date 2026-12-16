@@ -237,7 +237,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{4956b218-dcf2-40da-bf28-889831b7e613}">
 		<property name="volume">
-			<value>-4</value>
+			<value>-7</value>
 		</property>
 		<property name="name">
 			<value>Step</value>
@@ -265,7 +265,7 @@
 	<object class="MixerBusPanner" id="{eac32875-798b-4d8a-a9f1-995004c782a9}" />
 	<object class="MultiSound" id="{5e640a36-5482-47cc-9920-2bf991396c4f}">
 		<property name="volume">
-			<value>-23</value>
+			<value>-22</value>
 		</property>
 		<property name="pitch">
 			<value>0.699999988</value>

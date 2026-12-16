@@ -2,6 +2,8 @@
 
 #include "EnemySpawner.h"
 #include "BaseEnemy.h"
+#include "GameManager.h"
+#include "MyGameState.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "Engine/World.h"
@@ -13,18 +15,23 @@ bool UEnemySpawner::IsServer() const
 	return World && World->GetNetMode() != NM_Client;
 }
 
+
 //Start: spara settings och hitta spawn points också att göra om weights till antal, räkna modifiers. 
-void UEnemySpawner::StartRound(const FEnemySpawnSettings& InSettings, ULevel* InRoundLevel)
+void UEnemySpawner::StartRound(const FEnemySpawnSettings& InSettings)
 {
 	if (!IsServer())
 	{
 		return;
 	}
 	
+	if (!Cast<AMyGameState>(GetWorld()->GetGameState())->RunManager->OnRoundCompleted.IsBound())
+	{
+		Cast<AMyGameState>(GetWorld()->GetGameState())->RunManager->OnRoundCompleted.AddDynamic(this, &UEnemySpawner::EndRound);
+	}
+	
 	StopRound();
 	
 	Settings = InSettings;
-	RoundLevel = InRoundLevel;
 	SpawnedCount = 0;
 	AliveCount = 0;
 	bCleared = false;
@@ -119,7 +126,7 @@ void UEnemySpawner::ConvertWeightsToCounts()
 }
 
 //RM säger att rundan är slut = sluta spawna + döda alla som lever. 
-void UEnemySpawner::EndRound()
+void UEnemySpawner::EndRound(int RoundNumber, bool WonRound)
 {
 	if (!IsServer())
 	{
@@ -390,21 +397,20 @@ void UEnemySpawner::FindSpawnPoints()
 {
 	SpawnPoints.Reset();
 	
-	if (!Settings.SpawnPointClass)
+	TSubclassOf<AActor> SpawnPointClass = Cast<UGameManager>(GetGameInstance())->SpawnPointClass;
+	
+	if (!SpawnPointClass)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("EnemySpawner: SpawnPointClass saknas i Settings"));
+		UE_LOG(LogTemp, Warning, TEXT("EnemySpawner: SpawnPointClass saknas i Game manager"));
 		return;
 	}
 	
 	TArray<AActor*> Found;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), Settings.SpawnPointClass, Found);
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), SpawnPointClass, Found);
 	
 	for (AActor* Point : Found)
 	{
-		if (Point && (!RoundLevel || Point->GetLevel() == RoundLevel))
-		{
-			SpawnPoints.Add(Point);
-		}
+		SpawnPoints.Add(Point);
 	}
 }
 
@@ -467,7 +473,7 @@ ABaseEnemy* UEnemySpawner::SpawnEnemy(TSubclassOf<ABaseEnemy> EnemyClass, const 
 	const FTransform SpawnTransform(Point->GetActorRotation(), Point->GetActorLocation());
 	
 	ABaseEnemy* Enemy = World->SpawnActorDeferred<ABaseEnemy>(EnemyClass, SpawnTransform, Point, nullptr,
-		ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (!Enemy)
 	{
 		return nullptr;

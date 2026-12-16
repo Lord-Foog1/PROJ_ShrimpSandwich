@@ -13,8 +13,8 @@ UCLASS()
 class PROJ_SHRIMPSANDWICH_API UArenaHUD : public UUserWidget
 {
 	GENERATED_BODY()
-public:
 	
+public:
 	UFUNCTION(BlueprintImplementableEvent)
 	void ClearHUD();
 	
@@ -29,5 +29,4 @@ public:
 	
 	UFUNCTION(BlueprintImplementableEvent)
 	void PlayRoundEndAnim(bool WonRound);
-	
 };

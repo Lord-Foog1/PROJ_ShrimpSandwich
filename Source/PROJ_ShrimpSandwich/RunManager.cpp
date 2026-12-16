@@ -21,7 +21,6 @@ void URunManager::BeginPlay()
 	ArenaConfig = GameManager->ArenaConfig;
 	
 	SetLevelActorsRoot();
-	
 }
 
 void URunManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -46,6 +45,7 @@ void URunManager::SetupRun()
 	{
 		RefillRoundsForLayout(Pair.Key);
 	}
+	
 	ChooseLayout();
 }
 
@@ -201,6 +201,7 @@ void URunManager::MoveLayout()
 			{
 				// Resets their mobility how it should be
 				AActor* Actor = Pair.Key;
+				
 				if (IsValid(Actor))
 				{
 					if (USceneComponent* RootComp = Actor->GetRootComponent())
@@ -209,6 +210,7 @@ void URunManager::MoveLayout()
 					}
 				}
 			}
+			
 			StartRound();
 		}
 		
@@ -253,10 +255,12 @@ FRoundData URunManager::DecideRound()
 		{
 			FRoundData SelectedRound = (*Rounds)[i];
 			Rounds->RemoveAt(i);
+			
 			if (Rounds->IsEmpty())
 			{
 				RefillRoundsForLayout(CurrentLayout);
 			}
+			
 			return SelectedRound;
 		}
 		
@@ -265,8 +269,6 @@ FRoundData URunManager::DecideRound()
 	
 	return Rounds->Last();
 }
-
-
 
 void URunManager::StartSwitchLayout_Implementation()
 {
@@ -329,22 +331,22 @@ void URunManager::Multicast_RoundCompleted_Implementation(bool WonRound)
 	TotalRounds++;
 	RoundCounter++;
 	
-	
 	if (!GetOwner()->HasAuthority())
 		return;
 	
 	if (RoundCounter >= ArenaConfig->MaxRoundsPerLayout || RoundCounter >= GetAllRoundDataForLayout(CurrentLayout).Num())
 	{
 		OnLayoutCompleted.Broadcast();
-	}else
+	}
+	else
 	{
 		FTimerHandle StartNextRoundHandle;
+		
 		GetWorld()->GetTimerManager().SetTimer(
-		StartNextRoundHandle,
-		this,
-		&URunManager::StartRound,
-		ArenaConfig->PauseBetweenRounds,
-		false);
+			StartNextRoundHandle,
+			this,
+			&URunManager::StartRound,
+			ArenaConfig->PauseBetweenRounds,
+			false);
 	}
-	
 }

@@ -25,8 +25,6 @@ public:
 	
 	virtual void BeginPlay() override;
 	
-	
-	
 	UFUNCTION(BlueprintCallable, NetMulticast, Reliable)
 	void StartSwitchLayout();
 	
@@ -38,13 +36,15 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_RoundCompleted(bool WonRound);
 	
-
 	UPROPERTY(BLueprintAssignable)
 	FOnRoundCompleted OnRoundCompleted;
 	
 	UPROPERTY(BLueprintAssignable)
 	FOnLayoutCompleted OnLayoutCompleted;
 
+	UPROPERTY()
+	TSoftObjectPtr<UWorld> CurrentLayout;
+	
 private:
 	TMap<TSoftObjectPtr<UWorld>, FLayoutData> AvailableLayouts;
 	
@@ -52,9 +52,6 @@ private:
 	
 	UPROPERTY()
 	ULevelStreamingDynamic* CurrentStreamingLevel = nullptr;
-	
-	UPROPERTY()
-	TSoftObjectPtr<UWorld> CurrentLayout;
 	
 	void SetLevelActorsRoot();
 	
@@ -102,7 +99,4 @@ private:
 	void RefillRoundsForLayout(const TSoftObjectPtr<UWorld>& Layout);
 	
 	TArray<FRoundData> GetAllRoundDataForLayout(const TSoftObjectPtr<UWorld>& Layout) const;
-	
-
-	
 };

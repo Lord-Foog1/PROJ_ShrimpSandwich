@@ -8,6 +8,8 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "RoundManager.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FEnemyDiedInRound);
+
 /**
  *  
  */
@@ -28,6 +30,12 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void RoundLost();
 	
+	UFUNCTION(NetMulticast, Reliable)
+	void RegisterEnemyDeath();
+	
+	UPROPERTY(BlueprintAssignable)
+	FEnemyDiedInRound EnemyDiedInRound;
+	
 private:
 	void HandleWinCondition();
 	
@@ -40,5 +48,4 @@ private:
 	
 	UPROPERTY()
 	UArenaHUD* ArenaHUD;
-	
 };

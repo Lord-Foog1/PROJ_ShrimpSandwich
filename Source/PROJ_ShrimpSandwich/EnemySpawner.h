@@ -23,16 +23,15 @@ class PROJ_SHRIMPSANDWICH_API UEnemySpawner : public UGameInstanceSubsystem
 	GENERATED_BODY()
 
 public:
-	
 	UFUNCTION(BlueprintCallable, Category = "Enemy Spawn")
-	void StartRound(const FEnemySpawnSettings& InSettings, ULevel* InRoundLevel);
+	void StartRound(const FEnemySpawnSettings& InSettings);
 	
 	UFUNCTION(BlueprintCallable, Category = "Enemy Spawn")
 	void StopRound();
 	
 	//RM kallar denna: sluta spawna + döda alla som lever
 	UFUNCTION(BlueprintCallable, Category = "Enemy Spawn")
-	void EndRound();
+	void EndRound(int RoundNumber, bool WonRound);
 
 	//+1 levande och lyssna på dead. Används av spawnern och av Big slimes små
 	UFUNCTION(BlueprintCallable, Category = "Enemy Spawn")

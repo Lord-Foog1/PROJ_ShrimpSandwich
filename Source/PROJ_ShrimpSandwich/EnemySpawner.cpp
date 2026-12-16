@@ -132,7 +132,7 @@ void UEnemySpawner::EndRound(int RoundNumber, bool WonRound)
 	{
 		return;
 	}
-	UE_LOG(LogTemp, Warning, TEXT("EnemySpawner: EndRound, runda %d, vann: %d"), RoundNumber, WonRound);
+	
 	StopRound();
 	bRoundEnded = true;
 	bCleared = true;
@@ -450,12 +450,6 @@ void UEnemySpawner::SpawnTick()
 		}
 	}
 	
-	//rundan stoppades under spawnen (t.ex spawn points försvann)
-	if (!bRoundActive)
-	{
-		return;
-	}
-	
 	if (bInfinite || SpawnedCount < TotalToSpawn)
 	{
 		ScheduleNextSpawn();
@@ -472,19 +466,6 @@ ABaseEnemy* UEnemySpawner::SpawnEnemy(TSubclassOf<ABaseEnemy> EnemyClass, const 
 	UWorld* World = GetWorld();
 	if (!World || SpawnPoints.Num() == 0)
 	{
-		return nullptr;
-	}
-	
-	//spawn points kan försvinna (layouten laddas ur) -> rensa bort döda
-	SpawnPoints.RemoveAll([](const AActor* SpawnPoint)
-	{
-		return !IsValid(SpawnPoint);
-	});
-	
-	if (SpawnPoints.Num() == 0)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("EnemySpawner: spawn points försvann, stoppar rundan"));
-		StopRound();
 		return nullptr;
 	}
 	

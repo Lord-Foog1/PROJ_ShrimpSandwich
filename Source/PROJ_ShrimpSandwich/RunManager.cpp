@@ -35,10 +35,11 @@ void URunManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
-void URunManager::SetupRun()
+void URunManager::SetupRun(int InTotalRounds)
 {
 	AvailableLayouts = ArenaConfig->AllLayouts;
-	TotalRounds = 0;
+	CompletedRounds = 0;
+	TotalRounds = InTotalRounds;
 	
 	//Fill map that keeps track of available rounds for each layout
 	for (const auto& Pair : ArenaConfig->AllLayouts)
@@ -53,7 +54,7 @@ void URunManager::ChooseLayout()
 {
 	if (GetOwner()->HasAuthority())
 	{
-		RoundCounter = 0;
+		LayoutRoundCounter = 0;
 		TSoftObjectPtr<UWorld> Layout = DecideNewLayout();
 		Multicast_LoadLayout(Layout);
 	}
@@ -326,15 +327,19 @@ TArray<FRoundData> URunManager::GetAllRoundDataForLayout(const TSoftObjectPtr<UW
 
 void URunManager::Multicast_RoundCompleted_Implementation(bool WonRound)
 {
-	OnRoundCompleted.Broadcast(TotalRounds, WonRound);
+	OnRoundCompleted.Broadcast(CompletedRounds, WonRound);
 	
-	TotalRounds++;
-	RoundCounter++;
+	CompletedRounds++;
+	LayoutRoundCounter++;
 	
 	if (!GetOwner()->HasAuthority())
 		return;
 	
-	if (RoundCounter >= ArenaConfig->MaxRoundsPerLayout || RoundCounter >= GetAllRoundDataForLayout(CurrentLayout).Num())
+	if (CompletedRounds >= TotalRounds)
+	{
+		OnRunCompleted.Broadcast();
+	}
+	else if (LayoutRoundCounter >= ArenaConfig->MaxRoundsPerLayout || LayoutRoundCounter >= GetAllRoundDataForLayout(CurrentLayout).Num())
 	{
 		OnLayoutCompleted.Broadcast();
 	}

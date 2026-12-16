@@ -10,7 +10,7 @@ class UWidgetDictionary;
 class UArenaConfigDataAsset;
 class UWidget;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnHUBLoaded);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnArenaLoaded);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnArenaLoaded, int, TotalRounds);
 
 UCLASS()
 class PROJ_SHRIMPSANDWICH_API UGameManager : public UAdvancedFriendsGameInstance

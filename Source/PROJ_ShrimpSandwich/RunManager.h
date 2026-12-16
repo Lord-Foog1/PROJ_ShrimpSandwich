@@ -12,7 +12,7 @@ class ULevelStreamingDynamic;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRoundCompleted, int, RoundNumber, bool, WonRound);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLayoutCompleted);
-
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRunCompleted);
 
 UCLASS(Blueprintable)
 class PROJ_SHRIMPSANDWICH_API URunManager : public UActorComponent
@@ -20,7 +20,6 @@ class PROJ_SHRIMPSANDWICH_API URunManager : public UActorComponent
 	GENERATED_BODY()
 	
 public:
-	
 	URunManager();
 	
 	virtual void BeginPlay() override;
@@ -41,6 +40,9 @@ public:
 	
 	UPROPERTY(BLueprintAssignable)
 	FOnLayoutCompleted OnLayoutCompleted;
+	
+	UPROPERTY(BLueprintAssignable)
+	FOnRunCompleted OnRunCompleted;
 
 	UPROPERTY()
 	TSoftObjectPtr<UWorld> CurrentLayout;
@@ -56,7 +58,7 @@ private:
 	void SetLevelActorsRoot();
 	
 	UFUNCTION()
-	void SetupRun();
+	void SetupRun(int InTotalRounds);
 	
 	void ChooseLayout();
 	
@@ -93,8 +95,9 @@ private:
 	
 	int LayoutInstanceCounter = 0;
 	
-	int RoundCounter = 0;
-	int TotalRounds = 0;
+	int LayoutRoundCounter = 0;
+	int CompletedRounds = 0;
+	int TotalRounds;
 	
 	void RefillRoundsForLayout(const TSoftObjectPtr<UWorld>& Layout);
 	

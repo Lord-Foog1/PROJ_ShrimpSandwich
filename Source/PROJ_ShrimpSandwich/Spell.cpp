@@ -259,6 +259,8 @@ void ASpell::OnRep_Ricochet() {}
 
 void ASpell::OnRep_Knockback() {}
 
+void ASpell::OnRep_VFX() {}
+
 void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -273,6 +275,7 @@ void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLife
 	DOREPLIFETIME(ASpell, RicochetCollisionDistance);
 	DOREPLIFETIME(ASpell, RicochetSpellSpeed);
 	DOREPLIFETIME(ASpell, BlockAmount);
+	DOREPLIFETIME(ASpell, SpellImpactSystem);
 }
 
 void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,

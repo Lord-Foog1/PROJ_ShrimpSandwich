@@ -11,6 +11,7 @@ class ASpell;
 enum class EUpgradeTier : uint8;
 enum class ESpellBehaviourUpgrade : uint8;
 enum class EUpgradeModifierType : uint8;
+class UNiagaraSystem;
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class PROJ_SHRIMPSANDWICH_API USpellUpgradeComponent : public UActorComponent
@@ -125,6 +126,15 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Water, VisibleAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
 	bool bWaterPuddle = false;
 	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	UNiagaraSystem* BigWater = nullptr;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	UNiagaraSystem* BiggerWater = nullptr;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Water, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Water")
+	UNiagaraSystem* BiggestWater = nullptr;
+	
 #pragma endregion WATER_EXPLOSION
 	
 #pragma region SHIELD
@@ -212,7 +222,7 @@ public:
 	float FireExplosionRadius = 48.f;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Fire, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
-	class UNiagaraSystem* BigFire;
+	UNiagaraSystem* BigFire;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Fire, EditAnywhere, BlueprintReadOnly, Category = "Spell|Modifiers|Fire")
 	UNiagaraSystem* BiggerFire;

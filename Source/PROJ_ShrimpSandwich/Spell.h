@@ -40,6 +40,9 @@ public:
 	
 	UFUNCTION()
 	void OnRep_Knockback();
+	
+	UFUNCTION()
+	void OnRep_VFX();
 
 #pragma region GETTER_SETTER
 	
@@ -267,7 +270,7 @@ private:
 	UPROPERTY()
 	UNiagaraComponent* ParticleSystem;
 	
-	UPROPERTY(EditAnywhere, Category = "Spell|VFX", meta = (AllowPrivateAccess), BlueprintReadWrite)
+	UPROPERTY(EditAnywhere, Category = "Spell|VFX", meta = (AllowPrivateAccess), BlueprintReadWrite, ReplicatedUsing = OnRep_VFX)
 	UNiagaraSystem* SpellImpactSystem;
 	
 	UPROPERTY(EditAnywhere, Category = "Spell|VFX", meta = (AllowPrivateAccess), BlueprintReadWrite)

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{56e470d3-53a1-4147-ae80-777287f11ba4}">
+		<property name="assetPath">
+			<value>Water, Steam, Burning Fuse In Water, Hiss, Tiny Bubbles 01 SND92941 2.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>2.5526562500000001</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3815178179</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{4fa7c394-028f-4726-b00d-0fbd534b143a}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{4fa7c394-028f-4726-b00d-0fbd534b143a}">
+		<relationship name="assetMarkers">
+			<destination>{36b498a7-b8d9-462b-b4ac-3aadd5641e0f}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{36b498a7-b8d9-462b-b4ac-3aadd5641e0f}">
+		<property name="name" />
+	</object>
+</objects>

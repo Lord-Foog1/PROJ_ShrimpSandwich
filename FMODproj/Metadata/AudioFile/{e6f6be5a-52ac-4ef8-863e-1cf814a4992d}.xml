@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{e6f6be5a-52ac-4ef8-863e-1cf814a4992d}">
+		<property name="assetPath">
+			<value>Vegetation, Leaves, Plant, Branch, Impact SND36664.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>2.0852083333333336</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3815178179</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{fe5d4977-4c0e-423a-89af-222068f98f2a}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{fe5d4977-4c0e-423a-89af-222068f98f2a}">
+		<relationship name="assetMarkers">
+			<destination>{0bad40bc-a5d7-43e2-a1d6-b208020aa307}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{0bad40bc-a5d7-43e2-a1d6-b208020aa307}">
+		<property name="name" />
+	</object>
+</objects>

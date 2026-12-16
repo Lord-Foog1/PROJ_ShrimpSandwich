@@ -115,7 +115,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{fbf1fe08-f564-4546-95fc-66cfbde4a2c4}">
 		<property name="volume">
-			<value>-17</value>
+			<value>-21</value>
 		</property>
 		<property name="name">
 			<value>Audio 1</value>
@@ -191,10 +191,10 @@
 			<value>1</value>
 		</property>
 		<property name="soundSize">
-			<value>0.600000024</value>
+			<value>1.60000002</value>
 		</property>
 		<property name="minimumExtent">
-			<value>22</value>
+			<value>40</value>
 		</property>
 	</object>
 	<object class="MixerSend" id="{94f0426d-ebc2-47ce-9d09-d49bbf705383}">
@@ -222,10 +222,10 @@
 	<object class="MixerBusFader" id="{3aa7ddbd-5673-4e1b-ad8a-195c757144f2}" />
 	<object class="MultibandEqEffect" id="{fe7f822e-f213-4b0c-a14b-766408c7e46b}">
 		<property name="frequencyA">
-			<value>5604.55469</value>
+			<value>3703.19922</value>
 		</property>
 		<property name="qualityA">
-			<value>0.623275876</value>
+			<value>0.655046582</value>
 		</property>
 	</object>
 	<object class="Automator" id="{1e4f55bb-015c-4a81-a241-00d4cf38bf2a}">

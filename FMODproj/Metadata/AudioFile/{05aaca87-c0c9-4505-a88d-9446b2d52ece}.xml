@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{05aaca87-c0c9-4505-a88d-9446b2d52ece}">
+		<property name="assetPath">
+			<value>Cartoon, Splat, Squish, Squelch, Wet SND35480.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>1.4943437500000001</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3815178179</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{8f9b2de0-3a53-44f9-8798-4a6b43da956d}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{8f9b2de0-3a53-44f9-8798-4a6b43da956d}">
+		<relationship name="assetMarkers">
+			<destination>{81475596-f075-432b-8422-c30638a7b17a}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{81475596-f075-432b-8422-c30638a7b17a}">
+		<property name="name" />
+	</object>
+</objects>

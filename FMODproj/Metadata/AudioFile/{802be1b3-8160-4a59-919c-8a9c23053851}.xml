@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{802be1b3-8160-4a59-919c-8a9c23053851}">
+		<property name="assetPath">
+			<value>Designed, Granular, Complex, Swipe, Movements, Wet Morphs SND112872.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>2.4865104166666665</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3815178179</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{510ce4a8-7795-499a-b673-a29f1157732d}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{510ce4a8-7795-499a-b673-a29f1157732d}">
+		<relationship name="assetMarkers">
+			<destination>{77488d24-89c3-4944-bf33-a56545a20d92}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{77488d24-89c3-4944-bf33-a56545a20d92}">
+		<property name="name" />
+	</object>
+</objects>

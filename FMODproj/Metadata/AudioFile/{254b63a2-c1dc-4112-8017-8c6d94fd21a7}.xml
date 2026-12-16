@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{254b63a2-c1dc-4112-8017-8c6d94fd21a7}">
+		<property name="assetPath">
+			<value>Creatures, Small, Small Creature, Designed, Glitch, Talking, Whispering, Insect 01 SND122243 2.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>96</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>0.66233333333333333</value>
+		</property>
+		<property name="embeddedMetadataTagsHash">
+			<value>3815178179</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{97201a88-78a2-493c-99ee-536254cff3fd}</destination>
+		</relationship>
+		<relationship name="metadataTags">
+			<destination>{0a8493a4-74cb-4767-8a36-23ac29eb2248}</destination>
+		</relationship>
+	</object>
+	<object class="MetadataTags" id="{0a8493a4-74cb-4767-8a36-23ac29eb2248}">
+		<relationship name="assetMarkers">
+			<destination>{b58dd9e7-8207-40d1-a3b8-10b18424eb8e}</destination>
+		</relationship>
+	</object>
+	<object class="AssetMarker" id="{b58dd9e7-8207-40d1-a3b8-10b18424eb8e}">
+		<property name="name" />
+	</object>
+</objects>

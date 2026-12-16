@@ -204,7 +204,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{c91094ad-77a6-4b96-876e-915c11757775}">
 		<property name="volume">
-			<value>-13</value>
+			<value>-15.5</value>
 		</property>
 		<property name="name">
 			<value>Step</value>

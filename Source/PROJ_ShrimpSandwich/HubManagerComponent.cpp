@@ -1,12 +1,14 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "HubManagerComponent.h"
+#include "RunManager.h"
+#include "MyPlayerState.h"
+#include "GameFramework/GameStateBase.h"
 #include "Net/UnrealNetwork.h"
 #include "Engine/PostProcessVolume.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
-#include "MyPlayerState.h"
+
 
 UHubManagerComponent::UHubManagerComponent()
 {
@@ -45,12 +47,24 @@ void UHubManagerComponent::BeginPlay()
 	{
 		GroupCurrency->OnCurrencyChanged.AddUniqueDynamic(this, &UHubManagerComponent::HandleCurrencyChanged);
 	}
+	
+	//lyssna på när RM är klar
+	if (URunManager* RunManager = GetOwner()->FindComponentByClass<URunManager>())
+	{
+		RunManager->OnRunCompleted.AddUniqueDynamic(this, &UHubManagerComponent::HandleRunCompleted);
+		UE_LOG(LogTemp, Warning, TEXT("HubManager: bunden till OnRunCompleted"));
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("HubManager: hittade ingen RunManager"));
+	}
 }
 void UHubManagerComponent::OnRep_VillageStage()
 {
 	OnVillageStageChanged.Broadcast(VillageStage);
 		ApplyStageVisual();
 }
+
 
 void UHubManagerComponent::OnRep_AnvilLevel()
 {
@@ -235,4 +249,32 @@ void UHubManagerComponent::SetWorkstationLevel(EWorkstation Station, int32 NewLe
 	}
 
 	GetOwner()->ForceNetUpdate();
+}
+
+void UHubManagerComponent::HandleRunCompleted()
+{
+	//bara servern delar ut pengar
+	if (!GetOwner()->HasAuthority()) return;
+
+	AGameStateBase* GameState = Cast<AGameStateBase>(GetOwner());
+	if (!GameState) return;
+
+	//alla spelare får samma guld
+	for (APlayerState* PlayerState : GameState->PlayerArray)
+	{
+		if (AMyPlayerState* MyPlayerState = Cast<AMyPlayerState>(PlayerState))
+		{
+			if (MyPlayerState->Currency)
+			{
+				MyPlayerState->Currency->AddCurrency(ECurrencyType::Gold, RunGoldReward);
+			}
+		}
+	}
+
+	//crystals till gruppen
+	if (GroupCurrency)
+	{
+		GroupCurrency->AddCurrency(ECurrencyType::LightCrystals, RunCrystalReward);
+	}
+	UE_LOG(LogTemp, Warning, TEXT("HubManager: run klar, %d guld per spelare + %d crystals"), RunGoldReward, RunCrystalReward);
 }

@@ -68,6 +68,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Hub|Village")
 	TArray<int32> StageThresholds = {100, 200, 300, 400};
 	
+	//belöning när hela runnen är klar
+	UPROPERTY(EditDefaultsOnly, Category = "Hub|Rewards")
+	int32 RunGoldReward = 100;
+	
+	//går till gruppens LightCrystals (village stage)
+	UPROPERTY(EditDefaultsOnly, Category = "Hub|Rewards")
+	int32 RunCrystalReward = 50;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Hub|Village")
 	TArray<UMaterialInterface*> StageMaterials;
 
@@ -136,6 +144,9 @@ private:
 	//körs när GroupCurrency ändras = bara servern binder
 	UFUNCTION()
 	void HandleCurrencyChanged(ECurrencyType Type, int32 NewAmount);
+	
+	UFUNCTION()
+	void HandleRunCompleted();
 	
 	int32 CalculateStage(int32 LightCrystals) const;
 	

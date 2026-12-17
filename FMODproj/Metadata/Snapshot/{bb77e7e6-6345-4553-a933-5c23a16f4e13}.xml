@@ -54,7 +54,7 @@
 			<value>volume</value>
 		</property>
 		<property name="value">
-			<value>-5</value>
+			<value>-9</value>
 		</property>
 		<relationship name="automatableObject">
 			<destination>{3d5225f9-8ece-4746-b7c5-9aa8cfe4bd48}</destination>
@@ -65,7 +65,7 @@
 			<value>volume</value>
 		</property>
 		<property name="value">
-			<value>0</value>
+			<value>-3</value>
 		</property>
 		<relationship name="automatableObject">
 			<destination>{ad0a4377-8fb0-4eba-9b9c-ba61bff583e9}</destination>
@@ -76,7 +76,7 @@
 			<value>highGain</value>
 		</property>
 		<property name="value">
-			<value>-8.5</value>
+			<value>-11</value>
 		</property>
 		<relationship name="automatableObject">
 			<destination>{0a85c9ac-aef3-4321-b07c-f81d043cf726}</destination>

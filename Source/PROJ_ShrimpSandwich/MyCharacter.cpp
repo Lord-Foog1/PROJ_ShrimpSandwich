@@ -57,7 +57,7 @@ AMyCharacter::AMyCharacter()
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
 	
-	WalkSpeed = GetCharacterMovement()->MaxWalkSpeed;
+	
 	
 	SpellUpgradeComponent = CreateDefaultSubobject<USpellUpgradeComponent>(TEXT("Spell Upgrade Component"));
 	
@@ -73,6 +73,11 @@ AMyCharacter::AMyCharacter()
 void AMyCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		WalkSpeed = MoveComp->MaxWalkSpeed;
+	}
 	
 	if (HasAuthority())
 	{

@@ -51,6 +51,12 @@ void UStatusEffectComponent::ApplyElementEffect(EMagicType Element, AController*
 		return;
 	}
 	
+	//immun mot allt = ingen effekt
+	if (bImmuneToAllEffects)
+	{
+		return;
+	}
+	
 	//Vilket element är Owner immune mot? Player: sitt valda MagicType. Enemies: ImmuneElement
 	EMagicType Immune = ImmuneElement;
 	if (const AMyCharacter* Player = Cast<AMyCharacter>(GetOwner()))

@@ -146,7 +146,7 @@ private:
 	void HandleCurrencyChanged(ECurrencyType Type, int32 NewAmount);
 	
 	UFUNCTION()
-	void HandleRunCompleted();
+	void HandleRunCompleted(bool CompletedRun);
 	
 	int32 CalculateStage(int32 LightCrystals) const;
 	

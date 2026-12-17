@@ -12,7 +12,7 @@ class ULevelStreamingDynamic;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRoundCompleted, int, RoundNumber, bool, WonRound);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLayoutCompleted);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRunCompleted);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRunCompleted, bool, CompletedRun);
 
 UCLASS(Blueprintable)
 class PROJ_SHRIMPSANDWICH_API URunManager : public UActorComponent
@@ -41,7 +41,7 @@ public:
 	UPROPERTY(BLueprintAssignable)
 	FOnLayoutCompleted OnLayoutCompleted;
 	
-	UPROPERTY(BLueprintAssignable)
+	UPROPERTY(BLueprintAssignable, BlueprintCallable)
 	FOnRunCompleted OnRunCompleted;
 
 	UPROPERTY()

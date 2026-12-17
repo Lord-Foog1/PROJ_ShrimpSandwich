@@ -61,7 +61,7 @@ protected:
 	float AttackDamage = 10.f;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Stats")
-	float CorpseLifeSpan = 3.f;
+	float CorpseLifeSpan = 0.2f;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Health, BlueprintReadOnly, Category = "Enemy")
 	float Health = 0.f; 

@@ -337,7 +337,7 @@ void URunManager::Multicast_RoundCompleted_Implementation(bool WonRound)
 	
 	if (CompletedRounds >= TotalRounds)
 	{
-		OnRunCompleted.Broadcast();
+		OnRunCompleted.Broadcast(true);
 	}
 	else if (LayoutRoundCounter >= ArenaConfig->MaxRoundsPerLayout || LayoutRoundCounter >= GetAllRoundDataForLayout(CurrentLayout).Num())
 	{

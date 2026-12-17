@@ -41,6 +41,8 @@ void UPlayerUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimeP
 	DOREPLIFETIME(UPlayerUpgradeComponent, MeleeRangeModifier);
 	
 	DOREPLIFETIME(UPlayerUpgradeComponent, MaxHealthModifier);
+	
+	DOREPLIFETIME(UPlayerUpgradeComponent, SpellDamageAmount);
 }
 
 
@@ -76,6 +78,7 @@ void UPlayerUpgradeComponent::ApplyUpgrades(EUpgradeModifierType StatToUpgrade, 
 		break;
 	case EUpgradeModifierType::SpellDamage:
 		TargetModifier = &SpellDamageModifier;
+		SpellDamageAmount++;
 		break;
 	case EUpgradeModifierType::SpellLifetime:
 		TargetModifier = &SpellLifetimeModifier;
@@ -128,5 +131,9 @@ void UPlayerUpgradeComponent::ApplyUpgrades(EUpgradeModifierType StatToUpgrade, 
 	{
 		*TargetModifier = FMath::Max(0.05f, *TargetModifier + DeltaValue);
 	}
+}
+
+void UPlayerUpgradeComponent::OnRep_Skill()
+{
 }
 

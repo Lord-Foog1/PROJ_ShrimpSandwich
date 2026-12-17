@@ -81,6 +81,32 @@ void USpellUpgradeComponent::GetLifetimeReplicatedProps(TArray<class FLifetimePr
 	
 	DOREPLIFETIME(USpellUpgradeComponent, bGreaterStopping);
 	DOREPLIFETIME(USpellUpgradeComponent, StoppingTime);
+	
+	DOREPLIFETIME(USpellUpgradeComponent, FireExplosionRadiusAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, HeatWaveAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, SplitAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, SplitRicochetAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, SplitImprovedAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, BurnDurationAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, BurnEffectAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, CombustionAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, ShieldAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, WaterExplosionAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, PuddleAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, BounceAbilityAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, ExtraBounceAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, BounceDamageAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, KnockbackAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, PiercingAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, RicochetBoughtAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, ImprovedPiercingAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, ImprovedRicochetAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, StopAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, HomingAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, ImprovedHomingAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, PoisonAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, ImprovedPoisonAmount);
+	DOREPLIFETIME(USpellUpgradeComponent, PoisonCloudAmount);
 }
 
 
@@ -129,23 +155,28 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			BounceAmount = 1;
 			SpellSpeedValue = 1000.f;
 			SpellLifetimeValue = 30.f;
+			BounceAbilityAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Homing:
 			TargetActivator = &bCanHome;
 			HomingMagnitude = 4000.f;
+			HomingAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::SplitRicochet:
 			TargetActivator = &bCanSplit;
 			SpellLifetimeValue = 1.f;
+			SplitAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Piercing:
 			TargetActivator = &bCanPierce;
 			PierceAmount = 1;
+			PiercingAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Knockback:
 			TargetActivator = &bStrongerKnockback;
 			KnockbackModifiedForce += 133.f;
 			KnockbackModifiedUp += 50.f;
+			KnockbackAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::WaterExplosion:
 			if (!bGreaterWaterExplosion)
@@ -153,6 +184,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 				TargetActivator = &bGreaterWaterExplosion;
 			}
 			WaterExplosionRadius += 16.f;
+			WaterExplosionAmount += 1.f;
 			if (SelectedSystem == nullptr)
 			{
 				SelectedSystem = BigWater;
@@ -172,6 +204,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 				TargetActivator = &bGivesPlayersShield;
 			}
 			ShieldHealth += 3;
+			ShieldAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::FireExplosion:
 			if (!bFireExplosion)
@@ -179,6 +212,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 				TargetActivator = &bFireExplosion;
 			}
 			FireExplosionRadius += 16.f;
+			FireExplosionRadiusAmount += 1.f;
 			if (SelectedSystem == nullptr)
 			{
 				SelectedSystem = BigFire;
@@ -198,6 +232,7 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 				TargetActivator = &bGreaterBurn;
 			}
 			BurnDuration += 1.5f;
+			BurnDurationAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Stopping:
 			if (!bGreaterStopping)
@@ -205,9 +240,11 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 				TargetActivator = &bGreaterStopping;
 			}
 			StoppingTime += 1.5f;
+			StopAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Poison:
 			TargetActivator = &bCanPoison;
+			PoisonAmount += 1.f;
 			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A First Tier Or Does Not Exist On '%s'"), *GetNameSafe(GetOwner()));
@@ -228,11 +265,13 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 		case ESpellBehaviourUpgrade::Bounce:
 			Bounciness += 0.13f;
 			BounceAmount += 1;
+			ExtraBounceAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Homing:
 			HomingMagnitude += 1500.f;
 			HomingAngle += 10.f;
 			HomingDistance += 150.f;
+			ImprovedHomingAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
 			if (!bCanPierce)
@@ -244,19 +283,24 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 			RicochetAmount = 1;
 			RicochetDistance = 750.f;
 			RicochetSpeed = 1600.f;
+			RicochetBoughtAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::SplitRicochet:
 			TargetActivator = &bSplitsHome;
 			HomingMagnitude += 2500.f;
+			SplitRicochetAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Piercing:
 			PierceAmount += 1;
+			ImprovedPiercingAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::WaterExplosion:
 			TargetActivator = &bWaterPuddle;
+			PuddleAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::FireExplosion:
 			TargetActivator = &bHeatWave;
+			HeatWaveAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Burn:
 			if (!bGreaterBurn)
@@ -264,10 +308,12 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 				UE_LOG(LogTemp, Warning, TEXT("Burn: Tier 1 Burn Upgrade Needed For Tier 2 Burn Upgrade"))
 				break;
 			}
+			BurnEffectAmount += 1.f;
 			BurnDamage += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Poison:
 			PoisonDamage += 2.f;
+			ImprovedPoisonAmount += 1.f;
 			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Second Tier Or Does Not Exist On '%s's Second Tier"), *GetNameSafe(GetOwner()));
@@ -288,22 +334,27 @@ void USpellUpgradeComponent::ChangeBehaviour(ESpellBehaviourUpgrade BehaviourTyp
 		case ESpellBehaviourUpgrade::Bounce:
 			bDamagePerBounce = true;
 			DamageBounceModifier = 1.2f;
+			BounceDamageAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Ricochet:
 			RicochetAmount += 1;
 			RicochetDistance += 250.f;
+			ImprovedRicochetAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::SplitRicochet:
 			SpellLifetimeValue += 1.f;
 			SplitHomingAngle += 15.f;
 			SplitHomingDistance += 300.f;
 			HomingMagnitude += 1500.f;
+			SplitImprovedAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Burn:
 			TargetActivator = &bCanCombust;
+			CombustionAmount += 1.f;
 			break;
 		case ESpellBehaviourUpgrade::Poison:
 			TargetActivator = &bPoisonSpreads;
+			PoisonCloudAmount += 1.f;
 			break;
 		default:
 			UE_LOG(LogTemp, Warning, TEXT("Stat Chosen Does Not Have A Third Tier Or Does Not Exist On '%s's Third Tier"), *GetNameSafe(GetOwner()));
@@ -431,6 +482,10 @@ void USpellUpgradeComponent::OnRep_Stopping()
 }
 
 void USpellUpgradeComponent::OnRep_Poison()
+{
+}
+
+void USpellUpgradeComponent::OnRep_Skill()
 {
 }
 

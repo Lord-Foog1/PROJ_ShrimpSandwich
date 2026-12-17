@@ -73,6 +73,9 @@ public:
 	
 	UFUNCTION()
 	void OnRep_Poison();
+	
+	UFUNCTION()
+	void OnRep_Skill();
 
 #pragma region MODIFIERS
 	
@@ -363,4 +366,99 @@ public:
 #pragma endregion AFTER_EFFECT	
 	
 #pragma endregion BASE_STATS	
+	
+#pragma region SKILL_UPGRADES_AMOUNT
+	
+#pragma region FIRE	
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float FireExplosionRadiusAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float HeatWaveAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float SplitAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float SplitRicochetAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float SplitImprovedAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float BurnDurationAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float BurnEffectAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float CombustionAmount = 0;
+
+#pragma endregion FIRE
+	
+#pragma region WATER
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float ShieldAmount = 0;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float WaterExplosionAmount = 0;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float PuddleAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float BounceAbilityAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float ExtraBounceAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float BounceDamageAmount = 0;
+	
+#pragma endregion WATER
+	
+#pragma region WIND
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float KnockbackAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float PiercingAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float RicochetBoughtAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float ImprovedPiercingAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float ImprovedRicochetAmount = 0;
+	
+#pragma endregion WIND
+	
+#pragma region NATURE
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float StopAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float HomingAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float ImprovedHomingAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float PoisonAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float ImprovedPoisonAmount = 0;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float PoisonCloudAmount = 0;
+	
+#pragma endregion NATURE	
+	
+#pragma endregion SKILL_UPGRADES_AMOUNT
 };

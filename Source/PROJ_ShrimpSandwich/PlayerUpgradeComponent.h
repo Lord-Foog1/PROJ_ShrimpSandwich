@@ -30,6 +30,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void ApplyUpgrades(EUpgradeModifierType StatToUpgrade, float DeltaValue);
 	
+	UFUNCTION()
+	void OnRep_Skill();
+	
 #pragma region MODIFIERS
 	
 #pragma region SPELL
@@ -178,7 +181,15 @@ public:
 	
 #pragma endregion HEALTH	
 	
-#pragma endregion BASE_STATS	
+#pragma endregion BASE_STATS
+	
+#pragma region SKILL_UPGRADES_AMOUNT
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Skill, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
+	float SpellDamageAmount = 0;
+	
+#pragma endregion SKILL_UPGRADES_AMOUNT
+	
 };
 
 /**

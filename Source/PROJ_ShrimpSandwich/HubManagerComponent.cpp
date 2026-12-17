@@ -52,12 +52,8 @@ void UHubManagerComponent::BeginPlay()
 	if (URunManager* RunManager = GetOwner()->FindComponentByClass<URunManager>())
 	{
 		RunManager->OnRunCompleted.AddUniqueDynamic(this, &UHubManagerComponent::HandleRunCompleted);
-		UE_LOG(LogTemp, Warning, TEXT("HubManager: bunden till OnRunCompleted"));
 	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("HubManager: hittade ingen RunManager"));
-	}
+
 }
 void UHubManagerComponent::OnRep_VillageStage()
 {

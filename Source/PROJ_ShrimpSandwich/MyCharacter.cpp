@@ -250,6 +250,7 @@ void AMyCharacter::Multicast_ApplyMaterials_Implementation()
 
 void AMyCharacter::OnRep_Element()
 {
+	ApplyMaterials();
 	OnElementPicked.Broadcast();
 }
 
@@ -270,7 +271,6 @@ void AMyCharacter::SelectMagicType(EMagicType ChosenMagicType)
 	if (!HasAuthority())
 	{
 		Server_SelectMagicType(ChosenMagicType);
-		Multicast_ApplyMaterials();
 		return;
 	}
 	

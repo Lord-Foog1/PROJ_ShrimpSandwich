@@ -247,7 +247,7 @@ void UHubManagerComponent::SetWorkstationLevel(EWorkstation Station, int32 NewLe
 	GetOwner()->ForceNetUpdate();
 }
 
-void UHubManagerComponent::HandleRunCompleted()
+void UHubManagerComponent::HandleRunCompleted(bool CompletedRun)
 {
 	//bara servern delar ut pengar
 	if (!GetOwner()->HasAuthority()) return;

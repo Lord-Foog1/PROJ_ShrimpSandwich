@@ -515,7 +515,7 @@
 			<value>0</value>
 		</property>
 		<property name="curveShape">
-			<value>-0.2547189</value>
+			<value>-0.220274612</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{bb7b827f-fb25-44cd-84e9-29715a65d679}">
@@ -554,7 +554,7 @@
 			<value>1</value>
 		</property>
 		<property name="curveShape">
-			<value>0.272592783</value>
+			<value>0.15542531</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{4ff26e74-afd6-4984-875d-1a769a78a4fc}">
@@ -606,7 +606,7 @@
 			<value>0</value>
 		</property>
 		<property name="curveShape">
-			<value>0.223590434</value>
+			<value>0.112255082</value>
 		</property>
 	</object>
 	<object class="AutomationPoint" id="{85148945-caf8-4008-8786-e0f3fb096115}">

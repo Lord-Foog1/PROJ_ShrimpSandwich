@@ -114,6 +114,12 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic|Mana")
 	void DrainMana(float Amount);
+	
+	UFUNCTION()
+	void ApplyMaterials();
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_ApplyMaterials();
 
 #pragma region DELEGATE_FUNCTIONS	
 	

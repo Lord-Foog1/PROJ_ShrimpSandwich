@@ -208,6 +208,46 @@ void AMyCharacter::DrainMana(float Amount)
 	OnRep_Mana();
 }
 
+void AMyCharacter::ApplyMaterials()
+{
+	if (!IsValid(GetMesh()))
+	{
+		return;
+	}
+	
+	if (GetMesh()->GetNumMaterials() <= 0)
+	{
+		return;
+	}
+	
+	switch (MagicType)
+	{
+	case EMagicType::Fire:
+		GetMesh()->SetMaterial(2, FireMaterial);
+		GetMesh()->SetMaterial(0, FireMaterial);
+		break;
+	case EMagicType::Wind:
+		GetMesh()->SetMaterial(2, WindMaterial);
+		GetMesh()->SetMaterial(0, WindMaterial);
+		break;
+	case EMagicType::Water:
+		GetMesh()->SetMaterial(2, WaterMaterial);
+		GetMesh()->SetMaterial(0, WaterMaterial);
+		break;
+	case EMagicType::Nature:
+		GetMesh()->SetMaterial(2, NatureMaterial);
+		GetMesh()->SetMaterial(0, NatureMaterial);
+		break;
+	default:
+		break;
+	}
+}
+
+void AMyCharacter::Multicast_ApplyMaterials_Implementation()
+{
+	ApplyMaterials();
+}
+
 void AMyCharacter::OnRep_Element()
 {
 	OnElementPicked.Broadcast();
@@ -230,29 +270,12 @@ void AMyCharacter::SelectMagicType(EMagicType ChosenMagicType)
 	if (!HasAuthority())
 	{
 		Server_SelectMagicType(ChosenMagicType);
+		Multicast_ApplyMaterials();
 		return;
 	}
 	
 	MagicType = ChosenMagicType;
-
-	switch (MagicType)
-	{
-	case EMagicType::Fire:
-		GetMesh()->SetMaterial(2, FireMaterial);
-		break;
-	case EMagicType::Wind:
-		GetMesh()->SetMaterial(2, WindMaterial);
-		break;
-	case EMagicType::Water:
-		GetMesh()->SetMaterial(2, WaterMaterial);
-		break;
-	case EMagicType::Nature:
-		GetMesh()->SetMaterial(2, NatureMaterial);
-		break;
-	default:
-		break;
-	}
-	
+	ApplyMaterials();
 	SetSpell(MagicType);
 	
 }

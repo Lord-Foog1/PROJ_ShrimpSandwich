@@ -57,7 +57,7 @@ AMyCharacter::AMyCharacter()
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
 	
-	WalkSpeed = GetCharacterMovement()->MaxWalkSpeed;
+	
 	
 	SpellUpgradeComponent = CreateDefaultSubobject<USpellUpgradeComponent>(TEXT("Spell Upgrade Component"));
 	
@@ -73,6 +73,11 @@ AMyCharacter::AMyCharacter()
 void AMyCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		WalkSpeed = MoveComp->MaxWalkSpeed;
+	}
 	
 	if (HasAuthority())
 	{
@@ -539,67 +544,58 @@ void AMyCharacter::DoJumpEnd()
 void AMyCharacter::DoDash()
 {
 	if (bIsPaused) return;
-	
 	if (!bCanDash || bIsDashing) return;
 
-	const float SafeDuration = FMath::Max(0.05f, DashDuration);
+	const FVector DashDir = ComputeDashDirection();
 
 	if (!HasAuthority())
 	{
-		bCanDash = false;
-		bIsDashing = true;
-
-		if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
-		{
-			SavedGravityScale = MoveComp->GravityScale;
-			SavedGroundFriction = MoveComp->GroundFriction;
-			SavedBrakingDecelerationWalking = MoveComp->BrakingDecelerationWalking;
-			SavedBrakingDecelerationFalling = MoveComp->BrakingDecelerationFalling;
-
-			MoveComp->GravityScale = 0.0f;
-			MoveComp->GroundFriction = 0.0f;
-			MoveComp->BrakingDecelerationWalking = 0.0f;
-			MoveComp->BrakingDecelerationFalling = 0.0f;
-			MoveComp->StopMovementImmediately();
-
-			FVector DashDir = MoveComp->GetLastInputVector().GetSafeNormal2D();
-			if (DashDir.IsNearlyZero())
-			{
-				DashDir = GetActorForwardVector().GetSafeNormal2D();
-			}
-
-			MoveComp->Velocity = DashDir * (DashDistance / SafeDuration);
-		}
-
-		GetWorldTimerManager().SetTimer(
-			DashDurationTimerHandle,
-			this,
-			&AMyCharacter::EndDash,
-			SafeDuration,
-			false
-		);
-
-		if (DashCooldown > 0.0f)
-		{
-			GetWorldTimerManager().SetTimer(
-				DashCooldownTimerHandle,
-				this,
-				&AMyCharacter::ResetDashCooldown,
-				DashCooldown,
-				false
-			);
-		}
-		else
-		{
-			bCanDash = true;
-		}
-
-		Server_DoDash();
+		// Predict locally on the owning client and send the exact direction to the server
+		StartDashInternal(DashDir);
+		Server_DoDash(DashDir);
 		return;
 	}
 
+	StartDashInternal(DashDir);
+}
+
+void AMyCharacter::Server_DoDash_Implementation(FVector_NetQuantizeNormal DashDir)
+{
+	// sends the function from a client to the server variant and repeats DoDash() on server
+	if (bIsPaused) return;
+	if (!bCanDash || bIsDashing) return;
+
+	// Re-normalize on the server so clients cannot send unnormalized or oversized vectors
+	FVector SafeDir = FVector(DashDir).GetSafeNormal2D();
+	if (SafeDir.IsNearlyZero())
+	{
+		SafeDir = GetActorForwardVector().GetSafeNormal2D();
+	}
+
+	StartDashInternal(SafeDir);
+	Multicast_OnDashStarted();
+}
+
+FVector AMyCharacter::ComputeDashDirection() const
+{
+	if (const UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		FVector Dir = MoveComp->GetLastInputVector().GetSafeNormal2D();
+		if (!Dir.IsNearlyZero())
+		{
+			return Dir;
+		}
+	}
+
+	return GetActorForwardVector().GetSafeNormal2D();
+}
+
+void AMyCharacter::StartDashInternal(const FVector& DashDir)
+{
 	UCharacterMovementComponent* MoveComp = GetCharacterMovement();
 	if (!MoveComp) return;
+
+	const float SafeDuration = FMath::Max(0.05f, DashDuration);
 
 	bCanDash = false;
 	bIsDashing = true;
@@ -615,16 +611,13 @@ void AMyCharacter::DoDash()
 	MoveComp->BrakingDecelerationFalling = 0.0f;
 	MoveComp->StopMovementImmediately();
 
-	FVector DashDir = MoveComp->GetLastInputVector().GetSafeNormal2D();
-	if (DashDir.IsNearlyZero())
-	{
-		DashDir = GetActorForwardVector().GetSafeNormal2D();
-	}
-
 	const float DashSpeed = DashDistance / SafeDuration;
 	MoveComp->Velocity = DashDir * DashSpeed;
 
-	OnDash.Broadcast();
+	if (IsLocallyControlled())
+	{
+		OnDash.Broadcast();
+	}
 
 	GetWorldTimerManager().SetTimer(
 		DashDurationTimerHandle,
@@ -650,10 +643,12 @@ void AMyCharacter::DoDash()
 	}
 }
 
-void AMyCharacter::Server_DoDash_Implementation()
+void AMyCharacter::Multicast_OnDashStarted_Implementation()
 {
-	// sends the function from a client to the server variant and repeats DoDash() on server
-	DoDash();
+	if (!IsLocallyControlled())
+	{
+		OnDash.Broadcast();
+	}
 }
 
 void AMyCharacter::EndDash()

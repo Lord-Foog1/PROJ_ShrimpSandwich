@@ -57,7 +57,11 @@
 			<destination>{76d5e3e2-1cd7-407d-91c8-0f37a7934432}</destination>
 		</relationship>
 	</object>
-	<object class="EventAutomatableProperties" id="{78ca3e24-481a-471d-9e91-1652a67a273a}" />
+	<object class="EventAutomatableProperties" id="{78ca3e24-481a-471d-9e91-1652a67a273a}">
+		<property name="triggerCooldown">
+			<value>500</value>
+		</property>
+	</object>
 	<object class="MarkerTrack" id="{e862564f-6110-489a-9c81-6fb171aae0dc}" />
 	<object class="GroupTrack" id="{2ab045dc-0e1a-4a6e-8a11-660c6620fa41}">
 		<relationship name="modules">
@@ -82,6 +86,9 @@
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{ff87ddea-ec2f-4910-b13c-a333ca730a84}">
+		<property name="volume">
+			<value>-8</value>
+		</property>
 		<relationship name="effectChain">
 			<destination>{d4060945-bf51-4b8a-bfb3-6577b96c7582}</destination>
 		</relationship>

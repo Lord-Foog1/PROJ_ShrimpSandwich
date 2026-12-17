@@ -130,8 +130,11 @@
 	</object>
 	<object class="MixerBusPanner" id="{7521e623-9870-47d6-a1fe-b0ee01ddab6e}" />
 	<object class="SingleSound" id="{4079b885-5955-49d5-ae36-00e39d05751b}">
+		<property name="start">
+			<value>0.10000000000000001</value>
+		</property>
 		<property name="length">
-			<value>1.1410046495384556</value>
+			<value>0.70000000000000007</value>
 		</property>
 		<property name="pitch">
 			<value>1.60000002</value>
@@ -165,9 +168,6 @@
 		</relationship>
 	</object>
 	<object class="SingleSound" id="{43d3eeb2-3cbe-4715-97be-19f871942733}">
-		<property name="start">
-			<value>0.40000000000000002</value>
-		</property>
 		<property name="length">
 			<value>0.40000000000000002</value>
 		</property>
@@ -183,7 +183,7 @@
 	</object>
 	<object class="EventMixerGroup" id="{73674455-21c5-4669-945f-1bef66b2bf95}">
 		<property name="volume">
-			<value>-16</value>
+			<value>-14</value>
 		</property>
 		<property name="name">
 			<value>Audio 2</value>
@@ -199,11 +199,8 @@
 		</relationship>
 	</object>
 	<object class="MultiSound" id="{1ebc76e3-2d10-4c10-8c1e-04511fc21b8f}">
-		<property name="start">
-			<value>0.60000000000000009</value>
-		</property>
 		<property name="length">
-			<value>1.9000000000000001</value>
+			<value>0.90000000000000002</value>
 		</property>
 		<property name="pitch">
 			<value>18</value>
@@ -211,6 +208,9 @@
 		<relationship name="modulators">
 			<destination>{ed362a5b-be19-44dc-8a09-aa1dbc705070}</destination>
 			<destination>{71bbc574-2a3d-4460-85dc-ca8308e7ee3f}</destination>
+		</relationship>
+		<relationship name="fadeOutCurve">
+			<destination>{de5a57b0-3970-462f-b477-09aa344ec235}</destination>
 		</relationship>
 		<relationship name="sounds">
 			<destination>{74f54a56-771a-498d-8f30-8aedad531053}</destination>
@@ -298,12 +298,26 @@
 			<value>6</value>
 		</property>
 	</object>
+	<object class="FadeCurve" id="{de5a57b0-3970-462f-b477-09aa344ec235}">
+		<relationship name="startPoint">
+			<destination>{5b766678-9632-4a83-a43b-3b812a830434}</destination>
+		</relationship>
+		<relationship name="endPoint">
+			<destination>{315cc65e-b849-42e3-9bf1-651679e34e0c}</destination>
+		</relationship>
+	</object>
 	<object class="SingleSound" id="{74f54a56-771a-498d-8f30-8aedad531053}">
+		<property name="startOffset">
+			<value>12.5</value>
+		</property>
 		<relationship name="audioFile">
 			<destination>{77660da5-06aa-46e8-9482-5d8ad3a4e48a}</destination>
 		</relationship>
 	</object>
 	<object class="SingleSound" id="{694d96ab-e68e-48bd-809b-e9a0499e85b2}">
+		<property name="startOffset">
+			<value>7.5</value>
+		</property>
 		<relationship name="audioFile">
 			<destination>{15998e21-6043-4fc1-a1f9-c70374b5ec6f}</destination>
 		</relationship>
@@ -370,7 +384,7 @@
 	</object>
 	<object class="AutomationPoint" id="{8213fd9f-8021-4781-b1f1-49f687e54d07}">
 		<property name="position">
-			<value>0.46764673144744329</value>
+			<value>0.12664208190898776</value>
 		</property>
 		<property name="value">
 			<value>1</value>
@@ -381,7 +395,7 @@
 	</object>
 	<object class="AutomationPoint" id="{f059d3ad-9d3c-476c-93d3-397298c87c5d}">
 		<property name="position">
-			<value>1.1410046495384556</value>
+			<value>0.80000000000000004</value>
 		</property>
 		<property name="value">
 			<value>0</value>
@@ -389,6 +403,25 @@
 	</object>
 	<object class="MixerBusFader" id="{79fa1fb7-c85c-46e5-b442-de8fdf17ecba}" />
 	<object class="MixerBusFader" id="{57cb6564-cd67-47b9-b9aa-f1909d3b962e}" />
+	<object class="AutomationPoint" id="{5b766678-9632-4a83-a43b-3b812a830434}">
+		<property name="position">
+			<value>0</value>
+		</property>
+		<property name="value">
+			<value>1</value>
+		</property>
+		<property name="curveShape">
+			<value>0.25471893</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{315cc65e-b849-42e3-9bf1-651679e34e0c}">
+		<property name="position">
+			<value>0.90000000000000002</value>
+		</property>
+		<property name="value">
+			<value>0</value>
+		</property>
+	</object>
 	<object class="MixerBusFader" id="{c33b21fe-0707-4025-bf87-905d81d7a31a}" />
 	<object class="FlangerEffect" id="{67e56859-0170-4858-86c7-b547dd790a8d}">
 		<property name="rate">

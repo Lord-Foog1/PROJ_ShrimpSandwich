@@ -56,7 +56,11 @@
 			<destination>{76d5e3e2-1cd7-407d-91c8-0f37a7934432}</destination>
 		</relationship>
 	</object>
-	<object class="EventAutomatableProperties" id="{571d879b-0cc2-4775-9bbe-8f6d72640ca9}" />
+	<object class="EventAutomatableProperties" id="{571d879b-0cc2-4775-9bbe-8f6d72640ca9}">
+		<property name="triggerCooldown">
+			<value>500</value>
+		</property>
+	</object>
 	<object class="MarkerTrack" id="{3bc311bc-b5dc-4f6b-89cd-ce75eebf2c20}" />
 	<object class="GroupTrack" id="{59fae38d-21e4-42b9-9364-93afeb23fe94}">
 		<relationship name="modules">

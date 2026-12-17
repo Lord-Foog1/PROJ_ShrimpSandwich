@@ -249,9 +249,11 @@ void UHubManagerComponent::SetWorkstationLevel(EWorkstation Station, int32 NewLe
 
 void UHubManagerComponent::HandleRunCompleted(bool CompletedRun)
 {
-	//bara servern delar ut pengar
 	if (!GetOwner()->HasAuthority()) return;
 
+	const int32 Gold = CompletedRun ? RunGoldReward : FMath::RoundToInt(RunGoldReward * RunFailGoldPercent);
+	const int32 Crystals = CompletedRun ? RunCrystalReward : RunFailCrystalReward;
+	
 	AGameStateBase* GameState = Cast<AGameStateBase>(GetOwner());
 	if (!GameState) return;
 
@@ -262,7 +264,7 @@ void UHubManagerComponent::HandleRunCompleted(bool CompletedRun)
 		{
 			if (MyPlayerState->Currency)
 			{
-				MyPlayerState->Currency->AddCurrency(ECurrencyType::Gold, RunGoldReward);
+				MyPlayerState->Currency->AddCurrency(ECurrencyType::Gold, Gold);
 			}
 		}
 	}
@@ -270,7 +272,7 @@ void UHubManagerComponent::HandleRunCompleted(bool CompletedRun)
 	//crystals till gruppen
 	if (GroupCurrency)
 	{
-		GroupCurrency->AddCurrency(ECurrencyType::LightCrystals, RunCrystalReward);
+		GroupCurrency->AddCurrency(ECurrencyType::LightCrystals, Crystals);
 	}
-	UE_LOG(LogTemp, Warning, TEXT("HubManager: run klar, %d guld per spelare + %d crystals"), RunGoldReward, RunCrystalReward);
+	UE_LOG(LogTemp, Warning, TEXT("HubManager: run klar (vann: %d), %d guld per spelare + %d crystals"), CompletedRun, Gold, Crystals);
 }

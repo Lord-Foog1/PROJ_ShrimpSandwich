@@ -114,6 +114,12 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic|Mana")
 	void DrainMana(float Amount);
+	
+	UFUNCTION()
+	void ApplyMaterials();
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_ApplyMaterials();
 
 #pragma region DELEGATE_FUNCTIONS	
 	
@@ -151,6 +157,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
 	void OnRep_Interact();
+	
+	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
+	void OnRep_MaterialType();
 
 #pragma region STATS/UPGRADES	
 	
@@ -312,6 +321,22 @@ protected:
 #pragma endregion
 	
 private:
+	
+#pragma region MATERIALS
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Player|Mesh", meta=(AllowPrivateAccess="true"))
+	UMaterialInterface* WaterMaterial;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Player|Mesh", meta=(AllowPrivateAccess="true"))
+	UMaterialInterface* FireMaterial;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Player|Mesh", meta=(AllowPrivateAccess="true"))
+	UMaterialInterface* WindMaterial;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Player|Mesh", meta=(AllowPrivateAccess="true"))
+	UMaterialInterface* NatureMaterial;
+	
+#pragma endregion MATERIALS
 
 #pragma region INPUT_VARIABLES
 

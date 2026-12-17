@@ -21,50 +21,49 @@ AMagicTurret::AMagicTurret()
 void AMagicTurret::BeginPlay()
 {
 	Super::BeginPlay();
-	
+
 	DetectionSphere = GetComponentByClass<USphereComponent>();
-	if (!DetectionSphere) UE_LOG(LogTemp, Error, TEXT("SphereComponent Not Found On '%s'"), *GetName());
-	
-	if (DetectionSphere)
+	if (!DetectionSphere)
+	{
+		UE_LOG(LogTemp, Error, TEXT("SphereComponent Not Found On '%s'"), *GetName());
+	}
+	else
 	{
 		DetectionSphere->SetSphereRadius(DetectionRadius);
 	}
-	
-	ApplyTowerRotation(TargetTowerRotation);
-	
-	if (!Mesh)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Mesh Not Found On '%s'"), *GetName());
-	}
 
-	switch (MagicType)
+	ApplyTowerRotation(TargetTowerRotation);
+
+	if (HasAuthority())
 	{
+		switch (MagicType)
+		{
 		case EMagicType::Fire:
 			SelectedSpell = FireSpell;
-			Mesh->SetMaterial(1, FireMaterial);
 			break;
 		case EMagicType::Wind:
 			SelectedSpell = WindSpell;
-			Mesh->SetMaterial(1, WindMaterial);
 			break;
 		case EMagicType::Water:
 			SelectedSpell = WaterSpell;
-			Mesh->SetMaterial(1, WaterMaterial);
 			break;
 		case EMagicType::Nature:
 			SelectedSpell = NatureSpell;
-			Mesh->SetMaterial(1, NatureMaterial);
 			break;
 		default:
 			UE_LOG(LogTemp, Error, TEXT("No Magic Type Chosen On '%s'"), *GetName());
 			break;
+		}
+
+		// Replicates SelectedSpell/MagicType to clients and updates local + remote visuals
+		Multicast_ApplyMaterial();
 	}
-	
-	// if (SelectedSpell)
-	// {
-	// 	Cast<ASpell>(SelectedSpell)->SetDamageAmount(Damage);
-	// }
-	
+	else
+	{
+		// In case replicated properties already arrived before BeginPlay
+		ApplyMaterialLocal();
+	}
+
 	GetWorldTimerManager().SetTimer(DistanceCheckTimer, this, &AMagicTurret::GetClosestPlayer, DistanceCheckInterval, true);
 	GetWorldTimerManager().SetTimer(ShotDelayTimer, this, &AMagicTurret::ShootMagic, (ShotDelay + ShotChargeTime), true);
 }
@@ -86,6 +85,8 @@ void AMagicTurret::Tick(float DeltaTime)
 
 void AMagicTurret::ShootMagic()
 {
+	if (!HasAuthority()) return;
+	
 	if (!IsValid(ClosestPlayer) || !IsValid(SpellSpawnPoint) || !SelectedSpell || !GetWorld() || !bCanShot)
 	{
 		return;
@@ -178,6 +179,11 @@ void AMagicTurret::OnRep_TargetTowerRotation()
 	ApplyTowerRotation(TargetTowerRotation);
 }
 
+void AMagicTurret::OnRep_Turret()
+{
+	ApplyMaterialLocal();
+}
+
 void AMagicTurret::ApplyTowerRotation(const FRotator& NewRotation)
 {
 	if (IsValid(SpellSpawnPivot))
@@ -192,6 +198,67 @@ void AMagicTurret::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	
 	DOREPLIFETIME(AMagicTurret, TargetTowerRotation);
 	DOREPLIFETIME(AMagicTurret, AllPlayersInRange);
+	DOREPLIFETIME(AMagicTurret, SelectedSpell);
+	DOREPLIFETIME(AMagicTurret, FireSpell);
+	DOREPLIFETIME(AMagicTurret, WaterSpell);
+	DOREPLIFETIME(AMagicTurret, NatureSpell);
+	DOREPLIFETIME(AMagicTurret, WindSpell);
+	DOREPLIFETIME(AMagicTurret, FireMaterial);
+	DOREPLIFETIME(AMagicTurret, WaterMaterial);
+	DOREPLIFETIME(AMagicTurret, NatureMaterial);
+	DOREPLIFETIME(AMagicTurret, WindMaterial);
+	DOREPLIFETIME(AMagicTurret, MagicType);
+}
+
+void AMagicTurret::Multicast_ApplyMaterial_Implementation()
+{
+	ApplyMaterialLocal();
+}
+
+void AMagicTurret::ApplyMaterialLocal()
+{
+	if (!IsValid(Mesh))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Mesh Not Found On '%s' in ApplyMaterialLocal on '%s'"), *GetName(), *GetName());
+		return;
+	}
+
+	constexpr int32 MaterialSlotIndex = 1;
+	if (Mesh->GetNumMaterials() <= MaterialSlotIndex)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Mesh on '%s' only has %d material slot(s); cannot set slot %d"),
+			*GetName(), Mesh->GetNumMaterials(), MaterialSlotIndex);
+		return;
+	}
+
+	UMaterialInterface* TargetMaterial = nullptr;
+	switch (MagicType)
+	{
+	case EMagicType::Fire:
+		SelectedSpell = FireSpell;
+		TargetMaterial = FireMaterial;
+		break;
+	case EMagicType::Wind:
+		SelectedSpell = WindSpell;
+		TargetMaterial = WindMaterial;
+		break;
+	case EMagicType::Water:
+		SelectedSpell = WaterSpell;
+		TargetMaterial = WaterMaterial;
+		break;
+	case EMagicType::Nature:
+		SelectedSpell = NatureSpell;
+		TargetMaterial = NatureMaterial;
+		break;
+	default:
+		UE_LOG(LogTemp, Error, TEXT("No Magic Type Chosen On '%s'"), *GetName());
+		break;
+	}
+
+	if (IsValid(TargetMaterial))
+	{
+		Mesh->SetMaterial(MaterialSlotIndex, TargetMaterial);
+	}
 }
 
 void AMagicTurret::Server_Aim_Implementation()

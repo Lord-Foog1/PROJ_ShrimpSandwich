@@ -48,10 +48,18 @@ public:
 
 	UFUNCTION()
 	void OnRep_TargetTowerRotation();
+	
+	UFUNCTION()
+	void OnRep_Turret();
 
 	void ApplyTowerRotation(const FRotator& NewRotation);
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_ApplyMaterial();
+
+	void ApplyMaterialLocal();
 
 protected:
 	// Called when the game starts or when spawned
@@ -74,34 +82,34 @@ public:
 	float ShotChargeTime = 2.0f;
 	
 	/** What spell the turret shoots */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MagicTurret|Magic")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MagicTurret|Magic", ReplicatedUsing = OnRep_Turret)
 	EMagicType MagicType = EMagicType::None;
 	
-	UPROPERTY(BlueprintReadWrite, Category = "MagicTurret|Magic")
+	UPROPERTY(BlueprintReadWrite, Category = "MagicTurret|Magic", ReplicatedUsing = OnRep_Turret)
 	TSubclassOf<ASpell> SelectedSpell = nullptr;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic", ReplicatedUsing = OnRep_Turret)
 	TSubclassOf<ASpell> FireSpell = nullptr;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic", ReplicatedUsing = OnRep_Turret)
 	TSubclassOf<ASpell> WaterSpell = nullptr;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic", ReplicatedUsing = OnRep_Turret)
 	TSubclassOf<ASpell> WindSpell = nullptr;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Magic", ReplicatedUsing = OnRep_Turret)
 	TSubclassOf<ASpell> NatureSpell = nullptr;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh", ReplicatedUsing = OnRep_Turret)
 	UMaterialInterface* FireMaterial = nullptr;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh", ReplicatedUsing = OnRep_Turret)
 	UMaterialInterface* WaterMaterial = nullptr;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh", ReplicatedUsing = OnRep_Turret)
 	UMaterialInterface* WindMaterial = nullptr;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "MagicTurret|Mesh", ReplicatedUsing = OnRep_Turret)
 	UMaterialInterface* NatureMaterial = nullptr;
 	
 	/** How much damage the turret does */

@@ -36,9 +36,9 @@ void ASpell::BeginPlay()
 	Movement = GetComponentByClass<UProjectileMovementComponent>();
 	AOEComponent = GetComponentByClass<UAoeEffectComponent>();
 	
-	const AMyCharacter* PlayerOwner = Cast<AMyCharacter>(GetOwner());
+	const AMyCharacter* PlayerOwner = IsValid(GetOwner()) ? Cast<AMyCharacter>(GetOwner()) : nullptr;
 	const USpellUpgradeComponent* PlayerUpgrade = PlayerOwner ? PlayerOwner->GetSpellUpgradeComponent() : nullptr;
-	if (GetOwner()->IsA<AMyCharacter>())
+	if (PlayerOwner)
 	{
 		SpellUpgrade = PlayerOwner->GetSpellUpgradeComponent();
 	}
@@ -46,8 +46,8 @@ void ASpell::BeginPlay()
 	{
 		SpellUpgrade = GetComponentByClass<USpellUpgradeComponent>();
 	}
-	
-	Rotation = GetOwner()->GetActorRotation();
+
+	Rotation = IsValid(GetOwner()) ? GetOwner()->GetActorRotation() : GetActorRotation();
 	
 	if (SpellUpgrade)
 	{
@@ -281,6 +281,8 @@ void ASpell::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLife
 void ASpell::OnOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
+	if (!HasAuthority()) return;
+	
 	if (!IsValid(OtherActor) || IsShooter(OtherActor))
 	{
 		return;
@@ -370,6 +372,8 @@ void ASpell::OnPierce(AActor* PiercedActor, FHitResult HitInfo)
 void ASpell::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
                    FVector NormalImpulse, const FHitResult& Hit)
 {
+	if (!HasAuthority()) return;
+	
 	if (IsShooter(OtherActor)) return;
 	
 	if (IsValid(OtherActor) && OtherActor->IsA<ABaseEnemy>())
@@ -598,6 +602,8 @@ void ASpell::DoHit(AActor* HitActor, FHitResult HitInfo)
 			Collider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 		if (Movement) { Movement->Deactivate(); }
+		
+		SetActorHiddenInGame(true);
 	}
 }
 

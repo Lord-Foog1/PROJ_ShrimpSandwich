@@ -221,6 +221,10 @@ void AMyCharacter::OnRep_Interact()
 {
 }
 
+void AMyCharacter::OnRep_MaterialType()
+{
+}
+
 void AMyCharacter::SelectMagicType(EMagicType ChosenMagicType)
 {
 	if (!HasAuthority())
@@ -230,6 +234,25 @@ void AMyCharacter::SelectMagicType(EMagicType ChosenMagicType)
 	}
 	
 	MagicType = ChosenMagicType;
+
+	switch (MagicType)
+	{
+	case EMagicType::Fire:
+		GetMesh()->SetMaterial(2, FireMaterial);
+		break;
+	case EMagicType::Wind:
+		GetMesh()->SetMaterial(2, WindMaterial);
+		break;
+	case EMagicType::Water:
+		GetMesh()->SetMaterial(2, WaterMaterial);
+		break;
+	case EMagicType::Nature:
+		GetMesh()->SetMaterial(2, NatureMaterial);
+		break;
+	default:
+		break;
+	}
+	
 	SetSpell(MagicType);
 	
 }

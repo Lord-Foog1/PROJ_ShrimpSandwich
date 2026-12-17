@@ -76,6 +76,14 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Hub|Rewards")
 	int32 RunCrystalReward = 50;
 	
+	//25% av guld när man förlorar run
+	UPROPERTY(EditDefaultsOnly, Category = "Hub|Rewards", meta=(ClampMin=0, ClampMax=1))
+	float RunFailGoldPercent = 0.25f;
+
+	//crystals vid misslyckad run
+	UPROPERTY(EditDefaultsOnly, Category = "Hub|Rewards")
+	int32 RunFailCrystalReward = 10;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Hub|Village")
 	TArray<UMaterialInterface*> StageMaterials;
 

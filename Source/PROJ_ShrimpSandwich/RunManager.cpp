@@ -164,6 +164,7 @@ void URunManager::AttachToRoot()
 void URunManager::StartMove(bool InShouldRise)
 {
 	ShouldRise = InShouldRise;
+	OnLayoutSwitching.Broadcast(true);
 	
 	GetWorld()->GetTimerManager().SetTimer(
 		MoveLayoutTimerHandle,
@@ -212,6 +213,7 @@ void URunManager::MoveLayout()
 				}
 			}
 			
+			OnLayoutSwitching.Broadcast(false);
 			StartRound();
 		}
 		

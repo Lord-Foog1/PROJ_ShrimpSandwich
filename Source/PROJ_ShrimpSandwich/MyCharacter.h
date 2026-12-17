@@ -248,7 +248,14 @@ protected:
 	void DoDash();
 	
 	UFUNCTION(Server, Reliable)
-	void Server_DoDash();
+	void Server_DoDash(FVector_NetQuantizeNormal DashDir);
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_OnDashStarted();
+	
+	FVector ComputeDashDirection() const;
+	
+	void StartDashInternal(const FVector& DashDir);
 	
 	UFUNCTION(BlueprintCallable, Category="Input")
 	void DoSprint();

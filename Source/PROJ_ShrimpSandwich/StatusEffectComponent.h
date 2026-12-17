@@ -33,6 +33,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status")
 	EMagicType ImmuneElement = EMagicType::None;
 	
+	//true = påverkas inte av några element effekter alls (big slime)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Status")
+	bool bImmuneToAllEffects = false;
+	
 	UPROPERTY(BlueprintAssignable, Category = "Status")
 	FOnEffectChanged OnEffectChanged;
 	

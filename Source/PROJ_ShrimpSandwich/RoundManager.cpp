@@ -84,6 +84,9 @@ void URoundManager::AddModifiers()
 
 void URoundManager::Multicast_EndRound_Implementation(bool WonRound)
 {
-	ArenaHUD->PlayRoundEndAnim(WonRound);
-	ArenaHUD->ClearHUD();
+	if (ArenaHUD)
+	{
+		ArenaHUD->PlayRoundEndAnim(WonRound);
+		ArenaHUD->ClearHUD();
+	}
 }

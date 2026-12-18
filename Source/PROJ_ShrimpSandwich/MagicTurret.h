@@ -60,6 +60,9 @@ public:
 	void Multicast_ApplyMaterial();
 
 	void ApplyMaterialLocal();
+	
+	UFUNCTION(BlueprintCallable)
+	void Setup();
 
 protected:
 	// Called when the game starts or when spawned

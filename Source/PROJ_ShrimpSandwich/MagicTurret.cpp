@@ -23,6 +23,7 @@ void AMagicTurret::BeginPlay()
 	Super::BeginPlay();
 
 	DetectionSphere = GetComponentByClass<USphereComponent>();
+	
 	if (!DetectionSphere)
 	{
 		UE_LOG(LogTemp, Error, TEXT("SphereComponent Not Found On '%s'"), *GetName());
@@ -33,36 +34,6 @@ void AMagicTurret::BeginPlay()
 	}
 
 	ApplyTowerRotation(TargetTowerRotation);
-
-	if (HasAuthority())
-	{
-		switch (MagicType)
-		{
-		case EMagicType::Fire:
-			SelectedSpell = FireSpell;
-			break;
-		case EMagicType::Wind:
-			SelectedSpell = WindSpell;
-			break;
-		case EMagicType::Water:
-			SelectedSpell = WaterSpell;
-			break;
-		case EMagicType::Nature:
-			SelectedSpell = NatureSpell;
-			break;
-		default:
-			UE_LOG(LogTemp, Error, TEXT("No Magic Type Chosen On '%s'"), *GetName());
-			break;
-		}
-
-		// Replicates SelectedSpell/MagicType to clients and updates local + remote visuals
-		Multicast_ApplyMaterial();
-	}
-	else
-	{
-		// In case replicated properties already arrived before BeginPlay
-		ApplyMaterialLocal();
-	}
 
 	GetWorldTimerManager().SetTimer(DistanceCheckTimer, this, &AMagicTurret::GetClosestPlayer, DistanceCheckInterval, true);
 	GetWorldTimerManager().SetTimer(ShotDelayTimer, this, &AMagicTurret::ShootMagic, (ShotDelay + ShotChargeTime), true);
@@ -258,6 +229,39 @@ void AMagicTurret::ApplyMaterialLocal()
 	if (IsValid(TargetMaterial))
 	{
 		Mesh->SetMaterial(MaterialSlotIndex, TargetMaterial);
+	}
+}
+
+void AMagicTurret::Setup()
+{
+	if (HasAuthority())
+	{
+		switch (MagicType)
+		{
+		case EMagicType::Fire:
+			SelectedSpell = FireSpell;
+			break;
+		case EMagicType::Wind:
+			SelectedSpell = WindSpell;
+			break;
+		case EMagicType::Water:
+			SelectedSpell = WaterSpell;
+			break;
+		case EMagicType::Nature:
+			SelectedSpell = NatureSpell;
+			break;
+		default:
+			UE_LOG(LogTemp, Error, TEXT("No Magic Type Chosen On '%s'"), *GetName());
+			break;
+		}
+
+		// Replicates SelectedSpell/MagicType to clients and updates local + remote visuals
+		Multicast_ApplyMaterial();
+	}
+	else
+	{
+		// In case replicated properties already arrived before BeginPlay
+		ApplyMaterialLocal();
 	}
 }
 

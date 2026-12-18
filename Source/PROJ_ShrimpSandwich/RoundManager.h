@@ -30,6 +30,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void RoundLost();
 	
+	UFUNCTION(NetMulticast, Reliable, BlueprintCallable)
+	void Multicast_EndRound(bool WonRound);
+	
 	UFUNCTION(NetMulticast, Reliable)
 	void RegisterEnemyDeath();
 	
@@ -42,9 +45,6 @@ private:
 	void AddModifiers();
 	
 	FRoundData RoundData;
-	
-	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_EndRound(bool WonRound);
 	
 	UPROPERTY()
 	UArenaHUD* ArenaHUD;

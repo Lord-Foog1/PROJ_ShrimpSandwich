@@ -129,7 +129,7 @@ public:
 	TArray<TObjectPtr<AMyCharacter>> AllPlayersInRange;
 	
 	UPROPERTY(BlueprintReadWrite, Category = "MagicTurret")
-	bool bCanShot = true;
+	bool bCanShoot = true;
 	
 #pragma region COMPONENTS
 	

@@ -59,7 +59,9 @@ void AMagicTurret::ShootMagic()
 {
 	if (!HasAuthority()) return;
 	
-	if (!IsValid(ClosestPlayer) || !IsValid(SpellSpawnPoint) || !SelectedSpell || !GetWorld() || !bCanShot)
+	if (!bCanShoot) return;
+	
+	if (!IsValid(ClosestPlayer) || !IsValid(SpellSpawnPoint) || !SelectedSpell || !GetWorld())
 	{
 		return;
 	}
@@ -102,7 +104,7 @@ void AMagicTurret::ShootMagic()
 
 void AMagicTurret::GetClosestPlayer()
 {
-	if (AllPlayersInRange.Num() <= 0) return;
+	if (AllPlayersInRange.Num() <= 0 || !bCanShoot) return;
 
 	float MinDistance = TNumericLimits<float>::Max();
 	const FVector TurretLocation = GetActorLocation();
@@ -128,6 +130,8 @@ void AMagicTurret::Aim()
 	{
 		return;
 	}
+	
+	if (!bCanShoot) return;
 
 	if (!IsValid(ClosestPlayer) || !IsValid(SpellSpawnPivot))
 	{

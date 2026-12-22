@@ -7,6 +7,7 @@
 #include "Components/SphereComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
+#include "MyCharacter.h"
 #include "Runtime/MovieSceneTracks/Private/MovieSceneTracksCustomAccessors.h"
 
 // Sets default values
@@ -109,6 +110,8 @@ void AMagicTurret::GetClosestPlayer()
 	for (const TObjectPtr<AMyCharacter>& Player : AllPlayersInRange)
 	{
 		if (!IsValid(Player)) continue;
+		if (Player->GetIsDead() && Player == ClosestPlayer) ClosestPlayer = nullptr;
+		if (Player->GetIsDead()) continue;
 
 		const float Distance = FVector::Dist(TurretLocation, Player->GetActorLocation());
 		if (Distance < MinDistance)

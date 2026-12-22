@@ -453,7 +453,7 @@ void AMyCharacter::SaveBaseStats() const
 float AMyCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator,
                                AActor* DamageCauser)
 {
-	if (!HasAuthority() || Health <= 0.f)
+	if (!HasAuthority() || Health <= 0.f || !CanTakeDamage)
 	{
 		return 0.f;
 	}
@@ -484,6 +484,8 @@ float AMyCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEve
 	
 	if (Health <= 0.f)
 	{
+		CanTakeDamage = false;
+		IsDead = true;
 		OnHealthDepleted();
 	}
 	

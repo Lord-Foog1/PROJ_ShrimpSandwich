@@ -104,6 +104,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
 	bool CanBeRevived() const { return bCanBeRevived; }
 	
+	UFUNCTION(BlueprintCallable, Category = "Player|Stats")
+	bool GetIsDead() const { return IsDead; }
+	
 #pragma endregion GETTERS_SETTERS
 	
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
@@ -306,12 +309,20 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_Health, BlueprintReadWrite, Category = "Player")
 	float Health = 0.f;
 	
+	UPROPERTY(ReplicatedUsing = OnRep_Health, BlueprintReadWrite, Category = "PLayer|Stats")
+	bool IsDead = false;
+	
+	UPROPERTY(ReplicatedUsing = OnRep_Health, BlueprintReadWrite, Category = "Player|Stats")
+	bool CanTakeDamage = true;
+	
 	UFUNCTION()
 	void OnRep_Health();
 	
 	//Körs bara på server när health når 0 (Downed) 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Player")
 	void OnHealthDepleted();
+	
+#pragma endregion
 	
 	UFUNCTION(BlueprintCallable, Category = "Player|Magic")
 	void SelectMagicType(EMagicType ChosenMagicType);
@@ -324,8 +335,6 @@ protected:
 	
 	UFUNCTION(Reliable, Server)
 	void Server_SetSpell(EMagicType SpellType);
-	
-#pragma endregion
 	
 private:
 	
